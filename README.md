@@ -13,6 +13,8 @@ harekâtları bir araya getiren üçüncü şahıs (TPS) taktiksel aksiyon oyunu
 
 Tam görev ve harita listesi: **[Docs/GOREVLER.md](Docs/GOREVLER.md)**
 
+**Tarayıcı prototipi:** `Web/komuta.html` — oda kodu, 60 bölüm ve özel operasyonlar tepeden görünümlü olarak tarayıcıda oynanabilir. Dosyadan açıldığında çok oyunculu, aynı tarayıcıdaki sekmeler arasında çalışır (test modu).
+
 ---
 
 ## 1. Çok oyunculu oda sistemi (6 haneli kod)
