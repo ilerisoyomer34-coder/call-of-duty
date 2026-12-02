@@ -1,0 +1,402 @@
+[
+  {
+    "Name": "OPS_MERKEZ",
+    "Id": "OPS_MERKEZ",
+    "DisplayName": "Operasyon Merkezi",
+    "Description": "Komuta katı, harekât masası ve brifing odası.",
+    "MapPath": "/Game/Komuta/Maps/M_OPS_MERKEZ",
+    "TimeOfDay": "Gece",
+    "Weather": "Kapalı alan",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "KOMUTA_MERKEZI_IC",
+      "SUNUCU_ODASI",
+      "HELIPAD",
+      "OPERASYON_SUV"
+    ]
+  },
+  {
+    "Name": "SEHIR_MERKEZI",
+    "Id": "SEHIR_MERKEZI",
+    "DisplayName": "Modern Şehir Merkezi",
+    "Description": "Cam cepheli gökdelenler, geniş bulvarlar, yoğun trafik.",
+    "MapPath": "/Game/Komuta/Maps/M_SEHIR_MERKEZI",
+    "TimeOfDay": "Gece",
+    "Weather": "Yağmurlu",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "MODERN_BINALAR",
+      "GOKDELEN",
+      "SIVIL_ARACLAR",
+      "POLIS_ARACI",
+      "OPERASYON_SUV"
+    ]
+  },
+  {
+    "Name": "ESKI_SEHIR",
+    "Id": "ESKI_SEHIR",
+    "DisplayName": "Eski Şehir Sokakları",
+    "Description": "Dar taş sokaklar, cumbalı evler, çatı geçişleri.",
+    "MapPath": "/Game/Komuta/Maps/M_ESKI_SEHIR",
+    "TimeOfDay": "Alacakaranlık",
+    "Weather": "Sisli",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "ESKI_SEHIR_EVLERI",
+      "SIVIL_ARACLAR",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "OFIS",
+    "Id": "OFIS",
+    "DisplayName": "Ofis Binası",
+    "Description": "30 katlı plaza, kat kat ilerleme ve asansör boşlukları.",
+    "MapPath": "/Game/Komuta/Maps/M_OFIS",
+    "TimeOfDay": "Gece",
+    "Weather": "Açık",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "OFIS_IC_MEKAN",
+      "LUKS_LOBI",
+      "MAFYA_KORUMA",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "MAFYA_KARARGAH",
+    "Id": "MAFYA_KARARGAH",
+    "DisplayName": "Mafya Karargâhı",
+    "Description": "Lüks otel görünümlü karargâh, gizli depo katları.",
+    "MapPath": "/Game/Komuta/Maps/M_MAFYA_KARARGAH",
+    "TimeOfDay": "Gece",
+    "Weather": "Yağmurlu",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "LUKS_LOBI",
+      "DEPO_IC",
+      "MAFYA_KORUMA",
+      "MAFYA_TIRI",
+      "OPERASYON_SUV"
+    ]
+  },
+  {
+    "Name": "LIMAN",
+    "Id": "LIMAN",
+    "DisplayName": "Liman",
+    "Description": "Konteyner koridorları, vinçler ve kargo gemisi.",
+    "MapPath": "/Game/Komuta/Maps/M_LIMAN",
+    "TimeOfDay": "Gece",
+    "Weather": "Yağmurlu",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "LIMAN_RIHTIM",
+      "LIMAN_VINCI",
+      "KONTEYNER",
+      "KARGO_GEMISI",
+      "MAFYA_TIRI",
+      "SURAT_TEKNESI"
+    ]
+  },
+  {
+    "Name": "ENDUSTRI",
+    "Id": "ENDUSTRI",
+    "DisplayName": "Endüstri Tesisi",
+    "Description": "Fabrika hatları, boru köprüleri, yüksek bacalar.",
+    "MapPath": "/Game/Komuta/Maps/M_ENDUSTRI",
+    "TimeOfDay": "Şafak",
+    "Weather": "Dumanlı",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "FABRIKA",
+      "DEPO_IC",
+      "VARIL",
+      "ASKERI_LOJISTIK_TIR"
+    ]
+  },
+  {
+    "Name": "ASKERI_US",
+    "Id": "ASKERI_US",
+    "DisplayName": "Askeri Üs",
+    "Description": "Hangarlar, kışlalar, helikopter pisti ve cephanelik.",
+    "MapPath": "/Game/Komuta/Maps/M_ASKERI_US",
+    "TimeOfDay": "Gün batımı",
+    "Weather": "Açık",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "ASKERI_US_YAPILARI",
+      "GOZETLEME_KULESI",
+      "HELIPAD",
+      "ANA_MUHAREBE_TANKI",
+      "ASKERI_LOJISTIK_TIR"
+    ]
+  },
+  {
+    "Name": "GECEKONDU",
+    "Id": "GECEKONDU",
+    "DisplayName": "Gecekondu Bölgesi",
+    "Description": "Dik yokuşlar, iç içe evler, dar geçitler.",
+    "MapPath": "/Game/Komuta/Maps/M_GECEKONDU",
+    "TimeOfDay": "Gece",
+    "Weather": "Açık",
+    "bIsNewMap": false,
+    "SketchfabAssetKeys": [
+      "GECEKONDU_EVLERI",
+      "ENKAZ",
+      "SIVIL_ARACLAR",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "BOGAZ_KOPRU",
+    "Id": "BOGAZ_KOPRU",
+    "DisplayName": "Boğaz Köprüsü",
+    "Description": "Asma köprü üzerinde kilitlenmiş trafik ve halat kuleleri.",
+    "MapPath": "/Game/Komuta/Maps/M_BOGAZ_KOPRU",
+    "TimeOfDay": "Gece",
+    "Weather": "Rüzgârlı",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "ASMA_KOPRU",
+      "SIVIL_ARACLAR",
+      "MAFYA_TIRI",
+      "POLIS_ARACI",
+      "SURAT_TEKNESI"
+    ]
+  },
+  {
+    "Name": "HAVALIMANI",
+    "Id": "HAVALIMANI",
+    "DisplayName": "Havalimanı",
+    "Description": "Terminal, bagaj tünelleri, pist ve uçak içi çatışma.",
+    "MapPath": "/Game/Komuta/Maps/M_HAVALIMANI",
+    "TimeOfDay": "Gece",
+    "Weather": "Açık",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "HAVALIMANI_TERMINAL",
+      "YOLCU_UCAGI",
+      "SIVIL_KARAKTER",
+      "OPERASYON_SUV"
+    ]
+  },
+  {
+    "Name": "METRO",
+    "Id": "METRO",
+    "DisplayName": "Metro Hattı",
+    "Description": "Yer altı istasyonu, servis tünelleri ve hareketli vagonlar.",
+    "MapPath": "/Game/Komuta/Maps/M_METRO",
+    "TimeOfDay": "Gece",
+    "Weather": "Kapalı alan",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "METRO_ISTASYONU",
+      "METRO_VAGONU",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "TREN_GARI",
+    "Id": "TREN_GARI",
+    "DisplayName": "Tren Garı",
+    "Description": "Tarihî gar binası, peronlar ve yük vagonları.",
+    "MapPath": "/Game/Komuta/Maps/M_TREN_GARI",
+    "TimeOfDay": "Şafak",
+    "Weather": "Sisli",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "TREN_GARI",
+      "YOLCU_TRENI",
+      "KONTEYNER",
+      "ASKERI_LOJISTIK_TIR"
+    ]
+  },
+  {
+    "Name": "INSAAT",
+    "Id": "INSAAT",
+    "DisplayName": "Gökdelen İnşaatı",
+    "Description": "Yarım kalmış kule, iskeleler, kuleli vinçler.",
+    "MapPath": "/Game/Komuta/Maps/M_INSAAT",
+    "TimeOfDay": "Gün batımı",
+    "Weather": "Rüzgârlı",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "INSAAT_ISKELE",
+      "GOKDELEN",
+      "ENKAZ",
+      "ASKERI_LOJISTIK_TIR"
+    ]
+  },
+  {
+    "Name": "RAFINERI",
+    "Id": "RAFINERI",
+    "DisplayName": "Rafineri",
+    "Description": "Depolama tankları, alev bacaları, boru hatları.",
+    "MapPath": "/Game/Komuta/Maps/M_RAFINERI",
+    "TimeOfDay": "Gece",
+    "Weather": "Dumanlı",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "RAFINERI",
+      "VARIL",
+      "ASKERI_LOJISTIK_TIR",
+      "FABRIKA"
+    ]
+  },
+  {
+    "Name": "TERSANE",
+    "Id": "TERSANE",
+    "DisplayName": "Tersane",
+    "Description": "Kuru havuzda savaş gemisi gövdesi ve kaynak atölyeleri.",
+    "MapPath": "/Game/Komuta/Maps/M_TERSANE",
+    "TimeOfDay": "Şafak",
+    "Weather": "Yağmurlu",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "TERSANE_HAVUZ",
+      "KARGO_GEMISI",
+      "LIMAN_VINCI",
+      "KONTEYNER"
+    ]
+  },
+  {
+    "Name": "DAG_KOYU",
+    "Id": "DAG_KOYU",
+    "DisplayName": "Dağ Köyü",
+    "Description": "Taş evler, ormanlık yamaçlar ve dere geçidi.",
+    "MapPath": "/Game/Komuta/Maps/M_DAG_KOYU",
+    "TimeOfDay": "Sabah",
+    "Weather": "Sisli",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "DAG_KOYU_EVLERI",
+      "HAFIF_ZIRHLI_ARAC",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "KAR_US",
+    "Id": "KAR_US",
+    "DisplayName": "Karlı Dağ Karakolu",
+    "Description": "Tipi altında yüksek irtifa karakolu ve mağaralar.",
+    "MapPath": "/Game/Komuta/Maps/M_KAR_US",
+    "TimeOfDay": "Gece",
+    "Weather": "Kar fırtınası",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "KARLI_KARAKOL",
+      "GOZETLEME_KULESI",
+      "HAFIF_ZIRHLI_ARAC",
+      "KUM_TORBASI"
+    ]
+  },
+  {
+    "Name": "BARAJ",
+    "Id": "BARAJ",
+    "DisplayName": "Baraj",
+    "Description": "Baraj gövdesi, türbin salonu ve su kapakları.",
+    "MapPath": "/Game/Komuta/Maps/M_BARAJ",
+    "TimeOfDay": "Gün batımı",
+    "Weather": "Açık",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "BARAJ",
+      "FABRIKA",
+      "HAFIF_ZIRHLI_ARAC"
+    ]
+  },
+  {
+    "Name": "SINIR_KAPISI",
+    "Id": "SINIR_KAPISI",
+    "DisplayName": "Sınır Kapısı",
+    "Description": "Gümrük sahası, tır kuyrukları ve gözetleme kuleleri.",
+    "MapPath": "/Game/Komuta/Maps/M_SINIR_KAPISI",
+    "TimeOfDay": "Gece",
+    "Weather": "Tozlu",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "SINIR_KAPISI",
+      "MAFYA_TIRI",
+      "ASKERI_LOJISTIK_TIR",
+      "GOZETLEME_KULESI"
+    ]
+  },
+  {
+    "Name": "OTOYOL",
+    "Id": "OTOYOL",
+    "DisplayName": "Otoyol Konvoy Hattı",
+    "Description": "Viyadükler, tünel ağızları, hareketli konvoy.",
+    "MapPath": "/Game/Komuta/Maps/M_OTOYOL",
+    "TimeOfDay": "Öğle",
+    "Weather": "Açık",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "OTOYOL",
+      "ASKERI_LOJISTIK_TIR",
+      "ZIRHLI_PERSONEL_TASIYICI",
+      "SIVIL_ARACLAR"
+    ]
+  },
+  {
+    "Name": "HASTANE",
+    "Id": "HASTANE",
+    "DisplayName": "Terk Edilmiş Hastane",
+    "Description": "Karanlık koridorlar, ameliyathaneler, çatı helipadı.",
+    "MapPath": "/Game/Komuta/Maps/M_HASTANE",
+    "TimeOfDay": "Gece",
+    "Weather": "Yağmurlu",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "HASTANE_IC",
+      "HELIPAD",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "COL_HAVA_US",
+    "Id": "COL_HAVA_US",
+    "DisplayName": "Çöl Hava Üssü",
+    "Description": "Kum fırtınası altındaki hangarlar ve pist.",
+    "MapPath": "/Game/Komuta/Maps/M_COL_HAVA_US",
+    "TimeOfDay": "Öğle",
+    "Weather": "Kum fırtınası",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "COL_HANGAR",
+      "SAVAS_UCAGI",
+      "ZIRHLI_MUHAREBE_ARACI",
+      "ASKERI_LOJISTIK_TIR"
+    ]
+  },
+  {
+    "Name": "TARIHI_YARIMADA",
+    "Id": "TARIHI_YARIMADA",
+    "DisplayName": "Tarihî Yarımada",
+    "Description": "Sur duvarları, kubbeler ve kapalı çarşı.",
+    "MapPath": "/Game/Komuta/Maps/M_TARIHI_YARIMADA",
+    "TimeOfDay": "Gece",
+    "Weather": "Açık",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "TARIHI_CAMI",
+      "SUR_DUVARI",
+      "ESKI_SEHIR_EVLERI",
+      "SIVIL_KARAKTER"
+    ]
+  },
+  {
+    "Name": "VERI_MERKEZI",
+    "Id": "VERI_MERKEZI",
+    "DisplayName": "Veri Merkezi",
+    "Description": "Soğutma salonları ve sunucu kafesleri.",
+    "MapPath": "/Game/Komuta/Maps/M_VERI_MERKEZI",
+    "TimeOfDay": "Gece",
+    "Weather": "Kapalı alan",
+    "bIsNewMap": true,
+    "SketchfabAssetKeys": [
+      "SUNUCU_ODASI",
+      "OFIS_IC_MEKAN",
+      "MAFYA_KORUMA"
+    ]
+  }
+]
