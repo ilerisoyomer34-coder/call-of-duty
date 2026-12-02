@@ -1,0 +1,19 @@
+# Unreal Engine
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.sdf
+*.xcworkspace
+
+# Sketchfab'tan indirilen ham dosyalar (büyük; her geliştirici kendi token'ı ile indirir)
+Assets/Sketchfab/
+__pycache__/

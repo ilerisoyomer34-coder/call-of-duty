@@ -1,0 +1,65 @@
+[
+  {
+    "Name": "R0",
+    "RankName": "Aday Tim Lideri",
+    "RequiredMissions": 0,
+    "UnlockedUnit": "1 gizli ajan",
+    "MaxSquadSize": 1
+  },
+  {
+    "Name": "R1",
+    "RankName": "Teğmen",
+    "RequiredMissions": 5,
+    "UnlockedUnit": "3 kişilik operasyon ekibi",
+    "MaxSquadSize": 3
+  },
+  {
+    "Name": "R2",
+    "RankName": "Üsteğmen",
+    "RequiredMissions": 10,
+    "UnlockedUnit": "5 kişilik tim, gelişmiş ekipman",
+    "MaxSquadSize": 5
+  },
+  {
+    "Name": "R3",
+    "RankName": "Yüzbaşı",
+    "RequiredMissions": 15,
+    "UnlockedUnit": "Çelik Kuvvet (özel destek birimi)",
+    "MaxSquadSize": 6
+  },
+  {
+    "Name": "R4",
+    "RankName": "Binbaşı",
+    "RequiredMissions": 20,
+    "UnlockedUnit": "Çevik Kuvvet, zırhlı araçlar",
+    "MaxSquadSize": 8
+  },
+  {
+    "Name": "R5",
+    "RankName": "Yarbay",
+    "RequiredMissions": 30,
+    "UnlockedUnit": "Özel Harekât timleri",
+    "MaxSquadSize": 10
+  },
+  {
+    "Name": "R6",
+    "RankName": "Albay",
+    "RequiredMissions": 40,
+    "UnlockedUnit": "Bordo Bereliler (elit özel kuvvet)",
+    "MaxSquadSize": 12
+  },
+  {
+    "Name": "R7",
+    "RankName": "Tuğgeneral",
+    "RequiredMissions": 50,
+    "UnlockedUnit": "Çoklu birlik komutası",
+    "MaxSquadSize": 16
+  },
+  {
+    "Name": "R8",
+    "RankName": "Orgeneral",
+    "RequiredMissions": 60,
+    "UnlockedUnit": "Tüm birliklere komuta",
+    "MaxSquadSize": 24
+  }
+]
