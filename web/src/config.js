@@ -1368,6 +1368,19 @@ export const AA_GUN = {
 };
 
 // Helikopterle tahliye (mission.js): geliş, biniş, kalkış sahnesi, sonraki bölüme otomatik geçiş
+// Destek helikopteri (özel bölümler, src/support.js): gelir, pistin üstünde asılı kalır, askerler iki yandan
+// iple iner, sonra çekip gider. Süreler saniye, yükseklik metre
+export const SUPPORT = {
+  approach: 9, // geliş süresi
+  hoverY: 12, // iple inişte helikopterin yerden yüksekliği
+  rappelTime: 2.6, // bir askerin ipten inme süresi
+  stagger: 1.1, // iki iniş arası
+  leaveAfter: 3, // son asker yere değdikten sonra bekleme
+  leaveTime: 8, // çekilme süresi (sonra sahneden kalkar)
+  ropeSide: 1.35, // ipin helikopter ekseninden yana uzaklığı
+  ropeTop: 2.4, // ipin bağlandığı yükseklik (helikopter uzayı)
+};
+
 export const EXTRACT = {
   approach: 20, // helikopterin gelip konma süresi (s)
   boardRadius: 6.5,
@@ -1943,6 +1956,81 @@ MAPS.coastNight = {
 };
 MAPS.municipality = { name: 'Belediye Merkezi', desc: 'İç mekân baskını ve korunan komuta bilgisayarı', env: { ...MAPS.ruins.env, weather: null, fog: [45, 270], exposure: 1.13 } };
 
+// Sanayi Mahallesi (20. bölümden sonra): şehir kenarında dar sokaklar, kartel deposu; gece yağmurlu ve alacakaranlık
+MAPS.district = {
+  name: 'Sanayi Mahallesi', desc: 'Şehir mahallesi ve kartel deposu, yağmurlu gece',
+  env: {
+    ...NIGHT,
+    grade: { saturation: 0.9, contrast: 1.06, tint: [0.96, 0.99, 1.06], vignette: 0.3 },
+    sky: { zenith: 0x0a0e16, horizon: 0x2c3344, ground: 0x0a0a0c, glow: [0.18, 0.16, 0.2], disc: [0.5, 0.55, 0.6], band: [0.06, 0.04, 0.03], stars: 0 },
+    fog: [24, 210], sunDir: [-0.35, 0.6, 0.55], sun: [0xa8b8d0, 0.75], hemi: [0x6e7c98, 0x40424c, 4.6],
+    dust: 0x5a5a62, ambient: { wind: 420, gain: 0.22, distant: 1.2 }, perception: 0.82, weather: 'rain',
+    grass: { density: 6, color: 0x4a5a3a, height: 0.6 },
+  },
+};
+MAPS.districtDusk = {
+  name: MAPS.district.name, desc: 'Şehir mahallesi, alacakaranlık',
+  env: {
+    ...MAPS.district.env,
+    grade: { saturation: 1.02, contrast: 1.06, tint: [1.04, 0.99, 0.95], vignette: 0.24 },
+    sky: { zenith: 0x1e2440, horizon: 0xd0784a, ground: 0x2a2220, glow: [0.9, 0.42, 0.2], disc: [1.0, 0.6, 0.34], band: [0.4, 0.14, 0.05], stars: 0 },
+    fog: [30, 260], sunDir: [-0.7, 0.22, -0.65], sun: [0xffa070, 2.0], hemi: [0xa8909a, 0x5a4a44, 3.4], exposure: 1.12,
+    reflect: [0x3a2830, 0xd0784a, 0x2a2220], view: [0xc89a88, 0x4a3024, 1.3, 0xffaa80, 1.6],
+    perception: 0.9, weather: null,
+  },
+};
+// 21–30. bölümlerin ortamları: eski haritalarda yeni saat ve hava (ışık sayısı aynı, yalnız renk/şiddet)
+MAPS.ruinsNight = {
+  name: MAPS.ruins.name, desc: 'Yıkık şehir, gece',
+  env: { ...MAPS.ruins.env, ...NIGHT, grade: { saturation: 0.95, tint: [0.97, 0.99, 1.05], vignette: 0.28 }, fog: [26, 230], sunDir: [0.35, 0.55, 0.45], perception: 0.82, weather: null },
+};
+MAPS.airbaseNight = {
+  name: MAPS.airbase.name, desc: 'Hava üssü, gece',
+  env: { ...MAPS.airbase.env, ...NIGHT, grade: { saturation: 0.97, tint: [0.97, 0.99, 1.05], vignette: 0.28 }, fog: [30, 260], sunDir: [0.4, 0.55, -0.5], perception: 0.84 },
+};
+MAPS.damNight = {
+  name: MAPS.dam.name, desc: 'Baraj ve santral, yağmurlu gece',
+  env: { ...MAPS.dam.env, ...NIGHT, grade: { saturation: 0.88, contrast: 1.05, tint: [0.96, 0.99, 1.05], vignette: 0.3 }, fog: [22, 200], sunDir: [-0.3, 0.6, 0.5], hemi: [0x6a7a94, 0x3e4048, 4.6], perception: 0.8, weather: 'rain' },
+};
+MAPS.refineryDawn = {
+  name: MAPS.refinery.name, desc: 'Rafineri, şafak',
+  env: {
+    ...MAPS.refinery.env,
+    grade: { saturation: 1.0, contrast: 1.05, tint: [1.03, 0.99, 0.96], vignette: 0.22 },
+    sky: { zenith: 0x2a3654, horizon: 0xe09a6a, ground: 0x3a3028, glow: [0.8, 0.45, 0.25], disc: [1.0, 0.7, 0.45], band: [0.3, 0.12, 0.05], stars: 0 },
+    fog: [30, 250], sunDir: [0.75, 0.2, -0.6], sun: [0xffb888, 2.0], hemi: [0xa8a0a8, 0x5a5048, 3.4], exposure: 1.1,
+    reflect: [0x3a3440, 0xe09a6a, 0x3a3028], view: [0xd0a890, 0x4a3828, 1.3, 0xffc090, 1.6], weather: null,
+  },
+};
+MAPS.factoryNight = {
+  name: MAPS.factory.name, desc: 'Çelik fabrika, gece',
+  env: { ...MAPS.factory.env, ...NIGHT, grade: { saturation: 0.96, tint: [0.97, 0.99, 1.05], vignette: 0.3 }, fog: [24, 220], sunDir: [0.4, 0.55, 0.5], perception: 0.82 },
+};
+MAPS.railyardDawn = {
+  name: MAPS.railyard.name, desc: 'Makas sahası, sisli şafak',
+  env: {
+    ...MAPS.railyard.env,
+    grade: { saturation: 0.92, contrast: 1.04, tint: [1.0, 1.0, 1.02], vignette: 0.2 },
+    sky: { zenith: 0x5a6a80, horizon: 0xc8b8a8, ground: 0x4a4844, glow: [0.6, 0.45, 0.35], disc: [0.9, 0.75, 0.6], band: [0.15, 0.08, 0.05], stars: 0 },
+    fog: [16, 170], sunDir: [0.7, 0.25, -0.6], sun: [0xffd0a8, 1.5], hemi: [0xb8bcc4, 0x6a6660, 3.2], exposure: 1.05,
+    reflect: [0x5a6070, 0xc8b8a8, 0x4a4844], view: [0xc0c0c0, 0x5a5650, 1.5, 0xffd8b0, 1.3], perception: 0.78,
+  },
+};
+MAPS.kizilkumStorm = {
+  name: MAPS.kizilkum.name, desc: 'Çöl vadisi, kum fırtınası',
+  env: {
+    ...MAPS.kizilkum.env,
+    grade: { saturation: 0.9, contrast: 1.03, tint: [1.06, 0.99, 0.9], vignette: 0.24 },
+    sky: { zenith: 0x9a7a58, horizon: 0xc89a68, ground: 0x7a5a3a, glow: [0.7, 0.5, 0.3], disc: [0.9, 0.7, 0.5], band: [0.2, 0.12, 0.06], stars: 0 },
+    fog: [14, 150], sun: [0xffd0a0, 1.6], hemi: [0xd8b890, 0x8a6a4a, 3.2], exposure: 1.04,
+    reflect: [0x9a7a58, 0xc89a68, 0x7a5a3a], view: [0xd0b088, 0x6a4a30, 1.5, 0xffd0a0, 1.4],
+    dust: 0xb08a60, ambient: { ...MAPS.kizilkum.env.ambient, wind: 900, gain: 0.34 }, perception: 0.72, weather: 'ash',
+  },
+};
+MAPS.coreNight = {
+  name: MAPS.core.name, desc: 'Son Kale, gece',
+  env: { ...MAPS.core.env, ...NIGHT, grade: { saturation: 1.0, tint: [0.98, 0.98, 1.06], vignette: 0.3 }, fog: [26, 230], sunDir: [0.3, 0.55, 0.5], perception: 0.82 },
+};
 // Seviyeler (kolaydan zora). İlk iki seviye Kızılkum'un bölümleri; sonrakiler başka haritalarda, her biri
 // tek bir operasyon. tuning: seçilen zorluğun (Acemi/Asker/Gazi) üstüne uygulanan çarpanlar.
 //   reaction ↑ = düşman geç tepki verir, aim ↑ = daha çok ıskalar, damage = mermi hasarı,
@@ -2136,6 +2224,120 @@ LEVELS.push(
     enemies: { groups: ['outpost', 'village'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 4, tanks: 2 },
     defendTime: 100,
     tuning: { reaction: 0.76, aim: 0.8, damage: 1.2, perception: 1.0, awareness: 1.25, attackers: 1, grenades: true },
+  },
+  // ===== 20–30: ikinci harekât (kullanıcı isteği "daha fazla harita ekle … her 5 bölümde bir özel bölüm"). =====
+  // operation: özel operasyon. support: hedef başlarken gelen destek helikopteri (on: hedef kimliği, at: 'lz' |
+  // 'player' | [x, z], count: inen asker); assault: savunma dalgalarındaki her birimin kaç katı gelir (support.js,
+  // mission.spawnWave)
+  {
+    id: 20, map: 'district', name: 'Kartel Deposu', tag: 'Özel operasyon · gece',
+    brief: 'Yağmurlu gecede Sanayi Mahallesi: caddeyi kesen kontrol noktasını al, düşmanın şehirdeki deposuna dal ve istihbaratı çal. Depoya girerken Bora Timi helikopterden iner; parktaki pisti büyük taarruza karşı birlikte tutun.',
+    start: 0, objectives: ['outpost', 'intel', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Düşman şehre sızdı ve Sanayi Mahallesi\'ndeki depoyu üs yaptı. Bu gece ikinci harekât başlıyor, Alfa Timi.',
+    outro: 'Tahliye tamam. Depo boşaltıldı, istihbarat bizde. İkinci harekât başladı.',
+    enemies: { groups: ['outpost', 'village', 'hq'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: [0, 2, 3], tanks: 1 },
+    defendTime: 100,
+    operation: { support: [{ on: 'intel', at: [4, 14], count: 4 }, { on: 'defend', at: 'lz', count: 2, radio: 'Kartal-1 geri döndü, iki makineli daha iniyor!' }], assault: 2 },
+    tuning: { reaction: 0.76, aim: 0.8, damage: 1.2, perception: 0.95, awareness: 1.25, attackers: 1, grenades: true },
+  },
+  {
+    id: 21, map: 'ruins', env: 'ruinsNight', name: 'Karanlık Cadde', tag: 'Çok zor · gece',
+    brief: 'Yıkık Şehir\'e gece dönüş: meydandaki makineliyi sustur, belediye binasındaki yeni istihbaratı al ve stadyumdaki pisti tut. Pencerelerde nişancılar, sokaklarda tank.',
+    start: 0, objectives: ['outpost', 'intel', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Depodaki bilgiler bizi yeniden Yıkık Şehir\'e götürdü. Karanlıkta pencereleri kolla.',
+    outro: 'Tahliye tamam. Şehir merkezi bir kez daha bizim.',
+    enemies: { groups: ['outpost', 'hq'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 3, tanks: 1 },
+    defendTime: 100,
+    tuning: { reaction: 0.75, aim: 0.79, damage: 1.2, perception: 0.95, awareness: 1.25, attackers: 1, grenades: true },
+  },
+  {
+    id: 22, map: 'airbase', env: 'airbaseNight', name: 'Gece Pisti', tag: 'Çok zor · gece',
+    brief: 'Kartal Hava Üssü düştü: karargâhı al, pistteki uçaksavarları patlat, kuleden uçuş kayıtlarını indir ve helikopter gelene dek pisti tut.',
+    start: 0, objectives: ['outpost', 'aa', 'intel', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Düşman hava üssüne yeniden yerleşti. Uçaklar kalkmadan pisti kapat.',
+    outro: 'Tahliye tamam. Üs sustu, pist bizim.',
+    enemies: { groups: ['outpost', 'village', 'hq'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 4, tanks: 1 },
+    defendTime: 105,
+    tuning: { reaction: 0.74, aim: 0.78, damage: 1.22, perception: 0.95, awareness: 1.26, attackers: 1, grenades: true },
+  },
+  {
+    id: 23, map: 'dam', env: 'damNight', name: 'Fırtınalı Baraj', tag: 'Çok zor · fırtına',
+    brief: 'Fırtınada Gölbaşı Barajı: karakolu temizle, santraldeki planları al, jeneratörleri patlat ve vadiden tahliye ol. Yağmur görüşü kısaltır.',
+    start: 0, objectives: ['outpost', 'intel', 'aa', 'extract'], allies: 3, allyTier: 5,
+    radioIntro: 'Düşman barajın kapaklarını açmaya hazırlanıyor. Vadi sular altında kalmadan durdur.',
+    outro: 'Tahliye tamam. Baraj güvende, vadi kurtuldu.',
+    enemies: { groups: ['outpost', 'hq', 'village'], exclude: [], hardTypes: true, reinforcements: true, hmg: 3 },
+    tuning: { reaction: 0.74, aim: 0.78, damage: 1.22, perception: 0.9, awareness: 1.26, attackers: 1, grenades: true },
+  },
+  {
+    id: 24, map: 'refinery', env: 'refineryDawn', name: 'Şafak Baskını', tag: 'Çok zor · şafak',
+    brief: 'Rafineriye şafakta ikinci baskın: kapıyı düşür, yakıt pompalarını patlat, kontrol odasındaki kayıtları al ve pisti son dalgaya dek tut.',
+    start: 0, objectives: ['outpost', 'aa', 'intel', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Rafineri yeniden çalışıyor ve düşmanın tanklarına yakıt veriyor. Şafak sökmeden kapat.',
+    outro: 'Tahliye tamam. Rafineri yanıyor, düşmanın yakıtı kesildi.',
+    enemies: { groups: ['outpost', 'village', 'hq'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 5, tanks: 2 },
+    defendTime: 115,
+    tuning: { reaction: 0.73, aim: 0.77, damage: 1.24, perception: 1.0, awareness: 1.27, attackers: 1, grenades: true },
+  },
+  {
+    id: 25, map: 'district', env: 'districtDusk', name: 'Büyük Taarruz', tag: 'Özel operasyon · alacakaranlık',
+    brief: 'Sanayi Mahallesi\'ne büyük taarruz: kontrol noktasını al, mahalledeki iki uçaksavarı patlat. Bora Timi iki dalgada helikopterden iner; düşman bütün gücüyle parka yüklenirken pisti birlikte tutun.',
+    start: 0, objectives: ['outpost', 'aa', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Bütün birlikler bu mahalleye yöneldi. Bugün tek başına değilsin, Komutan: Bora Timi yolda.',
+    outro: 'Tahliye tamam. Mahalle temizlendi, taarruz püskürtüldü.',
+    enemies: { groups: ['outpost', 'village'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: [0, 1, 3], tanks: 1 },
+    defendTime: 110,
+    operation: { support: [{ on: 'aa', at: [0, 30], count: 4 }, { on: 'defend', at: 'lz', count: 4, radio: 'Kartal-1 ikinci kez geliyor, dört asker daha!' }], assault: 3 },
+    tuning: { reaction: 0.73, aim: 0.77, damage: 1.24, perception: 1.0, awareness: 1.28, attackers: 1, grenades: true },
+  },
+  {
+    id: 26, map: 'factory', env: 'factoryNight', name: 'Çelik Gece', tag: 'Zor · gece · robot',
+    brief: 'Gece Çelik Fabrika: boş tanka bin, fabrikayı koruyan savaş robotlarını yok et, jeneratörleri patlat ve tahliye noktasına ulaş.',
+    start: 0, objectives: ['capture', 'robots', 'aa', 'extract'], allies: 3, allyTier: 5,
+    radioIntro: 'Robotlar fabrikayı yeniden çalıştırdı. Tank yine orada, Komutan. Kullan.',
+    outro: 'Tahliye tamam. Fabrika karanlığa gömüldü.',
+    enemies: { groups: ['outpost', 'robots', 'village'], exclude: [], hardTypes: true, hmg: 3, tanks: 1 },
+    tuning: { reaction: 0.74, aim: 0.78, damage: 1.22, perception: 0.92, awareness: 1.26, attackers: 1, grenades: true },
+  },
+  {
+    id: 27, map: 'railyard', env: 'railyardDawn', name: 'Sisli Kavşak', tag: 'Çok zor · sis',
+    brief: 'Sisli şafakta Demiryolu Kavşağı: saha kapısını al, katarların arasındaki uçaksavarları patlat ve yük sahasını tut. Sis görüşü çok kısaltır.',
+    start: 0, objectives: ['outpost', 'aa', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'İkmal hattı yeniden açıldı. Sis seni gizler, ama düşmanı da.',
+    outro: 'Tahliye tamam. Kavşak ikinci kez kapandı.',
+    enemies: { groups: ['outpost', 'village'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 3, tanks: 1 },
+    defendTime: 105,
+    tuning: { reaction: 0.72, aim: 0.76, damage: 1.25, perception: 0.9, awareness: 1.28, attackers: 1, grenades: true },
+  },
+  {
+    id: 28, map: 'kizilkum', env: 'kizilkumStorm', name: 'Kum Fırtınası', tag: 'Çok zor · fırtına',
+    brief: 'Kızılkum\'da kum fırtınası: kontrol noktasını al, köydeki uçaksavarları patlat ve meydandan tahliye ol. Fırtına görüşü birkaç metreye indirir.',
+    start: 0, objectives: ['outpost', 'aa', 'extract'], allies: 3, allyTier: 5,
+    radioIntro: 'Her şeyin başladığı vadiye dönüyoruz. Fırtına çok sert; mangandan ayrılma.',
+    outro: 'Tahliye tamam. Vadi fırtınanın ardından yine bizim.',
+    enemies: { groups: ['outpost', 'village'], exclude: [], hardTypes: true, hmg: 2 },
+    tuning: { reaction: 0.72, aim: 0.76, damage: 1.25, perception: 0.85, awareness: 1.28, attackers: 1, grenades: true },
+  },
+  {
+    id: 29, map: 'coast', name: 'İkinci Dalga', tag: 'Çok zor',
+    brief: 'Gün ışığında kıyıya son çıkarma: sığınakları al, kıyı toplarını sustur ve burundaki pisti tankların ateşi altında tut.',
+    start: 0, objectives: ['outpost', 'aa', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Kıyı son kez düştü. Son Kale\'ye giden yolu ancak burayı alırsak açarız.',
+    outro: 'Tahliye tamam. Son Kale\'ye giden yol açık.',
+    enemies: { groups: ['outpost', 'village'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 4, tanks: 2 },
+    defendTime: 110,
+    tuning: { reaction: 0.71, aim: 0.75, damage: 1.26, perception: 1.0, awareness: 1.29, attackers: 1, grenades: true },
+  },
+  {
+    id: 30, map: 'core', env: 'coreNight', name: 'Büyük Harekât', tag: 'Özel operasyon · gece · robot',
+    brief: 'Son Kale\'ye gece harekâtı: sürüyü dağıt, robotları yok et, çekirdekleri patlat, ana kayıtları al. Bora Timi iki dalgada iner; en büyük taarruz pistte.',
+    start: 0, objectives: ['outpost', 'robots', 'aa', 'intel', 'lz', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Bütün cephe bu gece Son Kale\'de. Bora Timi ve helikopterler seninle, Komutan.',
+    outro: 'Tahliye tamam. Son Kale düştü. Alfa Timi, sığınak üssüne dönüyoruz.',
+    enemies: { groups: ['outpost', 'robots', 'village', 'hq'], exclude: [], hardTypes: true, reinforcements: true, extraWave: true, hmg: 5 },
+    defendTime: 120,
+    operation: { support: [{ on: 'robots', at: 'player', count: 4 }, { on: 'defend', at: 'lz', count: 6, radio: 'Kartal-1 bütün timle geliyor, altı asker iniyor!' }], assault: 2 },
+    tuning: { reaction: 0.7, aim: 0.74, damage: 1.28, perception: 1.0, awareness: 1.3, attackers: 1, grenades: true },
   },
 );
 

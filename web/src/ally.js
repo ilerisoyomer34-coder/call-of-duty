@@ -77,11 +77,13 @@ function voiceLine(kind, ctx) {
 }
 
 export class Ally {
-  constructor(game, index, pos, yaw) {
+  constructor(game, index, pos, yaw, member = null) {
     this.game = game;
     this.index = index;
-    // Kimlik ve rol (data/squad.json): Alfa-1 Demir tüfekçi, Alfa-2 Kaya medik, Alfa-3 Yıldız makineli
-    this.member = SQUAD.members[index % SQUAD.members.length];
+    // Kimlik ve rol (data/squad.json): Alfa-1 Demir tüfekçi, Alfa-2 Kaya medik, Alfa-3 Yıldız makineli.
+    // Özel bölümlerde helikopterden inen destek askerleri kendi kimliğiyle gelir (data/support.json, support.js)
+    this.member = member || SQUAD.members[index % SQUAD.members.length];
+    this.support = !!member;
     this.callsign = this.member.callsign;
     this.name = this.callsign; // HUD etiketi ve telsiz
     this.person = this.member.name;
@@ -1452,6 +1454,13 @@ export class AllyManager {
       if (g.nav && !g.nav.isWalkable(_v.x, _v.z, _v.y)) _v.copy(pos);
       this.list.push(new Ally(g, i, _v, yaw));
     }
+  }
+
+  // Destek askeri (helikopterden iner): timin sonuna eklenir, aynı emirleri ve taktikleri izler
+  addSupport(pos, yaw, member) {
+    const a = new Ally(this.game, this.list.length, pos, yaw, member);
+    this.list.push(a);
+    return a;
   }
 
   // Kan kaybından ölen askerler bir sonraki kontrol noktasında geri gelir (revive.json → allyRespawnAtCheckpoint)

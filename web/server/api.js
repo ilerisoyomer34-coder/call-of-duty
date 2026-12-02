@@ -252,6 +252,22 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
       if (r.error) throw new HttpError(409, r.error);
       return r;
     },
+    // Oda kodu: oda aç (6 haneli kod döner) ve kodla katıl. Katılma denemesi oyuncu ve IP başına sınırlı
+    'POST /api/party/room': async (req) => {
+      const p = auth(req);
+      limit(`r:${p.id}`, LIMITS.room);
+      const r = parties.openRoom(p.id);
+      if (r.error) throw new HttpError(409, r.error);
+      return r;
+    },
+    'POST /api/party/join': async (req, body) => {
+      const p = auth(req);
+      limit(`j:${p.id}`, LIMITS.roomJoin);
+      limit(`jip:${ipOf(req)}`, LIMITS.roomJoinIp);
+      const r = parties.joinByCode(p.id, str(body.code));
+      if (r.error) throw new HttpError(r.error === 'bad_code' ? 400 : 409, r.error);
+      return r;
+    },
     'POST /api/party/leave': async (req) => parties.leave(auth(req).id),
     'POST /api/party/kick': async (req, body) => {
       const r = parties.kick(auth(req).id, str(body.id));

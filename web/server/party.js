@@ -1,7 +1,7 @@
 // Parti ve davetler (bellekte): lider, en çok LIMITS.partyMax üye, seçili mod. Davet yalnız çevrim içi
 // arkadaşa gider ve LIMITS.inviteMs içinde yanıtlanmazsa düşer. Bağlantısı kopan üye LIMITS.partyGraceMs
 // bekler (sayfa yenileme partiyi bozmasın), sonra çıkarılır. Lider ayrılırsa liderlik en eski üyeye geçer.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { LIMITS } from './limits.js';
 import MODES from '../src/data/modes.json' with { type: 'json' };
 
@@ -15,6 +15,7 @@ export class PartyManager {
     this.of = new Map(); // oyuncu → parti kimliği
     this.invites = new Map(); // davet kimliği → { id, from, to, expires }
     this.grace = new Map(); // oyuncu → zamanlayıcı
+    this.codes = new Map(); // 6 haneli oda kodu → parti kimliği
     hub.on('offline', (id) => this.onOffline(id));
     hub.on('online', (id) => this.onOnline(id));
   }
@@ -32,6 +33,7 @@ export class PartyManager {
       rev: p.rev,
       leader: p.leader,
       mode: p.mode,
+      code: p.code || null,
       members: p.members.map((m) => ({ ...this.store.player(m), status: this.hub.statusOf(m) })),
     };
   }
@@ -98,9 +100,50 @@ export class PartyManager {
     const p = this.partyOf(leader);
     if (!p || p.members.length > 1) return;
     for (const inv of this.invites.values()) if (inv.from === leader) return;
+    if (p.code) return; // oda kodu açık: arkadaşlar kodla gelecek, oda dağılmaz
     this.of.delete(leader);
-    this.parties.delete(p.id);
+    this.drop(p);
     this.hub.send(leader, { t: 'party', party: null });
+  }
+
+  // Parti kaydını ve oda kodunu siler
+  drop(p) {
+    this.parties.delete(p.id);
+    if (p.code) this.codes.delete(p.code);
+  }
+
+  // Oda kodu (kullanıcı isteği "oda oluşturalım, 6 haneli kodla arkadaş girsin"): lider açar, partisi yoksa
+  // tek kişilik oda kurulur. Kod rastgele 6 hane, açık odalar arasında eşsiz; oda yaşadıkça aynı kalır
+  openRoom(id) {
+    let p = this.partyOf(id);
+    if (p && p.leader !== id) return { error: 'not_leader' };
+    if (!p) p = this.create(id);
+    if (!p.code) {
+      for (let i = 0; i < LIMITS.roomCodeTries && !p.code; i++) {
+        const c = String(randomInt(0, 1_000_000)).padStart(6, '0');
+        if (!this.codes.has(c)) p.code = c;
+      }
+      if (!p.code) return { error: 'busy' };
+      this.codes.set(p.code, p.id);
+    }
+    this.push(p);
+    return { ok: true, party: this.view(p) };
+  }
+
+  // Kodla katılma: arkadaşlık gerekmez (kodu bilen davetlidir); engelleşenler katılamaz
+  joinByCode(id, code) {
+    const c = String(code || '').replace(/\D/g, '');
+    if (c.length !== 6) return { error: 'bad_code' };
+    const p = this.parties.get(this.codes.get(c));
+    if (!p) return { error: 'no_room' };
+    if (p.members.includes(id)) return { ok: true, party: this.view(p) };
+    if (p.members.length >= LIMITS.partyMax) return { error: 'party_full' };
+    if (p.members.some((m) => this.store.isBlocked?.(m, id))) return { error: 'no_room' };
+    this.leave(id);
+    p.members.push(id);
+    this.of.set(id, p.id);
+    this.push(p);
+    return { ok: true, party: this.view(p) };
   }
 
   leave(id) {
@@ -111,11 +154,17 @@ export class PartyManager {
     this.hub.send(id, { t: 'party', party: null });
     if (p.members.length <= 1) {
       // Tek kişilik parti dağılır
+      // Kodlu oda lider tek başına kalsa da açık kalır (arkadaşı yeniden girebilsin)
+      if (p.code && p.members.length === 1) {
+        p.leader = p.members[0];
+        this.push(p);
+        return { ok: true };
+      }
       for (const m of p.members) {
         this.of.delete(m);
         this.hub.send(m, { t: 'party', party: null });
       }
-      this.parties.delete(p.id);
+      this.drop(p);
       return { ok: true };
     }
     if (p.leader === id) p.leader = p.members[0];

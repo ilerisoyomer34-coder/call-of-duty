@@ -174,6 +174,50 @@ test('parti: davet, katıl, mod, lider devri, yetkisiz değişiklik', async () =
   wd.close();
 });
 
+test('oda kodu: 6 haneli kod, arkadaşlık gerekmeden katılım, dolu oda, yanlış kod, lider tek kalınca oda açık', async () => {
+  const mk = async (n) => (await call('POST', '/api/session', { name: n })).body;
+  const [a, b, c] = [await mk('Odaci'), await mk('Gelen'), await mk('Engelli')];
+  const wa = connect(a.token);
+  const wb = connect(b.token);
+  await Promise.all([wa.opened, wb.opened]);
+  await wa.wait('welcome');
+  await wb.wait('welcome');
+  const room = await call('POST', '/api/party/room', {}, a.token);
+  assert.equal(room.status, 200);
+  const code = room.body.party.code;
+  assert.match(code, /^\d{6}$/);
+  // Aynı lider ikinci kez açarsa aynı kod
+  assert.equal((await call('POST', '/api/party/room', {}, a.token)).body.party.code, code);
+  // Yanlış biçim ve olmayan kod
+  assert.equal((await call('POST', '/api/party/join', { code: '12' }, b.token)).body.error, 'bad_code');
+  const wrong = code === '000000' ? '000001' : '000000';
+  assert.equal((await call('POST', '/api/party/join', { code: wrong }, b.token)).body.error, 'no_room');
+  // Arkadaş olmadan kodla katılım; boşluklu yazım da kabul
+  const join = await call('POST', '/api/party/join', { code: `${code.slice(0, 3)} ${code.slice(3)}` }, b.token);
+  assert.equal(join.status, 200);
+  assert.equal(join.body.party.members.length, 2);
+  assert.equal((await wa.wait((m) => m.t === 'party' && m.party?.members.length === 2)).party.code, code);
+  // Üye oda açamaz (lider değil)
+  assert.equal((await call('POST', '/api/party/room', {}, b.token)).body.error, 'not_leader');
+  // Engellenen oyuncu katılamaz
+  await call('POST', '/api/block', { id: c.id }, a.token);
+  assert.equal((await call('POST', '/api/party/join', { code }, c.token)).body.error, 'no_room');
+  // Üye ayrılınca oda lideriyle açık kalır, kod aynı
+  await call('POST', '/api/party/leave', {}, b.token);
+  const left = (await call('GET', '/api/party', undefined, a.token)).body.party;
+  assert.equal(left.members.length, 1);
+  assert.equal(left.code, code);
+  // Lider de ayrılınca oda kapanır, kod geçersiz
+  await call('POST', '/api/party/leave', {}, a.token);
+  assert.equal((await call('POST', '/api/party/join', { code }, b.token)).body.error, 'no_room');
+  // Katılma denemesi sınırlı (kod tahmini)
+  let limited = false;
+  for (let i = 0; i < 12 && !limited; i++) limited = (await call('POST', '/api/party/join', { code: '999999' }, b.token)).status === 429;
+  assert.ok(limited, 'kodla katılma hız sınırı');
+  wa.close();
+  wb.close();
+});
+
 test('dayanıklılık: bozuk JSON, büyük gövde, yanlış yol, kimliksiz WebSocket, hız sınırı', async () => {
   assert.equal((await call('POST', '/api/session', '{bozuk')).body.error, 'bad_json');
   assert.equal((await call('POST', '/api/session', { name: 'x'.repeat(5000) })).status, 413);

@@ -9,6 +9,7 @@ import { ARENA_BUILDERS, MAP_BUILDERS } from './maps/index.js';
 import { buildAAGun, buildFuelPump, buildPowerUnit, buildBarrel, buildLaptop, buildAmmoCrate, buildPouch, buildC4, buildHelicopter, hasHelicopterProp, buildWeapon, mat, bakeStatic } from './models.js';
 import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT } from './config.js';
 import { HeavyNest } from './hmg.js';
+import { SupportDrops } from './support.js';
 import { Tank } from './tank.js';
 import { loadWeaponAsset, assetIdFor } from './assets.js';
 import { lowPolyGun } from './lod.js';
@@ -564,6 +565,9 @@ export class Mission {
     // Açılış telsizi
     this.radio('YUVA', `Alfa Timi, burası Yuva. ${L.radioIntro}`, 1.5);
     this.current.start?.(true);
+    // Özel bölüm: hedefe bağlı destek helikopterleri (support.js)
+    this.support = L.operation?.support ? new SupportDrops(g, this) : null;
+    this.support?.onObjective(this.current.id);
     if (L.id === 1) this.radio('İPUCU', 'Mavi askerler senin mangan: seni izler, ateş açınca karşılık verir. Onlara ateş etme.', 12);
     g.events.emit('objective', this.currentText());
   }
@@ -699,6 +703,7 @@ export class Mission {
     g.player.reset(cp.pos, cp.yaw);
     g.allies.regroup(cp.pos, cp.yaw);
     if (o.id === 'defend') this.defendT = 0;
+    this.support?.onObjective(o.id);
     g.events.emit('objective', this.currentText());
   }
 
@@ -926,6 +931,7 @@ export class Mission {
     g.events.emit('objectiveNew', this.currentText());
     if (o.cp != null) this.saveCheckpoint(o.cp);
     o.start?.(false);
+    this.support?.onObjective(o.id);
   }
 
   onTargetDestroyed(id) {
@@ -964,9 +970,15 @@ export class Mission {
   spawnWave(i) {
     const g = this.game;
     const w = this.waves[i];
+    // Özel bölümün büyük taarruzu (operation.assault = kat): her birim yanında ek askerlerle gelir
+    const copies = Math.max(1, this.level.operation?.assault || 1);
     w.units.forEach((u, k) => {
-      const e = g.enemies.spawn({ ...u, id: `w${i}_${k}`, group: 'wave', rush: true, rushTarget: this.data.lz.clone() });
-      e.lastKnown.copy(g.player.pos);
+      for (let c = 0; c < copies; c++) {
+        const pos = c ? u.pos.clone().add(new THREE.Vector3(rand(-4, 4), 0, rand(-4, 4))) : u.pos;
+        if (c && g.nav && !g.nav.isWalkable(pos.x, pos.z, 0)) continue;
+        const e = g.enemies.spawn({ ...u, pos, id: `w${i}_${k}${c ? `_${c}` : ''}`, group: 'wave', rush: true, rushTarget: this.data.lz.clone() });
+        e.lastKnown.copy(g.player.pos);
+      }
     });
     const calls = this.data.waveCalls || ['Yeni bir grup geliyor!'];
     this.radio('YUVA', calls[i] || calls[calls.length - 1], 0.2);
@@ -1019,6 +1031,7 @@ export class Mission {
     if (this.aa) for (const a of this.aa) a.update(dt);
     if (this.nests) for (const n of this.nests) n.update(dt);
     if (this.tanks) for (const t of this.tanks) t.update(dt);
+    this.support?.update(dt);
     // Yerden toplama
     const P = g.player;
     for (let i = this.pickups.length - 1; i >= 0; i--) {

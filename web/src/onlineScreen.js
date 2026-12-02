@@ -92,6 +92,15 @@ export class OnlineScreen {
       else this.act(() => S.queueMatch(this.currentMode()));
     });
     $('btnSandbox').addEventListener('click', () => this.act(() => this.social.openSandbox()));
+    $('btnRoomCreate').addEventListener('click', () => this.act(() => this.social.openRoom(), 'Oda açıldı: kodu arkadaşına gönder'));
+    $('ppJoinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('ppJoinInput');
+      const code = inp.value.replace(/\D/g, '');
+      if (code.length !== 6) return this.msg(errorText('bad_code'), 'bad');
+      this.act(() => this.social.joinRoom(code), 'Odaya girdin').then(() => (inp.value = ''));
+    });
+    $('btnCodeCopy').addEventListener('click', () => this.copyCode());
     const ev = game.events;
     ev.on(EV.QUEUE_CHANGED, () => this.renderParty());
     ev.on(EV.SOCIAL_STATUS, (e) => {
@@ -526,6 +535,7 @@ export class OnlineScreen {
       }
     }
     box.hidden = !p;
+    this.renderRoom(p, leader);
     const modes = $('ppModes');
     modes.textContent = '';
     for (const md of MODES.modes) {
@@ -558,6 +568,33 @@ export class OnlineScreen {
         ? `"Maç ara": karışık oyuncularla eşleşirsin${p ? 'iz; takımın aynı tarafta' : ''}, eksik yerleri yapay zekâ doldurur. "Deneme odası": ${p ? 'takımınla' : 'tek başına'} serbest atış alanı.`
         : 'Maçı ve deneme odasını takım lideri başlatır.'
       : `${mode?.name || 'Bu mod'} çok yakında. Şimdilik Takım Ölüm Maçı, Ölüm Maçı ve Co-op hazır.`;
+  }
+
+  // Oda kodu kutusu: kod varsa büyük yazılır, yoksa Oda oluştur + kodla katıl
+  renderRoom(p, leader) {
+    const code = p?.code || '';
+    $('ppCodeBox').hidden = !code;
+    $('ppCode').textContent = code ? `${code.slice(0, 3)} ${code.slice(3)}` : '';
+    $('btnRoomCreate').hidden = !!code || !leader;
+    $('ppJoinForm').hidden = !!p && p.members.length > 1;
+  }
+
+  async copyCode() {
+    const code = this.social.party?.code;
+    if (!code) return;
+    const text = `Demir Şafak odama gel! Çevrim içi → Oda kodu: ${code}`;
+    let ok = false;
+    try {
+      if (navigator.share && this.game.isTouch) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(code);
+      ok = true;
+    } catch {
+      /* paylaşım iptal ya da pano izni yok */
+    }
+    this.msg(ok ? 'Oda kodu kopyalandı; arkadaşına gönder.' : `Oda kodu: ${code}`, ok ? 'good' : '');
   }
 
   renderQueue() {

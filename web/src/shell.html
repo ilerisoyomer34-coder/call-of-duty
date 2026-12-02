@@ -761,6 +761,14 @@ body.muted #btnSound { color: #ff8a6a; border-color: rgba(255,138,106,.5); }
 .ppMode:disabled { cursor: default; opacity: .7; }
 .btn:disabled { opacity: .42; cursor: not-allowed; filter: saturate(.4); }
 .ppNote { margin: 0; font: 500 13px/1.35 var(--f-ui); color: var(--sand-dim); }
+.ppRoom { display: grid; gap: 8px; }
+.ppRoom .row { flex-wrap: wrap; align-items: center; }
+.ppJoin { display: flex; gap: 6px; flex: 1 1 210px; }
+.ppJoin input { flex: 1; min-width: 0; padding: 8px 10px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); color: var(--sand); font: 700 18px/1 var(--f-mono, monospace); letter-spacing: .25em; text-align: center; }
+.ppCode { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid rgba(240,168,58,.55); background: rgba(240,168,58,.1); }
+.ppCode[hidden] { display: none; }
+.ppCode span { font: 600 11px/1 var(--f-ui); letter-spacing: .25em; color: var(--sand-dim); }
+.ppCode b { flex: 1; font: 800 30px/1 var(--f-mono, monospace); letter-spacing: .22em; color: #f0a83a; }
 /* Kampanya Co-op'u: görev seçici (takım lideri) */
 .ppLevels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 210px; overflow-y: auto; }
 .ppLevels[hidden] { display: none; }
@@ -1434,6 +1442,160 @@ body.touch #squad { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #message.on, #feed div, #introCard.on, #hitmarker.show { animation-duration: .01s; }
 }
+
+/* Ara sahne oynatıcısı, sinematik galerisi, çevrim içi lobi (src/cine/) */
+/* Demir Şafak · eklenti katmanı: ara sahne oynatıcısı, sinematik galerisi, çevrim içi lobi */
+
+/* ——— Ara sahne ——— */
+#cine{position:fixed;inset:0;z-index:9000;background:#000;color:#f2ead8;font-family:"Barlow Condensed","Inter",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+#cine[hidden]{display:none}
+#cine.out{opacity:0;transition:opacity .35s}
+#cine .cnCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cine .cnBar{position:absolute;left:0;right:0;height:0;background:#000;z-index:2;transition:height 1.1s cubic-bezier(.2,.7,.2,1)}
+#cine .cnBar.top{top:0}#cine .cnBar.bot{bottom:0}
+#cine.bars .cnBar{height:max(6vh,calc((100vh - 100vw/2.39)/2))}
+#cine .cnGrain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.07;background-image:repeating-radial-gradient(circle at 17% 32%,#fff 0 .6px,transparent .6px 3px);mix-blend-mode:overlay;animation:cnGr .18s steps(3) infinite}
+@keyframes cnGr{0%{transform:translate(0,0)}33%{transform:translate(-2px,1px)}66%{transform:translate(1px,-2px)}}
+#cine .cnFade{position:absolute;inset:0;background:#000;z-index:6;pointer-events:none;opacity:1}
+#cine .cnLoad{position:absolute;inset:0;z-index:7;display:none;place-items:center;align-content:center;gap:14px;font:600 13px/1 "Share Tech Mono",monospace;letter-spacing:.3em;color:#b9ad92}
+#cine.loading .cnLoad{display:grid}
+#cine .cnLoad i{width:36px;height:36px;border:2px solid #3a3326;border-top-color:#f0a83a;border-radius:50%;animation:cnSpin .8s linear infinite;justify-self:center}
+@keyframes cnSpin{to{transform:rotate(360deg)}}
+#cine .cnChap{position:absolute;left:max(4vw,24px);top:calc(max(6vh,calc((100vh - 100vw/2.39)/2)) + 18px);z-index:4;font:500 clamp(11px,1.3vw,15px)/1 "Share Tech Mono",monospace;letter-spacing:.32em;color:#f0a83a;opacity:0;transform:translateX(-10px);transition:opacity .8s,transform .8s}
+#cine .cnChap.on{opacity:1;transform:none}
+#cine .cnChap::before{content:"";display:inline-block;width:8px;height:8px;background:#e5482f;border-radius:50%;margin-right:10px;vertical-align:1px;animation:cnRec 1.2s infinite}
+@keyframes cnRec{50%{opacity:.2}}
+#cine .cnCard{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;gap:6px;opacity:0;transition:opacity .9s;pointer-events:none}
+#cine .cnCard.on{opacity:1}
+#cine .cnCard small{font:500 clamp(11px,1.4vw,16px)/1 "Share Tech Mono",monospace;letter-spacing:.4em;color:#f0a83a}
+#cine .cnCard b{font:900 clamp(34px,6vw,84px)/1 "Big Shoulders Stencil Display","Barlow Condensed",Impact,sans-serif;letter-spacing:.08em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#cine .cnCard.big b{font-size:clamp(46px,9vw,140px);letter-spacing:.12em}
+#cine .cnCard span{font:500 clamp(13px,1.6vw,20px)/1.3 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:#d8ccb2;text-transform:uppercase}
+#cine .cnCard.on b{animation:cnIn 1.6s cubic-bezier(.2,.7,.2,1)}
+@keyframes cnIn{from{letter-spacing:.5em;opacity:0;filter:blur(6px)}}
+#cine .cnSubs{position:absolute;left:50%;bottom:calc(max(6vh,calc((100vh - 100vw/2.39)/2)) + 4vh);transform:translate(-50%,8px);z-index:5;max-width:min(880px,88vw);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#cine .cnSubs.on{opacity:1;transform:translate(-50%,0)}
+#cine .cnWho{display:inline-block;font:700 clamp(11px,1.2vw,14px)/1 "Share Tech Mono",monospace;letter-spacing:.22em;color:#f0a83a;margin-bottom:6px;padding:3px 8px;background:rgba(0,0,0,.55)}
+#cine .cnLine{display:block;font:500 clamp(17px,2.1vw,26px)/1.3 "Barlow Condensed","Inter",sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.8);padding:4px 12px;background:rgba(0,0,0,.28)}
+#cine .cnSkip{position:absolute;right:max(3vw,18px);bottom:max(3vh,16px);z-index:8;display:grid;grid-template-columns:auto;gap:4px;padding:10px 16px 8px;min-width:120px;background:rgba(10,10,10,.6);border:1px solid rgba(240,168,58,.5);color:#f2ead8;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;cursor:pointer;opacity:.0;transition:opacity .3s}
+#cine:hover .cnSkip,#cine.showSkip .cnSkip,#cine .cnSkip:focus-visible,#cine .cnSkip.hold{opacity:1}
+@media (hover:none){#cine .cnSkip{opacity:.65}}
+#cine .cnSkip i{display:block;height:3px;background:rgba(255,255,255,.15)}
+#cine .cnSkip i b{display:block;height:100%;width:0;background:#f0a83a}
+#cine .cnSkip small{font:400 10px/1 "Share Tech Mono",monospace;letter-spacing:.12em;color:#a89d86}
+
+/* ——— Sinematik galerisi ——— */
+#cineGallery .cgSheet{max-width:880px}
+#cineGallery .cgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}
+#cineGallery .cgItem{position:relative;display:grid;gap:4px;text-align:left;padding:16px 16px 14px 62px;min-height:84px;background:linear-gradient(120deg,rgba(240,168,58,.14),rgba(20,22,26,.85) 55%);border:1px solid rgba(240,168,58,.35);color:#f2ead8;cursor:pointer;font:inherit}
+#cineGallery .cgItem:hover:not(:disabled){border-color:#f0a83a;background:linear-gradient(120deg,rgba(240,168,58,.26),rgba(20,22,26,.85) 60%)}
+#cineGallery .cgItem b{font:700 19px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#cineGallery .cgItem small{font:400 12px/1.3 "Share Tech Mono",monospace;color:#b9ad92}
+#cineGallery .cgNum{position:absolute;left:14px;top:14px;font:900 30px/1 "Big Shoulders Stencil Display","Barlow Condensed",sans-serif;color:#f0a83a;font-style:normal}
+#cineGallery .cgItem.locked{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+#cineGallery .cgItem::after{content:"▶";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#f0a83a;font-size:14px}
+#cineGallery .cgItem.locked::after{content:"🔒";font-size:13px}
+
+/* ——— Çevrim içi lobi ——— */
+#onlineScreen.olLobby{display:block;padding:0;background:linear-gradient(90deg,rgba(6,8,10,.88) 0,rgba(6,8,10,.35) 28%,rgba(6,8,10,0) 42%,rgba(6,8,10,0) 58%,rgba(6,8,10,.5) 70%,rgba(6,8,10,.9) 100%),linear-gradient(180deg,rgba(6,8,10,.7),transparent 18%,transparent 70%,rgba(6,8,10,.85));overflow:hidden}
+#onlineScreen.olLobby[hidden]{display:none}
+#onlineScreen.olLobby .olTop{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 max(2vw,14px);border-bottom:1px solid rgba(240,168,58,.25);background:linear-gradient(180deg,rgba(8,10,12,.9),rgba(8,10,12,.55));z-index:3}
+#onlineScreen .olBack{width:42px;height:42px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.15);color:#f2ead8;cursor:pointer}
+#onlineScreen .olBack svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4}
+#onlineScreen .olBack:hover{border-color:#f0a83a;color:#f0a83a}
+#onlineScreen .olTitle{display:grid;line-height:1}
+#onlineScreen .olTitle small{font:500 11px/1 "Share Tech Mono",monospace;letter-spacing:.3em;color:#f0a83a}
+#onlineScreen .olTitle b{font:900 28px/1 "Big Shoulders Stencil Display","Barlow Condensed",sans-serif;letter-spacing:.08em;color:#f2ead8}
+#onlineScreen .olTabs{display:flex;gap:2px;margin-left:18px;align-self:stretch}
+#onlineScreen .olTab{position:relative;padding:0 20px;background:none;border:0;color:#a89d86;font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#onlineScreen .olTab.on{color:#f2ead8}
+#onlineScreen .olTab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:#f0a83a}
+#onlineScreen .olMe{margin-left:auto;display:flex;align-items:center;gap:8px;font:600 15px/1 "Barlow Condensed",sans-serif;color:#f2ead8;padding:8px 12px;border:1px solid rgba(240,168,58,.4);background:rgba(0,0,0,.35)}
+#onlineScreen .olMe small{color:#a89d86;font-weight:400}
+#onlineScreen .olDot{width:9px;height:9px;border-radius:50%;background:#6b6b6b}
+#onlineScreen .olDot.on,#onlineScreen .olDot.online{background:#5fe07a;box-shadow:0 0 8px #5fe07a}
+
+/* sol sütun */
+#onlineScreen .olLeft{position:absolute;left:max(2vw,14px);top:82px;bottom:20px;width:min(340px,30vw);display:flex;flex-direction:column;gap:10px;z-index:2;overflow:auto;scrollbar-width:thin}
+#onlineScreen .olHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#onlineScreen .olHead b{font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.22em;color:#f2ead8}
+#onlineScreen .olHead small{font:400 11px/1 "Share Tech Mono",monospace;color:#a89d86}
+#onlineScreen .olModes,#onlineScreen #ppModes,#onlineScreen .olOffModes{display:flex;flex-direction:column;gap:8px}
+#onlineScreen.olOnline .olOffModes{display:none}
+#onlineScreen:not(.olOnline) #ppModes{display:none}
+#onlineScreen .olLeft .ppMode{position:relative;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;width:100%;min-height:68px;padding:10px 14px;background:linear-gradient(110deg,rgba(30,34,40,.92),rgba(18,20,24,.75));border:1px solid rgba(255,255,255,.12);border-left:3px solid rgba(240,168,58,.35);color:#f2ead8;font:700 18px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+#onlineScreen .olLeft .ppMode small{grid-column:2;font:400 12px/1.25 "Share Tech Mono",monospace;letter-spacing:0;text-transform:none;color:#a89d86}
+#onlineScreen .olLeft .ppMode .olIco{grid-row:1/3;width:44px;height:44px;display:grid;place-items:center;background:rgba(240,168,58,.1);border:1px solid rgba(240,168,58,.35)}
+#onlineScreen .olLeft .ppMode .olIco svg{width:24px;height:24px;fill:none;stroke:#f0a83a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#onlineScreen .olLeft .ppMode:hover:not(:disabled){transform:translateX(4px);border-color:rgba(240,168,58,.6)}
+#onlineScreen .olLeft .ppMode.on{background:linear-gradient(110deg,rgba(240,168,58,.3),rgba(30,26,18,.85) 70%);border-color:#f0a83a;border-left-color:#f0a83a}
+#onlineScreen .olLeft .ppMode.on::after{content:"SEÇİLİ";position:absolute;right:10px;top:8px;font:700 10px/1 "Share Tech Mono",monospace;letter-spacing:.2em;color:#0b0b0b;background:#f0a83a;padding:3px 5px}
+#onlineScreen .olLeft .ppMode:disabled{cursor:default}
+#onlineScreen .olLeft .ppMode.olOff{opacity:.78;padding-right:74px}
+#onlineScreen .olLeft .ppMode.olOff::after{content:"SUNUCU";position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 9px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:#f0a83a;border:1px solid rgba(240,168,58,.5);padding:2px 4px}
+#onlineScreen .olLevelsHost #ppLevels{display:flex;flex-wrap:wrap;gap:6px}
+
+/* orta: takım yuvaları (operatör arka planda ortada durur) */
+#onlineScreen .olSquad{position:absolute;right:calc(max(2vw,14px) + min(400px,32vw) + 24px);bottom:22px;display:flex;align-items:flex-end;gap:min(3vw,40px);z-index:2;pointer-events:none}
+#onlineScreen .olSide{display:flex;gap:10px;pointer-events:auto}
+#onlineScreen .olCenter{pointer-events:auto}
+#onlineScreen .olSlot{display:grid;justify-items:center;gap:3px;min-width:100px;padding:10px 12px 9px;background:rgba(8,10,12,.75);border:1px solid rgba(255,255,255,.16);border-top:3px solid #5fa8e0;color:#f2ead8;font:inherit;position:relative}
+#onlineScreen .olSlot.me{border-top-color:#f0a83a;min-width:150px;background:rgba(30,24,14,.8)}
+#onlineScreen .olSlot b{font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onlineScreen .olSlot small{font:400 10px/1 "Share Tech Mono",monospace;letter-spacing:.18em;color:#a89d86}
+#onlineScreen .olSlot .olRank{position:absolute;top:-13px;width:22px;height:22px;display:grid;place-items:center;background:#0d0f12;border:1px solid #f0a83a;color:#f0a83a;font:700 12px/1 "Share Tech Mono",monospace;font-style:normal}
+#onlineScreen .olSlot.empty{border-style:dashed;border-top:3px dashed rgba(255,255,255,.3);background:rgba(8,10,12,.45);cursor:pointer;min-height:120px;align-content:center}
+#onlineScreen .olSlot.empty i{font:300 34px/1 "Barlow Condensed",sans-serif;font-style:normal;color:#f0a83a}
+#onlineScreen .olSlot.empty:hover{border-color:#f0a83a;background:rgba(40,30,14,.6)}
+
+/* sağ: arkadaş/sunucu paneli (oyunun kendi sayfası) */
+#onlineScreen.olLobby .onlineSheet{position:absolute;right:max(2vw,14px);top:82px;bottom:150px;width:min(400px,32vw);max-width:none;margin:0;padding:14px;overflow:auto;background:rgba(10,12,14,.82);border:1px solid rgba(255,255,255,.1);border-top:3px solid #f0a83a;z-index:2;scrollbar-width:thin;transition:box-shadow .3s}
+#onlineScreen.olLobby .onlineSheet.flash{box-shadow:0 0 0 2px #f0a83a,0 0 40px rgba(240,168,58,.4)}
+#onlineScreen.olLobby .onlineSheet .onHead{display:none}
+#onlineScreen.olLobby .onlineSheet > .row{display:none}
+#onlineScreen.olLobby .partyPanel .ppHead,#onlineScreen.olLobby #ppMembers{display:none}
+#onlineScreen.olLobby #btnPartyFind{display:none}
+#onlineScreen.olLobby .onServer{padding:10px}
+#onlineScreen.olLobby .onServer .onSearch{flex-wrap:wrap}
+#onlineScreen.olLobby .onTabs{flex-wrap:wrap}
+
+/* sağ alt: BAŞLA */
+#onlineScreen .olStart{position:absolute;right:max(2vw,14px);bottom:20px;width:min(400px,32vw);display:grid;gap:8px;z-index:3}
+#onlineScreen .olStartInfo{display:grid;justify-items:end;text-align:right;gap:2px}
+#onlineScreen .olStartInfo small{font:500 10px/1 "Share Tech Mono",monospace;letter-spacing:.3em;color:#a89d86}
+#onlineScreen .olStartInfo b{font:700 20px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2ead8}
+#onlineScreen .olStartInfo span{font:400 12px/1.2 "Share Tech Mono",monospace;color:#b9ad92}
+#onlineScreen .olGo{height:64px;border:0;cursor:pointer;background:linear-gradient(180deg,#ffc35a,#e8901f);color:#141008;font:900 32px/1 "Big Shoulders Stencil Display","Barlow Condensed",sans-serif;letter-spacing:.16em;clip-path:polygon(0 0,100% 0,100% 72%,94% 100%,0 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);transition:filter .15s,transform .1s}
+#onlineScreen .olGo:hover:not(:disabled){filter:brightness(1.1)}
+#onlineScreen .olGo:active:not(:disabled){transform:translateY(1px)}
+#onlineScreen .olGo:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+#onlineScreen .olStart #ppQueue{justify-self:end}
+
+/* dar ekran / telefon */
+@media (max-width:900px),(max-height:520px){
+  #onlineScreen.olLobby .olTop{height:52px;gap:10px}
+  #onlineScreen .olTitle b{font-size:22px}
+  #onlineScreen .olTabs{margin-left:4px}
+  #onlineScreen .olTab{padding:0 10px;font-size:14px}
+  #onlineScreen .olMe{display:none}
+  #onlineScreen .olLeft{top:62px;width:min(260px,34vw);bottom:12px}
+  #onlineScreen .olLeft .ppMode{min-height:50px;grid-template-columns:32px 1fr;font-size:15px;padding:7px 10px}
+  #onlineScreen .olLeft .ppMode .olIco{width:32px;height:32px}
+  #onlineScreen .olLeft .ppMode small{display:none}
+  #onlineScreen.olLobby .onlineSheet{top:62px;bottom:104px;width:min(300px,36vw);padding:10px}
+  #onlineScreen .olStart{width:min(300px,36vw);bottom:12px}
+  #onlineScreen .olStartInfo{display:none}
+  #onlineScreen .olGo{height:52px;font-size:26px}
+  #onlineScreen .olSquad{bottom:12px;gap:16px;right:calc(max(2vw,14px) + min(300px,36vw) + 16px)}
+  #onlineScreen .olSide{display:none}
+  #onlineScreen .olSlot.me{min-width:120px}
+}
+@media (max-width:620px) and (orientation:portrait){
+  #onlineScreen .olLeft{position:static;width:auto;margin:62px 12px 0;max-height:34vh}
+  #onlineScreen.olLobby .onlineSheet{position:static;width:auto;margin:10px 12px;max-height:30vh}
+  #onlineScreen .olStart{left:12px;right:12px;width:auto}
+  #onlineScreen .olSquad{display:none}
+}
 </style>
 
 <div id="app">
@@ -1694,6 +1856,11 @@ body.touch #squad { display: none; }
       <div class="onOff" id="onOff" hidden><b id="onOffTitle"></b><span id="onOffText"></span><button class="btn small" id="btnOnRetry" type="button">Yeniden dene</button></div>
       <div class="partyPanel" id="partyPanel" hidden>
         <div class="ppHead"><b id="ppTitle">Takım</b><span id="ppCount"></span></div>
+        <!-- Oda kodu: lider 6 haneli kod açar, arkadaşı kodu yazıp katılır (arkadaşlık gerekmez) -->
+        <div class="ppRoom" id="ppRoom">
+          <div class="ppCode" id="ppCodeBox" hidden><span>ODA KODU</span><b id="ppCode" aria-live="polite"></b><button class="btn" id="btnCodeCopy" type="button">Kopyala</button></div>
+          <div class="row" id="ppRoomActs"><button class="btn" id="btnRoomCreate" type="button">Oda oluştur</button><form class="ppJoin" id="ppJoinForm" autocomplete="off"><input id="ppJoinInput" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="6 haneli kod" aria-label="Oda kodu" enterkeyhint="go"><button class="btn" type="submit">Katıl</button></form></div>
+        </div>
         <div class="onList" id="ppMembers"></div>
         <div class="ppModes" id="ppModes" role="radiogroup" aria-label="Oyun modu"></div>
         <div class="ppLevels" id="ppLevels" role="radiogroup" aria-label="Kampanya görevi" hidden></div>

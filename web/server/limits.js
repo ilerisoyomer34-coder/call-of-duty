@@ -30,6 +30,9 @@ export const LIMITS = {
   partyMax: 5,
   inviteMs: 60_000,
   partyGraceMs: 60_000, // bağlantısı kopan üye partide bu kadar bekler
+  roomCodeTries: 50, // eşsiz 6 haneli oda kodu arama denemesi
+  roomJoin: { max: 10, windowMs: 60_000 }, // oyuncu başına kodla katılma (kod tahminine karşı)
+  roomJoinIp: { max: 30, windowMs: 60_000 }, // IP başına kodla katılma
   room: { max: 12, windowMs: 60_000 }, // deneme odası açma ve maç arama
   block: { max: 30, windowMs: 3_600_000 },
   report: { max: 10, windowMs: 3_600_000 },

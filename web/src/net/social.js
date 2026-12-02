@@ -41,6 +41,9 @@ export const ERRORS = {
   bad_mode: 'Bu mod henüz açık değil',
   party_too_big: 'Takım bu mod için fazla kalabalık',
   no_party: 'Takım yok',
+  bad_code: 'Oda kodu 6 haneli olmalı',
+  no_room: 'Bu kodla açık oda yok',
+  busy: 'Sunucu yoğun, yeniden dene',
   bad_reason: 'Geçersiz şikâyet gerekçesi',
   ai_off: 'Bu sunucuda yapay zekâ telsizi kapalı',
   ai_busy: 'Yapay zekâ telsizi yoğun',
@@ -483,6 +486,17 @@ export class SocialClient {
     if (party && cur && party.id === cur.id && (party.rev ?? 0) < (cur.rev ?? 0)) return;
     this.party = party;
     this.game.events.emit(EV.PARTY_CHANGED, { party: this.party });
+  }
+  // Oda kodu: lider oda açar (6 haneli kod), arkadaşı kodla katılır
+  async openRoom() {
+    const r = await this.fetch('POST', '/api/party/room', {});
+    if (r.party) this.applyParty(r.party);
+    return r;
+  }
+  async joinRoom(code) {
+    const r = await this.fetch('POST', '/api/party/join', { code });
+    if (r.party) this.applyParty(r.party);
+    return r;
   }
   leaveParty() {
     return this.fetch('POST', '/api/party/leave', {});

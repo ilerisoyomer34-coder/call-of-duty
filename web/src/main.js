@@ -60,6 +60,8 @@ import { GameClient } from './net/gameClient.js';
 import { MatchHud, modeTitle } from './net/matchHud.js';
 import { NetGraph } from './netGraph.js';
 import ARENAS from './data/arenas.json' with { type: 'json' };
+// Hikâye ara sahneleri, sinematik/gerilim müziği ve çevrim içi lobi düzeni (src/cine/)
+import './cine/index.js';
 import { Emitter, clamp, rand } from './util.js';
 
 const SKY_VERT = /* glsl */ `

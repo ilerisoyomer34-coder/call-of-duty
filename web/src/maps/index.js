@@ -12,9 +12,10 @@ import { build as municipality } from './municipality.js';
 import { build as airbase } from './airbase.js';
 import { build as dam } from './dam.js';
 import { build as railyard } from './railyard.js';
+import { build as district } from './district.js';
 import { build as depo } from './depo.js';
 
-export const MAP_BUILDERS = { kizilkum, harbor, ruins, pass, refinery, forest, factory, coast, core, municipality, airbase, dam, railyard };
+export const MAP_BUILDERS = { kizilkum, harbor, ruins, pass, refinery, forest, factory, coast, core, municipality, airbase, dam, railyard, district };
 
 // Çevrim içi maç haritaları (data/arenas.json): görev haritası değil, doğuş ve gezinme verisi JSON'da
 export const ARENA_BUILDERS = { depo };
