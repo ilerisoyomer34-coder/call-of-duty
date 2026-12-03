@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WIND, HAND_VIEW, FOLIAGE } from './config.js';
+import { vehicleReady, buildVehicle, partPoint } from './vehicleProps.js';
 
 const matCache = new Map();
 export function mat(color, rough = 0.7, metal = 0.1, extra = null) {
@@ -923,7 +924,25 @@ export function buildAAGun() {
 // Yerel eksen: burun -Z. points: namlu ağzı ve eş eksenli makineli (top grubunda), nişancı gözü (taret grubunda)
 const tankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.35 });
 const tankBurnt = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x2e2a26, roughness: 0.95, metalness: 0.2 });
+// Hazır tank (Sketchfab T-90AM, kullanıcı yükledi): taret ve namlu üçgen bölgesiyle ayrılmış (vehicleProps.js);
+// tank.js'in beklediği arayüz aynı: { root, turret (Y'de döner), gun (X'te eğilir), meshes, burnt, points }
+const tankPropBurnt = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.95, metalness: 0.2 });
+function buildTankProp() {
+  const v = buildVehicle('t90');
+  const meshes = [];
+  v.root.traverse((o) => o.isMesh && meshes.push(o));
+  return {
+    root: v.root,
+    turret: v.parts.turret,
+    gun: v.parts.gun,
+    meshes,
+    burnt: tankPropBurnt,
+    points: { muzzle: partPoint(v, 'gun', 'muzzle'), coax: partPoint(v, 'gun', 'coax'), sight: partPoint(v, 'turret', 'sight') },
+  };
+}
+
 export function buildTank(T) {
+  if (vehicleReady('t90')) return buildTankProp();
   const root = new THREE.Group();
   const olive = mat(0x59623f, 0.75, 0.3);
   const olive2 = mat(0x4b5436, 0.8, 0.3);

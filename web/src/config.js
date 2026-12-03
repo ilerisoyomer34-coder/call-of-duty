@@ -1367,6 +1367,43 @@ export const AA_GUN = {
   animPitchMax: 0.2,
 };
 
+// Bölüm girişi sinematiği (levelIntro.js, saf plan introPlan.js): hedef bölgesinin genel çekimi → helikopter
+// (Sketchfab) oyuncunun arkasından gelir → Alfa Timi iple iner → kamera oyuncunun gözüne döner.
+// Süreler saniye, mesafeler metre. Oyun saati ilerler ama görev saati (bonus süresi, telsiz) girişte durur
+// Kullanıcının yüklediği Sketchfab araçları (vehicleProps.js): görev açılırken yüklenir. always: giriş sinematiği
+// (Seahawk nakliye, Tiger refakat) ve tanklar (T-90AM); maps: haritaya özgü (park etmiş Osprey/Seahawk, açıktaki gemi)
+export const VEHICLE_PROPS = {
+  always: ['seahawk', 'tiger', 't90'],
+  maps: { airbase: ['osprey', 'seahawk'], harbor: ['kiev'], coast: ['kiev'] },
+  escort: [16, 6, 10], // giriş sinematiğinde refakat helikopterinin nakliyeye göre yeri: sağ, yukarı, geri (m)
+};
+
+export const INTRO = {
+  recon: 5.2, // 1. çekim: hedef bölgesi, yukarıdan yavaş dönen çekim + bölüm kartı
+  inbound: 5.6, // 2. çekim: helikopter oyuncunun arkasından alçalarak gelir (takip kamerası)
+  rappelMin: 3.6, // 3. çekim en az bu kadar; asker sayısı × stagger + rappelTime + rappelTail
+  rappelTail: 0.9,
+  stagger: 0.75, // askerler iple sırayla iner
+  rappelTime: 2.2,
+  rappelCamY: [7, 4.2], // 3. çekimde kameranın yüksekliği (başta → sonda); yerden biraz yukarıda
+  handoff: 1.5, // 4. kamera çekimden oyuncunun gözüne süzülür
+  hoverY: 11, // helikopterin asılı kaldığı yükseklik (zeminden)
+  inboundFrom: 150, // helikopterin geliş mesafesi ve yüksekliği
+  inboundY: 34,
+  ropeSide: 1.35, // ipler gövdenin iki yanından (helikopter uzayı)
+  ropeTop: 2.4,
+  leaveAfter: 0.8, // kamera oyuncuya döndükten sonra helikopter biraz bekleyip çekilir
+  leaveTime: 7,
+  // Helikopterin asılı kalacağı yer: oyuncunun çerçevesinde [ileri, sağ] adayları; ilk temiz olan seçilir
+  hoverSpots: [[-10, 0], [-10, 6], [-10, -6], [0, 9], [0, -9], [-16, 0], [8, 0], [-6, 12], [-6, -12], [0, 0]],
+  clearRadius: 4.5, // rotor diski için yukarısı açık olmalı (merkez + dört yan nokta)
+  reconDist: [48, 38], // genel çekim: hedeften uzaklık (başta → sonda) ve yükseklik
+  reconHeight: [26, 20],
+  reconOrbit: [-0.35, 0.18], // hedefin çevresinde dönüş (rad)
+  fov: 48, // çekimlerin dikey görüş açısı (derece); devirde oyuncunun açısına iner
+  skipHold: 0.6, // atlamak için basılı tutma süresi
+};
+
 // Helikopterle tahliye (mission.js): geliş, biniş, kalkış sahnesi, sonraki bölüme otomatik geçiş
 // Destek helikopteri (özel bölümler, src/support.js): gelir, pistin üstünde asılı kalır, askerler iki yandan
 // iple iner, sonra çekip gider. Süreler saniye, yükseklik metre

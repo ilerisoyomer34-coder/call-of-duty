@@ -129,5 +129,385 @@
     "tris": 8156,
     "bytes": 206688,
     "changes": "Detailed tactical gloves and sleeves extracted; anatomical wrist/palm frames, finger grip, continuous cuff and UVs adapted for first person."
+  },
+  "seahawk": {
+    "file": "assets/props/seahawk.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 17,
+    "bounds": {
+      "min": [
+        -842.302,
+        -0.829,
+        -1095.117
+      ],
+      "max": [
+        847.147,
+        646.245,
+        1101.096
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorMain": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          -0.8,
+          420,
+          235.5
+        ],
+        "regions": [
+          {
+            "y": [
+              380,
+              700
+            ],
+            "z": [
+              -750,
+              1200
+            ]
+          }
+        ]
+      },
+      "rotorTail": {
+        "axis": "x",
+        "spin": 1,
+        "center": [
+          28,
+          473.6,
+          -977.8
+        ],
+        "regions": [
+          {
+            "x": [
+              18,
+              80
+            ],
+            "y": [
+              300,
+              700
+            ],
+            "z": [
+              -1200,
+              -860
+            ]
+          }
+        ]
+      }
+    },
+    "rope": [
+      1.45,
+      2.3,
+      -1.2
+    ],
+    "credit": {
+      "title": "SH-60B Seahawk Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sh-60b-seahawk-helicopter-558373489bc145e292342efbe4b982ed"
+    },
+    "tris": 31279,
+    "bytes": 1920096
+  },
+  "tiger": {
+    "file": "assets/props/tiger.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": 14,
+    "bounds": {
+      "min": [
+        -256.601,
+        -124.6,
+        -352.922
+      ],
+      "max": [
+        256.601,
+        134.386,
+        496.632
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorMain": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          -0.8,
+          72,
+          58.1
+        ],
+        "regions": [
+          {
+            "y": [
+              55,
+              140
+            ],
+            "z": [
+              -360,
+              380
+            ],
+            "r": {
+              "c": [
+                -0.8,
+                58.1
+              ],
+              "min": 45
+            }
+          }
+        ]
+      },
+      "rotorTail": {
+        "axis": "x",
+        "spin": 1,
+        "center": [
+          20,
+          45.3,
+          447.2
+        ],
+        "regions": [
+          {
+            "x": [
+              8,
+              60
+            ],
+            "y": [
+              -60,
+              160
+            ],
+            "z": [
+              400,
+              520
+            ]
+          }
+        ]
+      }
+    },
+    "credit": {
+      "title": "Eurocopter Tiger Attack Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/eurocopter-tiger-attack-helicopter-a8ae9b61995a49a1a2fa2de57e8ce4ef"
+    },
+    "tris": 5748,
+    "bytes": 273748
+  },
+  "osprey": {
+    "file": "assets/props/osprey.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": 17.5,
+    "bounds": {
+      "min": [
+        -481.861,
+        -0.069,
+        -385.976
+      ],
+      "max": [
+        481.86,
+        284.273,
+        385.975
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorLeft": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          -266.7,
+          260,
+          -22.5
+        ],
+        "regions": [
+          {
+            "x": [
+              -500,
+              -150
+            ],
+            "y": [
+              235,
+              300
+            ]
+          }
+        ]
+      },
+      "rotorRight": {
+        "axis": "y",
+        "spin": -1,
+        "center": [
+          266.7,
+          260,
+          -22.5
+        ],
+        "regions": [
+          {
+            "x": [
+              150,
+              500
+            ],
+            "y": [
+              235,
+              300
+            ]
+          }
+        ]
+      }
+    },
+    "rope": [
+      0,
+      1.6,
+      7.2
+    ],
+    "credit": {
+      "title": "Bell Boeing V-22 Osprey Military Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7"
+    },
+    "tris": 11686,
+    "bytes": 717536
+  },
+  "t90": {
+    "file": "assets/props/t90.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": 6.9,
+    "bounds": {
+      "min": [
+        -80.771,
+        2.339,
+        -31.049
+      ],
+      "max": [
+        111.428,
+        58.681,
+        43.336
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "gun": {
+        "axis": "x",
+        "parent": "turret",
+        "center": [
+          22,
+          34.7,
+          6.1
+        ],
+        "regions": [
+          {
+            "x": [
+              22,
+              120
+            ],
+            "y": [
+              31.8,
+              37.6
+            ],
+            "z": [
+              3.4,
+              8.8
+            ]
+          }
+        ]
+      },
+      "turret": {
+        "axis": "y",
+        "center": [
+          -12.5,
+          34,
+          6
+        ],
+        "regions": [
+          {
+            "node": "Object_6"
+          },
+          {
+            "x": [
+              -48,
+              22
+            ],
+            "y": [
+              36,
+              70
+            ],
+            "z": [
+              -26,
+              36.5
+            ]
+          }
+        ]
+      }
+    },
+    "points": {
+      "muzzle": [
+        111.4,
+        34.7,
+        6.1
+      ],
+      "coax": [
+        66,
+        36,
+        9
+      ],
+      "sight": [
+        -18,
+        61,
+        18
+      ]
+    },
+    "lengthRegion": {
+      "x": [
+        -82,
+        61
+      ]
+    },
+    "credit": {
+      "title": "Uralvagonzavod T-90AM Main Battle Tank",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884"
+    },
+    "tris": 29777,
+    "bytes": 1981704
+  },
+  "kiev": {
+    "file": "assets/props/kiev.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 273,
+    "bounds": {
+      "min": [
+        -0.326,
+        -0.171,
+        -1.969
+      ],
+      "max": [
+        0.618,
+        0.776,
+        2.026
+      ]
+    },
+    "tint": {},
+    "draft": 9,
+    "credit": {
+      "title": "KIEV CLASS AIRCRAFT CARRIER",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/kiev-class-aircraft-carrier-f854eda1eab54a40aae8628e6456ae78"
+    },
+    "tris": 28802,
+    "bytes": 2036896
   }
 }

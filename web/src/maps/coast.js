@@ -11,7 +11,7 @@
 //   z= 74  ★ BAŞLANGIÇ: çıkarma gemileri · dost tank
 //   z>80   ≈≈≈ deniz ≈≈≈
 import * as THREE from 'three';
-import { V, nest, house, sandbags, crate, truck, tower, palm, rock, lampPost, horizon, borderRocks, ground, bunker, roadLines, helipad, mulberry } from './kit.js';
+import { V, nest, house, sandbags, crate, truck, tower, palm, rock, lampPost, horizon, borderRocks, ground, bunker, roadLines, helipad, mulberry, backdrop } from './kit.js';
 
 // Çıkarma gemisi: alçak tekne, açık rampa (önden binilir); iki yan duvarı siper
 function landingCraft(W, cx, cz) {
@@ -46,6 +46,8 @@ export function build(W) {
   ground(W, 700, 'sand');
   // Deniz: kumsalın güneyi (yürünmez değil ama çarpışmasız yüzey; harita sınırı 98'de)
   W.block(0, 0.02, 200, 700, 0.02, 230, 'water', 'sand', { collide: false, tint: 0x6a9ab0 });
+  // Açıkta çıkarmayı destekleyen uçak gemisi (Sketchfab, kullanıcı yükledi): yalnız görünüm
+  backdrop(W, 'kiev', -40, 0.04, 300, Math.PI / 2);
   W.block(0, 0.015, 84, 700, 0.02, 6, 'sand', 'sand', { collide: false, tint: 0x9a8a6a }); // ıslak kum
   horizon(W, { mat: 'rock', tint: 0x8a8070, rockTint: 0x6a6258, r0: 210, peak: 1.0, seed: 41, skip: [Math.PI / 2, 0.9] });
   borderRocks(W, W.bounds, 43, 0xb0a28a, { skip: (side) => side === 's' }); // güney deniz

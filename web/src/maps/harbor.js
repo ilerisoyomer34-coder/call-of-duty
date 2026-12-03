@@ -7,7 +7,7 @@
 //   z= 24                                                   rıhtım: UÇAKSAVAR-1       deniz / gemi
 //   z= 50  ═ gedik ══ tel örgü ══ KAPI (MAKİNELİ-1) ══ tel örgü ══ gedik ═
 //   z= 92  ★ BAŞLANGIÇ (kara yolu, tır parkı)
-import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, car, tower, crane, shipHull, lampPost, fuelTank, horizon, skyline, borderRocks, helipad, roadLines } from './kit.js';
+import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, car, tower, crane, shipHull, lampPost, fuelTank, horizon, skyline, borderRocks, helipad, roadLines, backdrop } from './kit.js';
 
 const QUAY_X = 57; // rıhtım kenarı: doğusu deniz
 
@@ -17,6 +17,8 @@ export function build(W) {
   W.block((-350 + QUAY_X) / 2, -0.02, 0, 350 + QUAY_X, 0.02, 700, 'asphalt', 'sand', { collide: false, skipBottom: true });
   W.floorSurface = 'concrete';
   W.block((QUAY_X + 350) / 2, -1.24, 0, 350 - QUAY_X, 0.02, 700, 'water', 'sand', { collide: false, skipBottom: true });
+  // Açıkta demirli uçak gemisi (Sketchfab, kullanıcı yükledi): yalnız görünüm
+  backdrop(W, 'kiev', 250, -1.22, -30, 0);
   W.block(QUAY_X + 0.25, -1.2, 0, 0.5, 1.2, 700, 'concreteDark', 'concrete', { collide: false });
   // Rıhtım bordürü + görünmez korkuluk (denize düşülmesin), babalar
   W.block(QUAY_X - 0.2, 0, -3, 0.4, 0.3, 206, 'concrete', 'concrete', { tint: 0xe6d8a8 });

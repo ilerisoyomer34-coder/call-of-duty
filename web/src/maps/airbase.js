@@ -10,7 +10,7 @@
 //   z= 16  HANGAR-1   jet   yakıt kamyonu    UÇAKSAVAR-1 ─────────     │   │  kargo uçağı
 //   z= 62  ═ gedik ══ tel örgü ══ KAPI (MAKİNELİ) ══ tel örgü ══ gedik ═══╪═══╪═
 //   z= 96  ★ BAŞLANGIÇ (kara yolu, kamyon)
-import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, car, tower, fuelTank, horizon, borderRocks, helipad, roadLines, lampPost, ground } from './kit.js';
+import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, car, tower, fuelTank, horizon, borderRocks, helipad, roadLines, lampPost, ground, parkedHeli } from './kit.js';
 
 // Jet uçağı: gövde (çarpışır, siper), kanatlar, kuyruk ve kokpit camı (görsel). Burun -Z yönünde (rot = 0) ya da +Z
 // (rot = π); s: boy ölçeği (kargo uçağı daha büyük)
@@ -96,6 +96,10 @@ export function build(W) {
   crate(W, 4, 30, 1.1);
   crate(W, 5.2, 29.3, 0.8, 0, 0.4);
   crate(W, -30, -44, 1.1);
+
+  // Apronun kuzeyinde park etmiş iki nakliye helikopteri (gövdeleri siper)
+  parkedHeli(W, -4, -42, 1, 'osprey');
+  parkedHeli(W, -40, -60, 0, 'seahawk');
 
   // ===== 4) Pist: uçaksavarlar, kargo uçağı, radar =====
   sandbags(W, 26, 22, 4, true);

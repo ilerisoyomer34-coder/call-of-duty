@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { CollisionWorld } from '../shared/sim/collision.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { getTreeProp, getContainerProp, buildMunicipality, addWind, addAlphaBoost } from './models.js';
+import { getTreeProp, getContainerProp, buildMunicipality, addWind, addAlphaBoost, buildHelicopter } from './models.js';
+import { vehicleReady, buildVehicle } from './vehicleProps.js';
 import { TREES, RENDER, GRASS, WIND } from './config.js';
 import { simplifyGeometry, lodAvailable } from './lod.js';
 
@@ -83,6 +84,8 @@ export class World extends CollisionWorld {
     this.materials = this.createMaterials();
     this.trees = []; // hazır ağaç modelinin örnekleri { x, z, h, snowy } (finalize InstancedMesh kurar)
     this.containers = []; // hazır konteyner modelinin örnekleri { x, y, z, w, h, d, alongX, mat }
+    this.helis = []; // park etmiş helikopterler (kit.js → parkedHeli) { x, z, yaw, kind }
+    this.backdrops = []; // yalnız görünen uzak modeller (kit.js → backdrop: açıktaki gemi) { id, x, y, z, yaw }
   }
 
   addMunicipality(x, z) {
@@ -102,6 +105,19 @@ export class World extends CollisionWorld {
 
   // Harita konteyneri (kit.js container): model yüklendiyse ve o renk çeşidi varsa yalnız örnek kaydedilir.
   // w/h/d oyundaki kutunun dünya eksenlerindeki boyutu (çarpıştırıcıyla aynı); y taban yüksekliği
+  // Park etmiş helikopter (kit.js parkedHeli): Sketchfab helikopteri, model inmediyse prosedürel helikopter.
+  // Çarpıştırıcıları kit.js her durumda ekler (Node ve sunucu aynı kutuları görür)
+  addHeli(x, z, yaw, kind) {
+    this.helis.push({ x, z, yaw, kind });
+    return true;
+  }
+
+  // Çarpışmasız uzak model (Sketchfab gemisi): model inmediyse hiçbir şey çizilmez
+  addBackdrop(id, x, y, z, yaw) {
+    this.backdrops.push({ id, x, y, z, yaw });
+    return true;
+  }
+
   addContainer(x, y, z, w, h, d, alongX, mat) {
     if (!getContainerProp()?.variants[mat]) return false;
     this.containers.push({ x, y, z, w, h, d, alongX, mat });
@@ -307,6 +323,48 @@ export class World extends CollisionWorld {
     this.batches.clear();
     if (this.trees.length) this.buildTrees();
     if (this.containers.length) this.buildContainers();
+    if (this.helis.length) this.buildHelis();
+    for (const b of this.backdrops) this.buildBackdrop(b);
+  }
+
+  buildBackdrop(b) {
+    const v = vehicleReady(b.id) && buildVehicle(b.id);
+    if (!v) return;
+    v.root.position.set(b.x, b.y - (v.info.draft || 0), b.z);
+    v.root.rotation.y = b.yaw;
+    v.root.updateMatrixWorld(true);
+    v.root.traverse((o) => {
+      o.matrixAutoUpdate = false;
+      // Uzak dev gövde: gölge haritasını doldurmasın
+      if (o.isMesh) o.castShadow = false;
+    });
+    this.scene.add(v.root);
+  }
+
+  // Park etmiş helikopterler: hareketsiz (rotor durur), matrisleri bir kez hesaplanır. Görev helikopteriyle aynı
+  // şablon (aynı geometri ve malzemeler): yeni gölgelendirici derlenmez
+  buildHelis() {
+    for (const h of this.helis) {
+      // Kullanıcının yüklediği Sketchfab helikopteri (Osprey, Seahawk) yüklendiyse o, yoksa görev helikopteri
+      const v = h.kind && vehicleReady(h.kind) ? buildVehicle(h.kind) : null;
+      const m = v || buildHelicopter();
+      m.root.position.set(h.x, 0, h.z);
+      m.root.rotation.y = h.yaw;
+      // Rotor palleri park hâlinde gelişigüzel durur
+      const turn = (h.x * 0.37 + h.z * 0.11) % Math.PI;
+      if (v) for (const r of v.rotors) r.obj.rotation[r.axis] = turn * r.spin;
+      else m.rotor.rotation.y = turn;
+      m.root.updateMatrixWorld(true);
+      m.root.traverse((o) => {
+        o.matrixAutoUpdate = false;
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+      m.root.userData.parkedHeli = true;
+      this.scene.add(m.root);
+    }
   }
 
   // Bütün ağaçlar model mesh'i başına tek InstancedMesh (gövde + yaprak: iki çizim çağrısı). Gövde tabanı y=0'a

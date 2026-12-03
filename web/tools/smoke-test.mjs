@@ -69,7 +69,7 @@ async function openPage(kind, quality = 'low', opts = {}) {
   // Sinematik telsiz kutusu (ikinci çekim) yazılımsal GPU'da kareyi yavaşlatır: yalnız 'radio' bölümü açar ve dener
   await page.addInitScript(([q, u, n]) => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: q, commsCam: false }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: q, commsCam: false, levelIntro: false }));
       localStorage.setItem('demirsafak.progress.v1', JSON.stringify({ unlocked: u, best: {} }));
       if (n) localStorage.setItem('demirsafak.profile.v1', JSON.stringify({ name: n }));
     } catch {

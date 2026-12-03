@@ -35,8 +35,89 @@ const repo = join(root, '..');
 //  metallic: bütün malzemelerin metal katsayısı (kaynakta çeşitler arasında tutarsızsa)
 //  drop: atılan düğümler (kullanılmayan çeşitler; mesh, malzeme ve dokuları budanır)
 //  textures.paint: taban rengi dokularında kopyala-yapıştır boyama (kaynak piksellerinde { from: [x, y, w, h], to: [[x, y]…] }):
-//    marka/logo yazılı paneller düz panelle örtülür
+//    marka/logo yazılı paneller düz panelle örtülür; { material: ad } verilirse yalnız o malzemenin dokusuna
+//  kind: 'vehicle3' → oyunda vehicleProps.js ile kurulur: parts (dönen/oynayan parçalar, üçgen bölgesiyle ayrılır),
+//    forward, length (oyundaki boy, m), rope (iple iniş noktası [yan, yükseklik, ileri] m) propAssets.json'a geçer
+// 3 Aralık 2026: kullanıcının sohbete yüklediği araçlar (Sketchfab, CC BY 4.0, Muhamad Mirza Arrafi). Bölge sayıları
+// modelin özgün biriminde (Sketchfab kök dönüşümünden sonra, Y yukarı); merkezler göbekten ölçüldü
+const MIRZA = 'SourceAssets/Sketchfab';
+const VEHICLES = {
+  seahawk: {
+    source: `${MIRZA}/seahawk_mirza/original/sh-60b_seahawk_helicopter.glb`,
+    ratio: 0.45,
+    error: 0.002,
+    forward: '+z',
+    length: 17,
+    rope: [1.45, 2.3, -1.2],
+    parts: {
+      rotorMain: { axis: 'y', spin: 1, center: [-0.8, 420, 235.5], regions: [{ y: [380, 700], z: [-750, 1200] }] },
+      rotorTail: { axis: 'x', spin: 1, center: [28, 473.6, -977.8], regions: [{ x: [18, 80], y: [300, 700], z: [-1200, -860] }] },
+    },
+    textures: { max: 1024, quality: 0.85 },
+  },
+  tiger: {
+    source: `${MIRZA}/tiger_mirza/original/eurocopter_tiger_attack_helicopter.glb`,
+    ratio: 1,
+    forward: '-z',
+    length: 14,
+    parts: {
+      rotorMain: { axis: 'y', spin: 1, center: [-0.8, 72, 58.1], regions: [{ y: [55, 140], z: [-360, 380], r: { c: [-0.8, 58.1], min: 45 } }] },
+      rotorTail: { axis: 'x', spin: 1, center: [20, 45.3, 447.2], regions: [{ x: [8, 60], y: [-60, 160], z: [400, 520] }] },
+    },
+    textures: { max: 1024, quality: 0.85, paint: [{ material: '01___Default', from: [935, 140, 135, 38], to: [[935, 178]] }] },
+  },
+  osprey: {
+    source: `${MIRZA}/osprey_mirza/original/bell_boeing_v-22_osprey_military_helicopter.glb`,
+    ratio: 1,
+    forward: '-z',
+    length: 17.5,
+    rope: [0, 1.6, 7.2],
+    parts: {
+      rotorLeft: { axis: 'y', spin: 1, center: [-266.7, 260, -22.5], regions: [{ x: [-500, -150], y: [235, 300] }] },
+      rotorRight: { axis: 'y', spin: -1, center: [266.7, 260, -22.5], regions: [{ x: [150, 500], y: [235, 300] }] },
+    },
+    textures: { max: 1024, quality: 0.85 },
+  },
+  t90: {
+    source: `${MIRZA}/t90_mirza/original/uralvagonzavod_t-90am_main_battle_tank.glb`,
+    ratio: 0.55,
+    error: 0.0015,
+    forward: '+x',
+    length: 6.9, // gövde boyu (namlu hariç, bkz. lengthRegion)
+    lengthRegion: { x: [-82, 61] },
+    // Namlu önce ayrılır (taretin çocuğu), sonra taret: kule gövdesi Object_6 + üstündeki eklentiler
+    parts: {
+      gun: { axis: 'x', parent: 'turret', center: [22, 34.7, 6.1], regions: [{ x: [22, 120], y: [31.8, 37.6], z: [3.4, 8.8] }] },
+      turret: { axis: 'y', center: [-12.5, 34, 6], regions: [{ node: 'Object_6' }, { x: [-48, 22], y: [36, 70], z: [-26, 36.5] }] },
+    },
+    // Eş eksenli makine ve nişan noktası tankın kendi çarpışma kutularının dışında olmalı (ışın orada durur)
+    points: { muzzle: [111.4, 34.7, 6.1], coax: [66, 36, 9], sight: [-18, 61, 18] },
+    textures: { max: 2048, quality: 0.85 },
+  },
+  kiev: {
+    source: `${MIRZA}/kiev_mirza/original/kiev_class_aircraft_carrier.glb`,
+    ratio: 0.5,
+    error: 0.002,
+    forward: '+z',
+    length: 273,
+    draft: 9,
+    textures: {
+      max: 1024,
+      quality: 0.8,
+      paint: [
+        { material: 'Material', from: [820, 322, 38, 52], to: [[860, 322]] },
+        { material: 'Material', from: [960, 332, 28, 30], to: [[992, 332]] },
+        { material: 'Material_6', from: [26, 4, 50, 20], to: [[26, 40]] },
+        { material: 'Material_6', from: [192, 18, 22, 22], to: [[163, 45]] },
+        { material: 'Material_6', from: [140, 210, 30, 30], to: [[174, 115]] },
+      ],
+    },
+  },
+};
+for (const v of Object.values(VEHICLES)) v.kind = 'vehicle3';
+
 const SOURCES = {
+  ...VEHICLES,
   helicopter: {
     source: 'SourceAssets/Sketchfab/helicopter_pranav27/original/helicopter.glb',
     ratio: 0.16,
@@ -95,11 +176,11 @@ const credit = R.getAsset().extras || {};
 
 // 1) Hareketli parçaların adları
 for (const n of R.listNodes()) {
-  const to = cfg.rename[n.getName()];
+  const to = cfg.rename?.[n.getName()];
   if (to) n.setName(to);
 }
 for (const list of Object.values(cfg.rotors || {})) for (const name of list) if (!R.listNodes().some((n) => n.getName() === name)) throw new Error(`${name} düğümü bulunamadı`);
-for (const name of Object.values(cfg.rename)) if (!R.listNodes().some((n) => n.getName() === name)) throw new Error(`${name} düğümü bulunamadı`);
+for (const name of Object.values(cfg.rename || {})) if (!R.listNodes().some((n) => n.getName() === name)) throw new Error(`${name} düğümü bulunamadı`);
 for (const name of cfg.drop || []) {
   const n = R.listNodes().find((o) => o.getName() === name);
   if (!n) throw new Error(`${name} düğümü bulunamadı`);
@@ -128,10 +209,16 @@ console.log(`mesh üçgenleri: ${meshesBefore} → ${perMesh()}`);
 if (cfg.textures) {
   const alphaTex = new Set();
   const baseTex = new Set();
+  const texMat = new Map(); // doku → malzeme adları (malzemeye özgü boyama)
   for (const m of R.listMaterials()) {
     if (m.getAlphaMode() !== 'OPAQUE' && m.getBaseColorTexture()) alphaTex.add(m.getBaseColorTexture());
-    if (m.getBaseColorTexture()) baseTex.add(m.getBaseColorTexture());
+    if (m.getBaseColorTexture()) {
+      baseTex.add(m.getBaseColorTexture());
+      if (!texMat.has(m.getBaseColorTexture())) texMat.set(m.getBaseColorTexture(), []);
+      texMat.get(m.getBaseColorTexture()).push(m.getName());
+    }
   }
+  const paintFor = (t) => (baseTex.has(t) ? (cfg.textures.paint || []).filter((p) => !p.material || texMat.get(t).includes(p.material)) : []);
   let before = 0, after = 0;
   const python = process.env.TEXTURE_PYTHON || 'python3';
   for (const t of R.listTextures()) {
@@ -149,7 +236,7 @@ o=io.BytesIO()
 if j['png']:im.save(o,format='PNG',optimize=True)
 else:im.convert('RGB').save(o,format='JPEG',quality=round(j['quality']*100),subsampling=0)
 sys.stdout.buffer.write(o.getvalue())`;
-    const result = spawnSync(python,['-c',py],{input:JSON.stringify({data:Buffer.from(img).toString('base64'),max:cfg.textures.max,quality:cfg.textures.quality,png,paint:baseTex.has(t)?cfg.textures.paint||[]:[]}),maxBuffer:30e6});
+    const result = spawnSync(python,['-c',py],{input:JSON.stringify({data:Buffer.from(img).toString('base64'),max:cfg.textures.max,quality:cfg.textures.quality,png,paint:paintFor(t)}),maxBuffer:30e6});
     if(result.status!==0)throw Error(result.stderr.toString());
     const out=new Uint8Array(result.stdout); after+=out.byteLength;
     t.setImage(out).setMimeType(png?'image/png':'image/jpeg');
@@ -183,6 +270,11 @@ all[id] = {
   length: cfg.length || null,
   bounds: { min: sceneBounds.min.map((v) => +v.toFixed(3)), max: sceneBounds.max.map((v) => +v.toFixed(3)) },
   tint: Object.fromEntries(Object.entries(cfg.tint || {}).map(([k, v]) => [k, `#${v.toString(16).padStart(6, '0')}`])),
+  parts: cfg.parts,
+  rope: cfg.rope,
+  points: cfg.points,
+  lengthRegion: cfg.lengthRegion,
+  draft: cfg.draft,
   credit: { title: credit.title || id, author: credit.author || '', license: credit.license || '', source: credit.source || '' },
   tris: Math.round(trisAfter),
   bytes,

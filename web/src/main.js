@@ -23,7 +23,8 @@ import { VehicleSystem } from './vehicle.js';
 import { PhysicsSystem } from './physics.js';
 import { loadSettings, resolveQuality, saveSettings } from './settings.js';
 import { ProgressionSystem } from './progression.js';
-import { DIFFICULTY, SCORE, LEVELS, MAPS, RENDER, WEAPONS, BALANCE, TREES, LOBBY, ALLY, ROBOT, POST, FRAME, ONLINE } from './config.js';
+import { DIFFICULTY, SCORE, LEVELS, MAPS, RENDER, WEAPONS, BALANCE, TREES, LOBBY, ALLY, ROBOT, POST, FRAME, ONLINE, VEHICLE_PROPS } from './config.js';
+import { loadVehicle } from './vehicleProps.js';
 import { PostFX } from './postfx.js';
 import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from './framePacing.js';
 import { setMaxAnisotropy, setTextureCap, loadPropAsset, PROP_ASSETS } from './assets.js';
@@ -46,6 +47,7 @@ import { RadioChat, VoiceCommand } from './radioChat.js';
 import { RadioVoice } from './radioVoice.js';
 import { releaseStudio } from './weaponIcons.js';
 import { CommsCam } from './commsCam.js';
+import { LevelIntro } from './levelIntro.js';
 import { IndoorLight } from './indoor.js';
 import { AiRadio } from './aiRadio.js';
 import { prepareButtonIcons, applyButtonIcons } from './buttonIcons.js';
@@ -262,6 +264,8 @@ export class Game {
     this.comms = new CommsCam(this);
     // İç mekân göz uyumu: binanın içinde pozlama ve gök ışığı artar (indoor.js)
     this.indoor = new IndoorLight(this);
+    // Bölüm girişi sinematiği: hedef bölgesi, helikopter girişi, Alfa Timi'nin iple inişi (levelIntro.js)
+    this.intro = new LevelIntro(this);
     this.chat = new RadioChat(this);
     this.voice = new VoiceCommand(this.chat);
     this.voice.refresh(this.settings);
@@ -605,6 +609,7 @@ export class Game {
   }
 
   buildScene(mode) {
+    this.intro?.dispose();
     if (this.scene) this.disposeScene();
     const env = this.applyEnvironment(this.mapKey(mode));
     const scene = new THREE.Scene();
@@ -820,6 +825,11 @@ export class Game {
         L.step('Belediye binası yükleniyor', .15);
         setMunicipalityProp(await loadPropAsset('municipality'));
       }
+      // Sketchfab araçları (giriş helikopterleri, tank, haritaya özgü modeller): gelmezse prosedürel model
+      if (mode === 'mission') {
+        L.step('Araç modelleri yükleniyor', 0.2);
+        await this.loadVehiclesFor(level.map, true);
+      }
       L.step('Harita ve düşmanlar yerleştiriliyor', 0.25);
       await nextPaint();
       this.mode = mode;
@@ -862,8 +872,16 @@ export class Game {
     this.input.enableTouch(this.isTouch);
     document.body.classList.add('playing');
     this.audio.startAmbient(this.env.ambient);
-    if (mode === 'mission') this.hud.intro();
+    // Bölüm girişi sinematiği (ayar kapalıysa eski bölüm kartı)
+    if (mode === 'mission' && this.settings.levelIntro !== false) this.intro.start();
+    else if (mode === 'mission') this.hud.intro();
     this.input.requestLock();
+  }
+
+  // Görev ya da arena için Sketchfab araçlarını yükle (önbellekte kalır; ikinci açılışta beklemez)
+  async loadVehiclesFor(mapId, intro) {
+    const ids = new Set([...(intro ? VEHICLE_PROPS.always : ['t90']), ...(VEHICLE_PROPS.maps[mapId] || [])]);
+    await Promise.all([...ids].map((id) => loadVehicle(id, loadPropAsset)));
   }
 
   pause() {
@@ -973,6 +991,7 @@ export class Game {
     this.social.setPresence('playing');
     try {
       L.step('Arena kuruluyor', 0.35);
+      await this.loadVehiclesFor(net.welcome?.map || 'depo', false);
       await nextPaint();
       this.mode = 'online';
       this.difficultyKey = 'normal';
@@ -1301,13 +1320,14 @@ export class Game {
     const buy = this.matchHud.comp.buyScreen;
     if (prep.open && I.pressed('pause')) prep.close(true);
     else if (buy.open && I.pressed('pause')) buy.close(true);
+    else if (this.state === 'playing' && I.pressed('pause') && !this.console.open && this.intro.active) this.intro.skip();
     else if (this.state === 'playing' && I.pressed('pause') && !this.console.open) {
       this.pause();
       this.renderFrame();
       return;
     }
     // Kalkış sahnesinde oyuncu helikopterin içinde: kontrol yok, kamera kabinden bakar
-    const cine = !!this.mission.takeoff;
+    const cine = !!this.mission.takeoff || this.intro.active;
     // Telsize yazarken oyuncu durur (tuşlar yazı alanına gider)
     const netChat = this.matchHud.chat;
     const canAct = this.player.alive && !this.console.open && !this.chat.open && !netChat.open && this.state === 'playing' && !cine && !this.matchHud.overlayOpen;
@@ -1323,7 +1343,8 @@ export class Game {
       if (driving) this.vehicles.exit(false, true);
       this.player.update(dt, NULL_INPUT);
       this.player.applyCamera(this.camera, dt); // görüş açısı (dürbün kapanır) ve dinleyici güncel kalsın
-      this.mission.takeoffCamera(this.camera);
+      if (this.intro.active) this.intro.applyCamera(this.camera);
+      else this.mission.takeoffCamera(this.camera);
       const c = this.camera.position;
       this.audio.setListener(c.x, c.y, c.z, this.player.yaw);
     } else if (driving) {
@@ -1374,7 +1395,9 @@ export class Game {
     this.enemies.update(dt);
     this.allies.update(dt);
     this.grenades.update(dt);
-    this.mission.update(dt);
+    // Giriş sinematiğinde görev saati durur: bonus süresi ve açılış telsizi girişten sonra başlar
+    if (!this.intro.active) this.mission.update(dt);
+    this.intro.update(dt);
     this.physics.update(dt);
     this.updateDebris(dt);
     if (this.hitboxDebug?.on) this.hitboxDebug.update();
@@ -1429,7 +1452,7 @@ export class Game {
     const r = this.renderer;
     this.followSun(this.player.pos);
     this.drawWorld(this.camera);
-    if (this.mode !== 'menu' && this.player.alive && this.state !== 'victory' && !this.mission?.takeoff && !this.vehicles?.driving) this.viewmodel.render(r);
+    if (this.mode !== 'menu' && this.player.alive && this.state !== 'victory' && !this.mission?.takeoff && !this.intro.active && !this.vehicles?.driving) this.viewmodel.render(r);
     this.comms.render(r);
   }
 }

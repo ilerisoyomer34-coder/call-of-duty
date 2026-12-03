@@ -445,6 +445,25 @@ export function ground(W, size = 700, mat = 'sand') {
 }
 
 // Helikopter pisti ("H" boyalı)
+// Park etmiş helikopter. Görünüm World.addHeli (tarayıcıda Sketchfab "HELICOPTER", pranav27; inmediyse prosedürel);
+// çarpıştırıcılar her durumda aynı gizli kutular: gövde ve kuyruk (Node ve sunucu aynı çarpışma verisini görür).
+// dir: burnun baktığı yön 0 = -Z, 1 = -X, 2 = +Z, 3 = +X (çeyrek dönüş: kutular dönmüş AABB'ye şişmesin)
+export function parkedHeli(W, cx, cz, dir = 0, kind = null) {
+  const yaw = (dir * Math.PI) / 2;
+  W.addHeli?.(cx, cz, yaw, kind);
+  const fx = -Math.round(Math.sin(yaw));
+  const fz = -Math.round(Math.cos(yaw));
+  const along = fx !== 0;
+  const box = (off, y, w, h, len) => W.block(cx + fx * off, y, cz + fz * off, along ? len : w, h, along ? w : len, 'metalDark', 'metal', { visible: false });
+  box(1.8, 0, 2.4, 2.6, 6); // gövde (kabin burna yakın)
+  box(-3.2, 1.2, 0.8, 1.4, 4.5); // kuyruk
+}
+
+// Uzaktaki görsel model (açıktaki uçak gemisi): çarpışma yok, Node/sunucu görmez
+export function backdrop(W, id, x, y, z, yaw = 0) {
+  W.addBackdrop?.(id, x, y, z, yaw);
+}
+
 export function helipad(W, x, z) {
   W.block(x, 0, z, 16, 0.06, 16, 'helipad', 'concrete');
   W.block(x - 2.5, 0.06, z, 0.8, 0.01, 6, 'paint', 'concrete', { collide: false });

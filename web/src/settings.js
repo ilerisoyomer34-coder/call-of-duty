@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS = {
   chatSlowMo: 0.3, // telsiz satırına yazarken oyun saatinin çarpanı
   radioVoice: true, // telsiz satırları sesli (radioVoice.js; speechSynthesis tr-TR); oyun sesi kapalıyken de
   radioVolume: 1, // telsiz seslendirmesi ve cızırtısının düzeyi
+  levelIntro: true, // bölüm başında oyun içi giriş sinematiği (levelIntro.js)
   commsCam: true, // sinematik telsiz görüntüsü: konuşanın canlı çekimi ve altyazı (commsCam.js)
   chatFilter: true, // çevrim içi sohbette küfür süzgeci (yalnız okuyanın ekranında; net/netChat.js)
   physics: true, // fizik motoru (ragdoll, kovan, düşen eşya, patlama parçaları; physics.js)
