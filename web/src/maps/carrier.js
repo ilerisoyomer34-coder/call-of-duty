@@ -3,6 +3,8 @@
 // güverte yüksekliği kadar aşağıda, deniz suyun yüksekliğinde. Güverte kutuları modelden çıkarıldı
 // (tools/make-deck.mjs → <id>Deck.json): ada, silahlar, park etmiş uçaklar kutu; kenarlar görünmez korkuluk.
 
+import { NAVAL } from '../config.js';
+
 // Dikdörtgenden dikdörtgen çıkar (oyulan iç mekân ve kapı geçitleri): kalan en çok dört parça
 export function subtract(r, c) {
   if (c.x1 <= r.x0 || c.x0 >= r.x1 || c.z1 <= r.z0 || c.z0 >= r.z1) return [r];
@@ -24,7 +26,7 @@ export function buildDeck(W, deck, model, draft, carve = []) {
   W.floorSurface = 'concrete';
   W.block(0, water - 0.02, 0, 5000, 0.02, 5000, 'water', 'sand', { collide: false, skipBottom: true });
   // Oynanan gemi: hazır model (yalnız görünüm; gölge düşürür ki ada güverteye gölge salsın, finalde batar)
-  W.addBackdrop?.(model, 0, water, 0, 0, { shadow: true, key: 'deck' });
+  W.addBackdrop?.(model, 0, water, 0, 0, { shadow: true, shadowAbove: NAVAL.deckShadowAbove, key: 'deck' });
   for (const [x, z, w, d, h, wall] of deck.boxes) {
     let parts = [{ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 }];
     if (!wall) for (const c of carve) parts = parts.flatMap((p) => subtract(p, c));

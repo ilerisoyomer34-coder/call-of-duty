@@ -1384,12 +1384,18 @@ export const CAMPAIGN = { allUnlocked: true };
 export const VEHICLE_PROPS = {
   always: ['seahawk', 'tiger', 't90'],
   maps: { airbase: ['osprey', 'seahawk'], harbor: ['kiev'], coast: ['kiev'], district: ['tigr', 'kamaz'], railyard: ['kamaz'], fleet: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'], flagship: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'] },
+  far: { maxTris: 6000, error: 0.02 }, // uzak görünüm (deniz bölümünde gemiler): üst sınır üçgen, sadeleştirme hatası (boya oranla)
+  warmDepth: 500,
+  warmAhead: 14, // ısınma karesinde kopyaların kameranın önündeki uzaklığı (m; gölge haritasının içinde) // ön derleme kopyalarının oyuncunun altındaki derinliği (m)
   escort: [16, 6, 10], // giriş sinematiğinde refakat helikopterinin nakliyeye göre yeri: sağ, yukarı, geri (m)
 };
 
 // Deniz muharebesinin havası (naval.js): gemiler, top ateşi, uçaklar, helikopterler, nöbetçiler. Hasar vermez
 export const NAVAL = {
   deck: { hornet: 23.75, boelcke: 25.5, yukikaze: 12.5, z57: 9, kiev: 24.75 }, // güverte, model tabanından (make-deck ölçümü)
+  deckShadowAbove: 0.4, // üstünde oynanan geminin yalnız güverteden bu kadar yükselen parçaları gölge salar (m)
+  farDist: 170, // gemi kameradan bu kadar uzaksa sade kopyası çizilir (m); farHyst kadar yaklaşınca tam model
+  farHyst: 20,
   gunEvery: 7, // gemi başına top atışı aralığı (sn, ±%40)
   hitChance: 0.25,
   shipHp: 8,

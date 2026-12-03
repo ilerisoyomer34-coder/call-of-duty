@@ -38,6 +38,7 @@ class Batch {
 }
 
 const _sphere = new THREE.Sphere();
+const _box = new THREE.Box3();
 
 // Çam tacının yarıçapı / boyu (model: 2,2 m genişlik, 5,3 m boy): hücre sınırının payı
 const CROWN_RATIO = 0.21;
@@ -114,7 +115,7 @@ export class World extends CollisionWorld {
 
   // Çarpışmasız uzak model (Sketchfab gemisi): model inmediyse hiçbir şey çizilmez
   addBackdrop(id, x, y, z, yaw, opts = {}) {
-    this.backdrops.push({ id, x, y, z, yaw, shadow: !!opts.shadow, key: opts.key });
+    this.backdrops.push({ id, x, y, z, yaw, shadow: !!opts.shadow, shadowAbove: opts.shadowAbove, key: opts.key });
     return true;
   }
 
@@ -335,11 +336,22 @@ export class World extends CollisionWorld {
     if (b.key) (this.backdropRoots ||= {})[b.key] = v.root;
     v.root.rotation.y = b.yaw;
     v.root.updateMatrixWorld(true);
+    let shadowTris = 0;
     v.root.traverse((o) => {
       o.matrixAutoUpdate = false;
-      // Uzak dev gövde gölge haritasını doldurmasın; üstünde oynanan gemi (deniz muharebesi) gölge salar
-      if (o.isMesh) o.castShadow = b.shadow;
+      // Uzak dev gövde gölge haritasını doldurmasın; üstünde oynanan gemi (deniz muharebesi) gölge salar.
+      // shadowAbove: yalnız o yüksekliği aşan parçalar (ada, uçaklar, vinçler) gölge salar; gövde ve güverte
+      // yüzeyi salmaz (altlarında yalnız deniz var). Hornet güvertesinde gölge geçişi 143 bin üçgendi
+      if (!o.isMesh) return;
+      o.castShadow = b.shadow;
+      if (b.shadow && b.shadowAbove !== undefined) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        _box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        o.castShadow = _box.max.y > b.shadowAbove;
+      }
+      if (o.castShadow) shadowTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
     });
+    v.root.userData.shadowTris = shadowTris;
     this.scene.add(v.root);
   }
 

@@ -50,8 +50,9 @@ const VEHICLES = {
     length: 17,
     rope: [1.45, 2.3, -1.2],
     parts: {
-      rotorMain: { axis: 'y', spin: 1, center: [-0.8, 420, 235.5], regions: [{ y: [380, 700], z: [-750, 1200] }] },
-      rotorTail: { axis: 'x', spin: 1, center: [28, 473.6, -977.8], regions: [{ x: [18, 80], y: [300, 700], z: [-1200, -860] }] },
+      // Göbek merkezleri kanat uçlarının ortalamasından ölçüldü (tools: kanat ucu kümeleri); ana rotor bölgesi kuyruk rotorunun ön kanadını almasın diye z −660'ta ve göbekten 1000 birimde biter
+      rotorMain: { axis: 'y', spin: 1, center: [2.1, 406.4, 256.8], regions: [{ y: [380, 700], z: [-660, 1200], r: { c: [2.1, 256.8], max: 1000 } }] },
+      rotorTail: { axis: 'x', spin: 1, center: [36, 448.1, -890.8], regions: [{ x: [32.5, 60], y: [240, 660], z: [-1100, -685] }] },
     },
     textures: { max: 1024, quality: 0.85 },
   },
@@ -61,8 +62,11 @@ const VEHICLES = {
     forward: '-z',
     length: 14,
     parts: {
-      rotorMain: { axis: 'y', spin: 1, center: [-0.8, 72, 58.1], regions: [{ y: [55, 140], z: [-360, 380], r: { c: [-0.8, 58.1], min: 45 } }] },
-      rotorTail: { axis: 'x', spin: 1, center: [20, 45.3, 447.2], regions: [{ x: [8, 60], y: [-60, 160], z: [400, 520] }] },
+      // Göbekler kanat uçlarından ölçüldü. Ana rotor: göbek düzlemi (y 71–100) + sarkık kanat uçları (y 60–71, göbekten
+      // 140 birim öte); motor kaportası (göbeğin önünde, y ≤ 70) dönmez. Kuyruk: üç kanadın düzlemi (x 24–34), gövdenin
+      // uzun üçgenleri (y < 0) dışarıda
+      rotorMain: { axis: 'y', spin: 1, center: [0, 74.4, 7.6], regions: [{ y: [71, 100], r: { c: [0, 7.6], max: 360 } }, { y: [60, 71], r: { c: [0, 7.6], min: 140, max: 360 } }] },
+      rotorTail: { axis: 'x', spin: 1, center: [29.5, 62, 431.4], regions: [{ x: [24, 34], y: [-12, 140], z: [355, 505] }] },
     },
     textures: { max: 1024, quality: 0.85, paint: [{ material: '01___Default', from: [935, 140, 135, 38], to: [[935, 178]] }] },
   },

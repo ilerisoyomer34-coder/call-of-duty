@@ -11,7 +11,7 @@
 // vektörler modül düzeyinde; parçacıklar efekt havuzundan.
 import * as THREE from 'three';
 import { NAVAL } from './config.js';
-import { vehicleReady, buildVehicle, spinRotors } from './vehicleProps.js';
+import { vehicleReady, buildVehicle, buildFarVehicle, spinRotors } from './vehicleProps.js';
 import { buildHelicopter } from './models.js';
 import { rand, clamp, lerp, smoothstep, dirToYaw } from './util.js';
 
@@ -52,7 +52,14 @@ export class NavalBattle {
         if (o.isMesh) o.castShadow = false;
       });
       g.scene.add(v.root);
-      const ship = { ...s, v, base, deck: NAVAL.deck[s.id] ?? 12, phase: rand(0, 6), gunT: rand(2, NAVAL.gunEvery), hp: NAVAL.shipHp, burning: null };
+      // Uzak görünüm: modelin kendi parçaları (sonradan eklenen nöbetçi ve uçaklar değil) ile sade kopyası değişir
+      const far = buildFarVehicle(s.id);
+      const full = v.root.children.slice();
+      if (far) {
+        far.visible = false;
+        v.root.add(far);
+      }
+      const ship = { ...s, v, base, far, full, isFar: false, deck: NAVAL.deck[s.id] ?? 12, phase: rand(0, 6), gunT: rand(2, NAVAL.gunEvery), hp: NAVAL.shipHp, burning: null };
       this.ships.push(ship);
       if (s.carrier) this.addSentries(ship, Math.ceil(this.spec.sentries / 2));
       else this.addSentries(ship, 2);
@@ -70,6 +77,21 @@ export class NavalBattle {
   }
 
   // Heykel nöbetçiler: geminin güvertesinde, gövde boyunca iki sıra, dışa bakar
+  // Uzaktaki gemi sade kopyasıyla, nöbetçileri gizli (170 m ötede insan boyu iki piksel; heykel başına 15 bin üçgen)
+  updateDetail(s, cam) {
+    if (!s.far) return;
+    const dx = s.base.x - cam.x;
+    const dz = s.base.z - cam.z;
+    const half = (s.v.info.length || 100) * 0.5;
+    const d = Math.max(0, Math.hypot(dx, dz) - half);
+    const far = s.isFar ? d > NAVAL.farDist - NAVAL.farHyst : d > NAVAL.farDist;
+    if (far === s.isFar) return;
+    s.isFar = far;
+    s.far.visible = far;
+    for (const o of s.full) o.visible = !far;
+    for (const o of s.sentries || []) o.visible = !far;
+  }
+
   addSentries(ship, n) {
     if (!vehicleReady('tacsoldier')) return;
     const len = ship.v.info.length || 100;
@@ -83,6 +105,7 @@ export class NavalBattle {
         if (o.isMesh) o.castShadow = false;
       });
       ship.v.root.add(s.root);
+      (ship.sentries ||= []).push(s.root);
       // Gemi kökü ölçeklenmemiş (iç grup ölçekli): yerel nokta doğrudan metre
       s.root.position.copy(s.root.userData.local);
       s.root.rotation.y = s.root.userData.yaw;
@@ -136,6 +159,7 @@ export class NavalBattle {
         s.base.z += -Math.cos(s.yaw) * s.speed * dt;
       }
       const R = s.v.root;
+      this.updateDetail(s, g.camera.position);
       R.position.set(s.base.x, s.base.y + Math.sin(this.t * 0.5 + s.phase) * 0.25, s.base.z);
       R.rotation.set(Math.sin(this.t * 0.37 + s.phase) * 0.006, s.yaw, Math.sin(this.t * 0.29 + s.phase * 2) * 0.012);
       if (s.speed && Math.random() < dt * 6) {

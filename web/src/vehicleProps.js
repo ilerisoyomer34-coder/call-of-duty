@@ -6,6 +6,8 @@
 // ('x' yanal, 'y' dikey, 'z' boyuna) bu çerçevededir; tank.js taret Y'de, namluyu X'te döndürür.
 import * as THREE from 'three';
 import PROP_ASSETS from './propAssets.json' with { type: 'json' };
+import { bakeFarProxy } from './lod.js';
+import { VEHICLE_PROPS } from './config.js';
 
 const PROP_YAW = { '+z': Math.PI, '-z': 0, '+x': Math.PI / 2, '-x': -Math.PI / 2 };
 const templates = new Map(); // id → { root, info, parts: Map(ad → { axis, spin }), points }
@@ -206,6 +208,24 @@ export function buildVehicle(id) {
     if (p.spin) rotors.push({ obj, axis: p.axis, spin: p.spin });
   }
   return { root, parts, rotors, size: t.size, info: t.info, points: t.points, template: t };
+}
+
+// Uzak görünüm: tek çizim çağrılı, köşe renkli sade kopya (lod.js → bakeFarProxy). Şablon başına bir kez pişer,
+// kopyalar geometriyi ve malzemeyi paylaşır. Kurulamazsa null (tam model kalır)
+const farCache = new Map();
+export function buildFarVehicle(id) {
+  const t = templates.get(id);
+  if (!t) return null;
+  if (!farCache.has(id)) {
+    const geo = bakeFarProxy(t.root, VEHICLE_PROPS.far);
+    farCache.set(id, geo && { geo, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.1 }) });
+    if (geo) farCache.get(id).mat.userData.shared = true;
+  }
+  const f = farCache.get(id);
+  if (!f) return null;
+  const mesh = new THREE.Mesh(f.geo, f.mat);
+  mesh.name = 'farProxy';
+  return mesh;
 }
 
 // Oyun çerçevesindeki ölçülmüş noktayı parçanın yerel uzayına çevir (parça dönmeden önce; şablonda dönüş yok)

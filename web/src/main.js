@@ -24,7 +24,7 @@ import { PhysicsSystem } from './physics.js';
 import { loadSettings, resolveQuality, saveSettings } from './settings.js';
 import { ProgressionSystem } from './progression.js';
 import { DIFFICULTY, SCORE, LEVELS, MAPS, RENDER, WEAPONS, BALANCE, TREES, LOBBY, ALLY, ROBOT, POST, FRAME, ONLINE, VEHICLE_PROPS } from './config.js';
-import { loadVehicle } from './vehicleProps.js';
+import { loadVehicle, vehicleReady, buildVehicle } from './vehicleProps.js';
 import { PostFX } from './postfx.js';
 import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from './framePacing.js';
 import { setMaxAnisotropy, setTextureCap, loadPropAsset, PROP_ASSETS } from './assets.js';
@@ -854,7 +854,13 @@ export class Game {
       this.player.applyCamera(this.camera, 0);
       L.step('Gölgelendiriciler derleniyor', 0.8);
       await nextPaint();
+      // Giriş/deniz sahnesinin araçları (Seahawk, Tiger, gemiler, uçaklar) sonradan sahneye girer: gölgelendiricileri
+      // derlenmemişse giriş sinematiğinin ortasında kare donuyordu (telefonda yarım saniyeyi aşar). Her birinin
+      // gizli bir kopyası ön derleme süresince sahnede durur
+      const warm = this.warmVehicles(mode === 'mission' ? this.vehiclesFor(level.map, true) : []);
       await this.precompile();
+      this.warmFrame(warm);
+      warm?.removeFromParent();
       // Yedek helikopter yalnız gölgelendiricisi derlensin diye sahnedeydi: her karede ~40 bin üçgen boşa çizilmesin
       if (this.mission.heliSpare) this.mission.heliSpare.root.visible = false;
     } catch (err) {
@@ -879,9 +885,43 @@ export class Game {
   }
 
   // Görev ya da arena için Sketchfab araçlarını yükle (önbellekte kalır; ikinci açılışta beklemez)
+  vehiclesFor(mapId, intro) {
+    return [...new Set([...(intro ? VEHICLE_PROPS.always : ['t90']), ...(VEHICLE_PROPS.maps[mapId] || [])])];
+  }
+
   async loadVehiclesFor(mapId, intro) {
-    const ids = new Set([...(intro ? VEHICLE_PROPS.always : ['t90']), ...(VEHICLE_PROPS.maps[mapId] || [])]);
-    await Promise.all([...ids].map((id) => loadVehicle(id, loadPropAsset)));
+    await Promise.all(this.vehiclesFor(mapId, intro).map((id) => loadVehicle(id, loadPropAsset)));
+  }
+
+  // Yükleme ekranının arkasında bir gerçek kare: compileAsync gölge geçişinin (derinlik) ve son işlemin bazı
+  // gölgelendiricilerini derlemez; bunlar giriş sinematiğinin ilk karelerinde 6–7 gölgelendirici birden derleniyordu.
+  // Araç kopyaları kameranın önüne, gölge haritasının içine gelir; kare çizilir, sonra sahneden çıkarılır
+  warmFrame(warm) {
+    try {
+      if (warm) {
+        this.camera.getWorldDirection(_sunFwd);
+        _sunFwd.y = 0;
+        _sunFwd.normalize();
+        warm.position.copy(this.player.pos).addScaledVector(_sunFwd, VEHICLE_PROPS.warmAhead);
+        warm.position.y = this.player.pos.y;
+        warm.updateMatrixWorld(true);
+      }
+      this.renderer.shadowMap.needsUpdate = true;
+      this.renderFrame();
+    } catch (err) {
+      warnOnce('warmframe', `Isınma karesi atlandı (${err.message})`);
+    }
+  }
+
+  // Ön derleme için araçların gizli kopyaları: oyuncunun görmediği yerde (haritanın çok altında) ama görünür, çünkü
+  // compileAsync yalnız görünür nesneleri derler. Ön derlemeden hemen sonra sahneden çıkar
+  warmVehicles(ids) {
+    const group = new THREE.Group();
+    group.position.set(this.player.pos.x, this.player.pos.y - VEHICLE_PROPS.warmDepth, this.player.pos.z);
+    for (const id of ids) if (vehicleReady(id)) group.add(buildVehicle(id).root);
+    if (!group.children.length) return null;
+    this.scene.add(group);
+    return group;
   }
 
   pause() {

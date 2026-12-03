@@ -129,3 +129,108 @@ export function lowPolyGun(assetId, load, bake) {
   }
   return guns.get(assetId).then((t) => t.clone(true));
 }
+
+// Uzak görünüm (gemiler): bütün parçalar tek geometride, renkler köşe rengine pişmiş (malzeme rengi × dokunun
+// ortalama rengi), sadeleşmiş ve tek malzemeli: bir çizim çağrısı. 300–800 m'deki gemiler tam modelle 40–70 çizim
+// çağrısı ve 60–145 bin üçgendi; deniz bölümlerinde telefonda kasmanın başlıca kaynağıydı.
+// root: şablon (yerleştirilmemiş); dönen geometri root'un yerel uzayında. Sadeleştirici hazır değilse null
+export function bakeFarProxy(root, { maxTris, error }) {
+  if (!ready) return null;
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const m = new THREE.Matrix4();
+  const v = new THREE.Vector3();
+  const pos = [];
+  const col = [];
+  const avg = new Map(); // doku → ortalama renk (aynı doku birden çok malzemede)
+  const c = new THREE.Color();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const geo = o.geometry;
+    const P = geo.attributes.position;
+    const idx = geo.index;
+    const count = idx ? idx.count : P.count;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const groups = geo.groups.length ? geo.groups : [{ start: 0, count, materialIndex: 0 }];
+    m.multiplyMatrices(inv, o.matrixWorld);
+    for (const gr of groups) {
+      const mat = mats[gr.materialIndex] || mats[0];
+      materialColor(mat, avg, c);
+      for (let t = gr.start; t < Math.min(count, gr.start + gr.count); t++) {
+        const i = idx ? idx.getX(t) : t;
+        v.fromBufferAttribute(P, i).applyMatrix4(m);
+        pos.push(v.x, v.y, v.z);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+  });
+  if (!pos.length) return null;
+  // Aynı konumdaki köşeler kaynaşır (renk ilk köşeninki): sadeleştirici bağlı yüzeyde kenar daraltabilsin
+  const n = pos.length / 3;
+  const seen = new Map();
+  const points = [];
+  const colors = [];
+  const tris = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    const key = `${pos[i * 3].toFixed(3)},${pos[i * 3 + 1].toFixed(3)},${pos[i * 3 + 2].toFixed(3)}`;
+    let w = seen.get(key);
+    if (w === undefined) {
+      w = points.length / 3;
+      seen.set(key, w);
+      points.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+      colors.push(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]);
+    }
+    tris[i] = w;
+  }
+  const pts = new Float32Array(points);
+  let out = tris;
+  if (n / 3 > maxTris) [out] = MeshoptSimplifier.simplify(tris, pts, 3, maxTris * 3, error);
+  // Düz gölgelendirme: her üçgenin kendi köşeleri (kaynaşmış köşede yumuşak normal gövdeyi balon gibi gösteriyordu)
+  const fp = new Float32Array(out.length * 3);
+  const fc = new Float32Array(out.length * 3);
+  for (let t = 0; t < out.length; t++) {
+    const k = out[t] * 3;
+    fp.set(pts.subarray(k, k + 3), t * 3);
+    fc[t * 3] = colors[k];
+    fc[t * 3 + 1] = colors[k + 1];
+    fc[t * 3 + 2] = colors[k + 2];
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(fc, 3));
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  g.userData.shared = true;
+  return g;
+}
+
+// Malzemenin uzaktan görünen rengi (doğrusal): renk × dokunun ortalaması. Doku okunamazsa (çizim yüzeyi yok) yalnız renk
+function materialColor(mat, cache, out) {
+  out.copy(mat?.color || out.setRGB(0.5, 0.5, 0.5));
+  const img = mat?.map?.image;
+  if (!img || typeof document === 'undefined') return out;
+  if (!cache.has(img)) {
+    let avg = null;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 8;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, 8, 8);
+      const d = ctx.getImageData(0, 0, 8, 8).data;
+      let r = 0, gg = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        r += d[i];
+        gg += d[i + 1];
+        b += d[i + 2];
+      }
+      const k = 1 / (255 * (d.length / 4));
+      avg = new THREE.Color().setRGB(r * k, gg * k, b * k, THREE.SRGBColorSpace);
+    } catch {
+      avg = null;
+    }
+    cache.set(img, avg);
+  }
+  const a = cache.get(img);
+  if (a) out.multiply(a);
+  return out;
+}
