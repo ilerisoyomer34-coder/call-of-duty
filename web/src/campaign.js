@@ -1,10 +1,12 @@
 // Kimlikler kayıtlarda sabittir; kampanya sırası ayrı tutulur (5 → özel belediye → 6).
-import {LEVELS} from './config.js';
+import {LEVELS, CAMPAIGN} from './config.js';
 export const campaignIndex = id => LEVELS.findIndex(l => l.id === id);
 export const nextCampaignLevel = id => campaignIndex(id) < 0 ? null : LEVELS[campaignIndex(id) + 1] || null;
 export const levelLabel = l => l?.special ? 'Özel Operasyon' : `Seviye ${l?.id}`;
-export const campaignUnlocked = (id,p) => campaignIndex(id) >= 0 && campaignIndex(id) < p.unlocked;
-export const recommendedLevel = p => LEVELS.find(l=>l.special && campaignUnlocked(l.id,p) && !p.best?.[l.id]) || LEVELS[Math.max(0,Math.min(LEVELS.length-1,(p.unlocked||1)-1))];
+// Bütün bölümler açık (kullanıcı isteği, CAMPAIGN.allUnlocked): seçim ekranında kilit yok. p.unlocked yine ilerlemeyi
+// tutar (lobideki sıradaki görev, ilk bitirme ödülü); all=false eski kilitli düzeni verir
+export const campaignUnlocked = (id,p,all=CAMPAIGN.allUnlocked) => campaignIndex(id) >= 0 && (all || campaignIndex(id) < p.unlocked);
+export const recommendedLevel = p => LEVELS.find(l=>l.special && campaignUnlocked(l.id,p,false) && !p.best?.[l.id]) || LEVELS[Math.max(0,Math.min(LEVELS.length-1,(p.unlocked||1)-1))];
 export function normalizeCampaignProgress(p) {
   // Önceki sırada açılmış normal görevler ve tüm puanlar korunur. Yalnız sıra sayacı bir kez taşınır.
   if (p.campaignOrder !== 1) {

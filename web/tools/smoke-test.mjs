@@ -602,7 +602,7 @@ console.log('Seviyeler ve dost manga');
   await page.click('#btnPlay');
   await sleep(200);
   const locks = await page.evaluate(() => [...document.querySelectorAll('#levelList .lvl')].map((b) => b.disabled));
-  check(locks[0] === false && locks.slice(1).every(Boolean), `Yalnızca Seviye 1 açık (${locks.map((l) => (l ? 'kilitli' : 'açık')).join(', ')})`);
+  check(locks.length > 1 && locks.every((l) => !l), `Yeni kayıtta bütün bölümler açık (${locks.filter((l) => !l).length}/${locks.length})`);
   await page.screenshot({ path: join(shots, '01c-levels.png') });
   await page.click('#levelList .lvl:nth-child(1)');
   await page.click('#btnBriefNext');

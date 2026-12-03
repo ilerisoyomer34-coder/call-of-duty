@@ -1377,6 +1377,10 @@ export const AA_GUN = {
 // Süreler saniye, mesafeler metre. Oyun saati ilerler ama görev saati (bonus süresi, telsiz) girişte durur
 // Kullanıcının yüklediği Sketchfab araçları (vehicleProps.js): görev açılırken yüklenir. always: giriş sinematiği
 // (Seahawk nakliye, Tiger refakat) ve tanklar (T-90AM); maps: haritaya özgü (park etmiş Osprey/Seahawk, açıktaki gemi)
+// Kampanya: bütün bölümler baştan açık (kullanıcı isteği "bütün bölümlerin açık olacağı … hepsinde böyle olsun"; PWA,
+// mağaza uygulaması ve tek dosyalık sürüm aynı kodu kullanır). false: her bölüm bir öncekini bitirince açılır
+export const CAMPAIGN = { allUnlocked: true };
+
 export const VEHICLE_PROPS = {
   always: ['seahawk', 'tiger', 't90'],
   maps: { airbase: ['osprey', 'seahawk'], harbor: ['kiev'], coast: ['kiev'], district: ['tigr', 'kamaz'], railyard: ['kamaz'], fleet: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'], flagship: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'] },
