@@ -509,5 +509,242 @@
     },
     "tris": 28802,
     "bytes": 2036896
+  },
+  "tigr": {
+    "file": "assets/props/tigr.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 5.7,
+    "bounds": {
+      "min": [
+        -139.938,
+        -2.382,
+        -152.262
+      ],
+      "max": [
+        -18.308,
+        176.887,
+        140.594
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "Russian GAZ TIGR",
+      "author": "42manako (https://sketchfab.com/42manako)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/russian-gaz-tigr-05422a53305843828f8150e37a645fe9"
+    },
+    "tris": 58583,
+    "bytes": 1711412
+  },
+  "kamaz": {
+    "file": "assets/props/kamaz.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 7.4,
+    "bounds": {
+      "min": [
+        -0.266,
+        -0.214,
+        -1.019
+      ],
+      "max": [
+        0.266,
+        0.363,
+        0.414
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "KAMAZ - 43501 КамАЗ - 43501",
+      "author": "EREMA_GEP (https://sketchfab.com/EREMA_GEP)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/kamaz-43501-43501-2dcdf63b539343a8b06d1fdd04644896"
+    },
+    "tris": 45040,
+    "bytes": 1293664
+  },
+  "b25": {
+    "file": "assets/props/b25.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 16.1,
+    "bounds": {
+      "min": [
+        -4.911,
+        10.352,
+        12.926
+      ],
+      "max": [
+        9.725,
+        13.852,
+        25.507
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "U.S. Navy Aircraft Carrier USS Hornet(CV-8)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/us-navy-aircraft-carrier-uss-hornetcv-8-858bbf73170b47ccb26407ee86d7fa81"
+    },
+    "tris": 9121,
+    "bytes": 1251828
+  },
+  "z57": {
+    "file": "assets/props/z57.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 125,
+    "bounds": {
+      "min": [
+        -1.561,
+        -3.285,
+        -60.267
+      ],
+      "max": [
+        6.844,
+        19.551,
+        28.801
+      ]
+    },
+    "tint": {},
+    "draft": 4.5,
+    "credit": {
+      "title": "German Destroyer Z-57",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/german-destroyer-z-57-31ca57a960a5491e9d6e1f57ec079c4e"
+    },
+    "tris": 66376,
+    "bytes": 3870728
+  },
+  "tacsoldier": {
+    "file": "assets/props/tacsoldier.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.181,
+        -0.49,
+        -0.275
+      ],
+      "max": [
+        0.181,
+        0.49,
+        0.275
+      ]
+    },
+    "tint": {},
+    "height": 1.82,
+    "credit": {
+      "title": "Modern Tactical Soldier",
+      "author": "ItsKrish7 (https://sketchfab.com/f1ec06ea1594482bb780a65d0f9afb)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/modern-tactical-soldier-ab88f581b1ba46f2a0bd33de06040533"
+    },
+    "tris": 15102,
+    "bytes": 870280
+  },
+  "yukikaze": {
+    "file": "assets/props/yukikaze.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 131,
+    "bounds": {
+      "min": [
+        -0.352,
+        -0.294,
+        -3.43
+      ],
+      "max": [
+        0.352,
+        1.526,
+        3.422
+      ]
+    },
+    "tint": {},
+    "draft": 4.5,
+    "credit": {
+      "title": "Japan Destroyer Yukikaze(JMSDF/雪風)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/japan-destroyer-yukikazejmsdf-30f5637dd03b4341adc378903bbf6d44"
+    },
+    "tris": 96447,
+    "bytes": 5675976
+  },
+  "hornet": {
+    "file": "assets/props/hornet.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 247,
+    "bounds": {
+      "min": [
+        -18.14,
+        -5.793,
+        -67.65
+      ],
+      "max": [
+        8.676,
+        30.47,
+        100.424
+      ]
+    },
+    "tint": {},
+    "draft": 8,
+    "credit": {
+      "title": "U.S. Navy Aircraft Carrier USS Hornet(CV-8)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/us-navy-aircraft-carrier-uss-hornetcv-8-858bbf73170b47ccb26407ee86d7fa81"
+    },
+    "tris": 144859,
+    "bytes": 8010912
+  },
+  "boelcke": {
+    "file": "assets/props/boelcke.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 290,
+    "bounds": {
+      "min": [
+        -16.911,
+        -14.787,
+        -86.863
+      ],
+      "max": [
+        21.305,
+        23.715,
+        104.141
+      ]
+    },
+    "tint": {},
+    "draft": 9,
+    "credit": {
+      "title": "German Super Aircraft Carrier - Oswald Boelcke",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/german-super-aircraft-carrier-oswald-boelcke-1514bb7508cd4a0fbe45cb33e4426636"
+    },
+    "tris": 143772,
+    "bytes": 8250488
   }
 }

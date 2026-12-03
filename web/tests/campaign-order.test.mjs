@@ -2,8 +2,8 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {LEVELS} from '../src/config.js';import {campaignIndex,campaignUnlocked,nextCampaignLevel,recommendedLevel,normalizeCampaignProgress,completeCampaignLevel} from '../src/campaign.js';
 import {SaveSystem,SAVE_KEY,freshSave} from '../src/save.js';import {memoryStore} from './helpers.mjs';
 test('beş normal görev → belediye özel operasyonu → altıncı normal görev; Son Kale\'den sonra 12–30',()=>{
- assert.deepEqual(LEVELS.map(l=>l.id),[1,2,3,4,5,11,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]);
- assert.equal(nextCampaignLevel(5).map,'municipality');assert.equal(nextCampaignLevel(11).id,6);assert.equal(nextCampaignLevel(10).id,12);assert.equal(nextCampaignLevel(19).id,20);assert.equal(nextCampaignLevel(30),null);assert.equal(nextCampaignLevel(999),null);
+ assert.deepEqual(LEVELS.map(l=>l.id),[1,2,3,4,5,11,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]);
+ assert.equal(nextCampaignLevel(5).map,'municipality');assert.equal(nextCampaignLevel(11).id,6);assert.equal(nextCampaignLevel(10).id,12);assert.equal(nextCampaignLevel(19).id,20);assert.equal(nextCampaignLevel(30).id,31);assert.equal(nextCampaignLevel(31).id,32);assert.equal(nextCampaignLevel(32),null);assert.equal(nextCampaignLevel(999),null);
  assert.deepEqual(LEVELS.filter(l=>l.special).map(l=>l.afterMission),[5]);
  const p={unlocked:5,best:{},campaignOrder:1};assert.equal(campaignUnlocked(11,p),false);completeCampaignLevel(p,5);assert.equal(p.unlocked,6);assert.equal(recommendedLevel(p).id,11);assert.equal(campaignUnlocked(6,p),false);
  p.best[11]={score:100};completeCampaignLevel(p,11);assert.equal(p.unlocked,7);assert.equal(recommendedLevel(p).id,6);assert.equal(campaignUnlocked(6,p),true);

@@ -5,6 +5,7 @@
 // İnen asker yere değene kadar timin listesinde değildir: hedef seçmez, vurulmaz, yalnız ipte görünür.
 import * as THREE from 'three';
 import { buildHelicopter } from './models.js';
+import { vehicleReady, buildVehicle, spinRotors } from './vehicleProps.js';
 import { Ally } from './ally.js';
 import { SUPPORT } from './config.js';
 import { lerp, clamp, smoothstep, dirToYaw } from './util.js';
@@ -32,6 +33,13 @@ export class SupportDrops {
   }
 
   // at: 'lz' (iniş bölgesi), 'player' (oyuncunun yanı) ya da [x, z]
+  // İp noktası helikopter uzayında: hazır modelde propAssets.json → rope [yan, yükseklik, ileri]; dy null → y = 0
+  ropeAt(H, side, dy, out) {
+    const r = H.rope;
+    const y = dy === null ? 0 : (r ? r[1] : SUPPORT.ropeTop) + dy;
+    return r ? out.set(side * r[0], y, -r[2]) : out.set(side * SUPPORT.ropeSide, y, 0.4);
+  }
+
   call(spec) {
     const g = this.game;
     const M = this.mission;
@@ -42,7 +50,9 @@ export class SupportDrops {
     else at = D.lz.clone().setY(0);
     // Yürünebilir noktaya çek (oyuncunun yanı bir binanın içiyse açık alana)
     if (g.nav && !g.nav.isWalkable(at.x, at.z, 0)) at.copy(D.lz).setY(0);
-    const h = buildHelicopter();
+    // Kullanıcının yüklediği Seahawk (Sketchfab) yüklendiyse o, yoksa görev helikopteri; ip noktası modele göre
+    const v = vehicleReady('seahawk') ? buildVehicle('seahawk') : null;
+    const h = v ? { ...v, rope: v.info.rope } : buildHelicopter();
     g.scene.add(h.root);
     h.root.visible = true;
     const fromBase = D.heliFrom || new THREE.Vector3(at.x, 0, at.z + 160);
@@ -118,12 +128,15 @@ export class SupportDrops {
       if (k >= 1) d.phase = 'gone';
     }
     // Pervaneler ve ipler
-    H.rotor.rotation.y += dt * 28;
-    H.tail.rotation[H.tailAxis || 'x'] += dt * 40;
+    if (H.rotors) spinRotors(H, dt, 30);
+    else {
+      H.rotor.rotation.y += dt * 28;
+      H.tail.rotation[H.tailAxis || 'x'] += dt * 40;
+    }
     d.ropes.forEach((r, i) => {
       if (!r.visible) return;
       const side = i ? 1 : -1;
-      _v.set(side * SUPPORT.ropeSide, SUPPORT.ropeTop, 0.4);
+      this.ropeAt(H, side, 0, _v);
       H.root.localToWorld(_v);
       const p = r.geometry.attributes.position;
       p.setXYZ(0, _v.x, _v.y, _v.z);
@@ -138,7 +151,7 @@ export class SupportDrops {
     const g = this.game;
     const member = TEAM.members[this.used++ % TEAM.members.length];
     const side = k % 2 ? 1 : -1;
-    _v.set(side * SUPPORT.ropeSide, SUPPORT.ropeTop - 0.6, 0.4);
+    this.ropeAt(d.h, side, -0.6, _v);
     d.h.root.localToWorld(_v);
     const ally = new Ally(g, g.allies.list.length + d.riders.length, _v, d.yaw, member);
     ally.pos.copy(_v);
@@ -153,7 +166,7 @@ export class SupportDrops {
     const k = clamp(r.t / SUPPORT.rappelTime, 0, 1);
     // İpin dibine doğru: yavaş başlar, hızlanır, yere yakın frenler
     const y = lerp(r.top, 0, k < 0.85 ? (k / 0.85) * 0.95 : 0.95 + ((k - 0.85) / 0.15) * 0.05);
-    _v.set(r.side * SUPPORT.ropeSide, 0, 0.4);
+    this.ropeAt(d.h, r.side, null, _v);
     d.h.root.localToWorld(_v);
     A.pos.set(_v.x, y, _v.z);
     A.yaw = d.yaw + Math.PI / 2 * r.side;

@@ -543,7 +543,8 @@ export class HUD {
     this.squadT = (this.squadT || 0) - dt;
     if (this.squadT > 0) return;
     this.squadT = 0.25;
-    const list = this.game.allies.list;
+    // Gemi nöbetçileri (post) tim listesinde yok: yalnız Alfa ve inen destek timi
+    const list = this.game.allies.list.filter((a) => !a.post);
     box.hidden = !list.length || this.game.mode !== 'mission';
     // Tim varken mobil İLETİŞİM düğmesi görünür; sağlık listesi mobilde CSS ile gizlidir
     document.body.classList.toggle('squad', !box.hidden);

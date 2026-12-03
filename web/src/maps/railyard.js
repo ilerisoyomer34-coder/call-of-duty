@@ -11,7 +11,7 @@
 //   z= 62  ═ gedik ═╬═ tel örgü ═╬═ KAPI (MAKİNELİ) ═╬═ tel örgü ═╬═ gedik ═
 //   z= 96  ★ BAŞLANGIÇ (yol)
 //          hatlar: x = -34, -20, 20, 34 (geçitler hat üstünden)
-import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, tower, rock, horizon, skyline, borderRocks, helipad, roadLines, lampPost, ground } from './kit.js';
+import { V, nest, house, container, sandbags, hesco, jersey, crate, truck, tower, rock, horizon, skyline, borderRocks, helipad, roadLines, lampPost, ground, parkedVehicle } from './kit.js';
 
 const TRACKS = [-34, -20, 20, 34];
 
@@ -154,6 +154,8 @@ export function build(W) {
   sandbags(W, 6, -78, 3.5, true);
   crate(W, 10, -92, 1.1);
 
+  // Park etmiş KamAZ (Sketchfab, kullanıcı yükledi)
+  parkedVehicle(W, 'kamaz', -20, -40, 0, 2.6, 7.4, 3.2);
   return {
     playerStart: { pos: V(0, 96), yaw: 0 },
     barrels: [V(15, 60.5), V(15.7, 61.1), V(2, 14), V(2.7, 14.7), V(-8, -36), V(-7.3, -36.7), V(46, -50)],

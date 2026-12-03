@@ -1163,5 +1163,28 @@
       "charging": "charging handle",
       "optic": "uar10 scope"
     }
+  },
+  "huntsman": {
+    "source": "SourceAssets/Sketchfab/huntsman_lauer/original/huntsman_knife.glb",
+    "forward": "-x",
+    "up": "+y",
+    "scaleTo": 0.32,
+    "hand": [
+      0,
+      0,
+      0.077
+    ],
+    "points": {
+      "tip": [
+        0,
+        0.025,
+        -0.159
+      ],
+      "guard": [
+        0,
+        0,
+        0
+      ]
+    }
   }
 }

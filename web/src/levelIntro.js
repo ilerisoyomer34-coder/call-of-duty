@@ -248,6 +248,7 @@ export class LevelIntro {
 
   skip() {
     if (!this.active) return;
+    if (this.cine) return this.endCine();
     const g = this.game;
     // Bütün askerler yerde, helikopter çekilmeye başlar
     for (const r of this.riders) if (!r.landed) this.land(r, true);
@@ -289,6 +290,7 @@ export class LevelIntro {
   end() {
     const g = this.game;
     this.active = false;
+    this.cine = null;
     this.holding = false;
     g.player.invulnerable = false;
     g.hud.show(true);
@@ -309,12 +311,110 @@ export class LevelIntro {
     g.events.emit('objective', g.mission.currentText());
   }
 
+  // Bölüm içi ara sahne (deniz muharebesi gibi özel bölümler; haritanın cinematics.<hedef>): sabit dünya
+  // noktaları arasında süzülen çekimler, bant ve altyazı. Giriş gibi görev saati durur, oyuncu hasar almaz
+  // spec: { title?, chapter?, shots: [{ dur, from, to, look, lookTo?, fov? }], subs: [{ at, to, who, text }], onStart? }
+  cinematic(spec) {
+    const g = this.game;
+    if (this.active) this.skip();
+    this.cine = spec;
+    this.t = 0;
+    this.active = true;
+    this.holding = false;
+    this.holdT = 0;
+    this.lastNow = 0;
+    let t = 0;
+    this.cineShots = spec.shots.map((s) => ({ ...s, t0: t, t1: (t += s.dur) }));
+    this.T = { handoff: t + INTRO.handoff, total: t + INTRO.handoff, shotsEnd: t };
+    this.subs = spec.subs || [];
+    this.subIdx = -1;
+    this.camPos = this.camPos || new THREE.Vector3();
+    g.player.invulnerable = true;
+    g.hud.show(false);
+    g.input.enableTouch(false);
+    if (this.el) {
+      this.$.chap.textContent = (spec.chapter || '').toLocaleUpperCase('tr-TR');
+      this.$.card.children[0].textContent = (spec.kicker || '').toLocaleUpperCase('tr-TR');
+      this.$.card.children[1].textContent = (spec.title || '').toLocaleUpperCase('tr-TR');
+      this.$.card.children[2].textContent = spec.sub || '';
+      this.$.subs.classList.remove('on');
+      this.$.bar.style.width = '0%';
+      this.el.hidden = false;
+      this.el.classList.add('black');
+      void this.el.offsetWidth;
+      this.el.classList.remove('black');
+      this.el.classList.add('on');
+    }
+    document.body.classList.add('levelIntro');
+    spec.onStart?.();
+  }
+
+  updateCine(dt) {
+    this.t += dt;
+    const now = performance.now();
+    const rdt = this.lastNow ? Math.min(0.25, (now - this.lastNow) / 1000) : 0;
+    this.lastNow = now;
+    if (this.holding) this.holdT += rdt;
+    else this.holdT = Math.max(0, this.holdT - rdt * 2);
+    if (this.el) this.$.bar.style.width = `${Math.min(100, (this.holdT / INTRO.skipHold) * 100)}%`;
+    if (this.el) {
+      const t = this.t;
+      this.$.chap.classList.toggle('on', !!this.cine.chapter && t > 0.3 && t < this.T.shotsEnd);
+      this.$.card.classList.toggle('on', !!this.cine.title && t > 0.4 && t < Math.min(4.5, this.T.shotsEnd - 0.3));
+      let idx = -1;
+      this.subs.forEach((s, i) => {
+        if (t >= s.at && t < s.to) idx = i;
+      });
+      if (idx !== this.subIdx) {
+        this.subIdx = idx;
+        const s = this.subs[idx];
+        if (s) {
+          this.$.who.textContent = s.who;
+          this.$.line.textContent = s.text;
+        }
+        this.$.subs.classList.toggle('on', !!s);
+      }
+    }
+    if (this.holdT >= INTRO.skipHold || this.t >= this.T.total) this.endCine();
+  }
+
+  endCine() {
+    this.cine = null;
+    this.end();
+    this.game.player.applyCamera(this.game.camera, 0);
+  }
+
+  cineCamera(cam) {
+    const eyePos = _v2.copy(cam.position);
+    const eyeQuat = _q.copy(cam.quaternion);
+    const eyeFov = cam.fov;
+    const t = Math.min(this.t, this.T.shotsEnd - 1e-3);
+    const s = this.cineShots.find((x) => t >= x.t0 && t < x.t1) || this.cineShots[this.cineShots.length - 1];
+    const k = smoothstep(clamp((t - s.t0) / (s.t1 - s.t0), 0, 1));
+    cam.position.set(lerp(s.from[0], s.to[0], k), lerp(s.from[1], s.to[1], k), lerp(s.from[2], s.to[2], k));
+    const l1 = s.lookTo || s.look;
+    _look.set(lerp(s.look[0], l1[0], k), lerp(s.look[1], l1[1], k), lerp(s.look[2], l1[2], k));
+    this.lookAt(cam, _look);
+    const fov = s.fov || INTRO.fov;
+    if (this.t > this.T.shotsEnd) {
+      const e = smoothstep(clamp((this.t - this.T.shotsEnd) / INTRO.handoff, 0, 1));
+      cam.position.lerp(eyePos, e);
+      cam.quaternion.slerp(eyeQuat, e);
+      cam.fov = lerp(fov, eyeFov, e);
+    } else cam.fov = fov;
+    cam.updateProjectionMatrix();
+  }
+
   // Her kare (oyun döngüsü). Giriş bittikten sonra da helikopter çekilene dek sürer
   update(dt) {
+    if (this.active && this.cine) {
+      this.updateCine(dt);
+      if (!this.heli) return;
+    }
     const H = this.heli;
     if (!H) return;
     const g = this.game;
-    if (this.active) {
+    if (this.active && !this.cine) {
       this.t += dt;
       // Atlama basılı tutma süresi gerçek saatle (yavaş karede oyun saati geride kalır, düğme takılmış gibi olur)
       const now = performance.now();
@@ -463,6 +563,7 @@ export class LevelIntro {
   // Kamera: oyuncunun kamerası (applyCamera) zaten yazıldı; çekim onun üstüne yazılır
   applyCamera(cam) {
     if (!this.active) return;
+    if (this.cine) return this.cineCamera(cam);
     const H = this.heli;
     const { shot, k } = shotAt(this.t, this.T);
     // Oyuncunun gözü (devir hedefi)

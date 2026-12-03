@@ -107,14 +107,14 @@ export class World extends CollisionWorld {
   // w/h/d oyundaki kutunun dünya eksenlerindeki boyutu (çarpıştırıcıyla aynı); y taban yüksekliği
   // Park etmiş helikopter (kit.js parkedHeli): Sketchfab helikopteri, model inmediyse prosedürel helikopter.
   // Çarpıştırıcıları kit.js her durumda ekler (Node ve sunucu aynı kutuları görür)
-  addHeli(x, z, yaw, kind) {
-    this.helis.push({ x, z, yaw, kind });
+  addHeli(x, z, yaw, kind, opts = {}) {
+    this.helis.push({ x, z, yaw, kind, box: opts.box });
     return true;
   }
 
   // Çarpışmasız uzak model (Sketchfab gemisi): model inmediyse hiçbir şey çizilmez
-  addBackdrop(id, x, y, z, yaw) {
-    this.backdrops.push({ id, x, y, z, yaw });
+  addBackdrop(id, x, y, z, yaw, opts = {}) {
+    this.backdrops.push({ id, x, y, z, yaw, shadow: !!opts.shadow, key: opts.key });
     return true;
   }
 
@@ -331,12 +331,14 @@ export class World extends CollisionWorld {
     const v = vehicleReady(b.id) && buildVehicle(b.id);
     if (!v) return;
     v.root.position.set(b.x, b.y - (v.info.draft || 0), b.z);
+    // Anahtarlı model (oynanan gemi) sonradan oynatılabilir: finalde batar (naval.js → finale)
+    if (b.key) (this.backdropRoots ||= {})[b.key] = v.root;
     v.root.rotation.y = b.yaw;
     v.root.updateMatrixWorld(true);
     v.root.traverse((o) => {
       o.matrixAutoUpdate = false;
-      // Uzak dev gövde: gölge haritasını doldurmasın
-      if (o.isMesh) o.castShadow = false;
+      // Uzak dev gövde gölge haritasını doldurmasın; üstünde oynanan gemi (deniz muharebesi) gölge salar
+      if (o.isMesh) o.castShadow = b.shadow;
     });
     this.scene.add(v.root);
   }
@@ -347,6 +349,11 @@ export class World extends CollisionWorld {
     for (const h of this.helis) {
       // Kullanıcının yüklediği Sketchfab helikopteri (Osprey, Seahawk) yüklendiyse o, yoksa görev helikopteri
       const v = h.kind && vehicleReady(h.kind) ? buildVehicle(h.kind) : null;
+      // Kara aracı modeli gelmediyse yerine koyu kutu (helikopter yedeği ona uymaz)
+      if (!v && h.box) {
+        this.block(h.x, 0, h.z, h.box[0], h.box[1], h.box[2], 'metalDark', 'metal', { collide: false, rotY: h.yaw });
+        continue;
+      }
       const m = v || buildHelicopter();
       m.root.position.set(h.x, 0, h.z);
       m.root.rotation.y = h.yaw;

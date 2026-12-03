@@ -588,6 +588,8 @@ export class Ally {
     const g = this.game;
     const P = g.player;
     this.sayT -= dt;
+    // Gemi nöbetçisi (mission → D.crew): hep mevzisinde bekler; sıfırlama ya da yeniden toplanma takibe çevirmesin
+    if (this.post && this.order.id !== 'HOLD' && !this.down) this.order = { id: 'HOLD', cmd: null, arrived: true, pos: this.post.clone() };
     if (this.dead) {
       this.updateDeath(dt);
       return;
@@ -1584,6 +1586,7 @@ export class AllyManager {
   regroup(pos, yaw) {
     const g = this.game;
     this.list.forEach((a, i) => {
+      if (a.post) return a.reset(a.post.clone(), a.yaw);
       const [ox, oz] = ALLY.slots[i % ALLY.slots.length];
       const c = Math.cos(yaw);
       const s = Math.sin(yaw);

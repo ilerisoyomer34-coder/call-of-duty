@@ -53,6 +53,8 @@
     "27": {"primary": {"reward": 5100}, "parTimeSec": 1260, "bonus": [{"id": "longshot"}, {"id": "blitz"}, {"id": "brotherhood"}]},
     "28": {"primary": {"reward": 5100}, "parTimeSec": 960, "bonus": [{"id": "headhunter", "count": 10}, {"id": "frugal"}, {"id": "sidearm"}]},
     "29": {"primary": {"reward": 5300}, "parTimeSec": 1320, "bonus": [{"id": "tank_ace", "count": 3}, {"id": "armor_breaker", "count": 6}, {"id": "no_one_left"}]},
-    "30": {"primary": {"reward": 6500}, "parTimeSec": 1500, "bonus": [{"id": "robot_hunter", "count": 2}, {"id": "commander", "count": 5}, {"id": "brotherhood"}]}
+    "30": {"primary": {"reward": 6500}, "parTimeSec": 1500, "bonus": [{"id": "robot_hunter", "count": 2}, {"id": "commander", "count": 5}, {"id": "brotherhood"}]},
+    "31": {"primary": {"reward": 7500}, "parTimeSec": 1500, "bonus": [{"id": "commander", "count": 5}, {"id": "brotherhood"}, {"id": "robot_hunter", "count": 1}]},
+    "32": {"primary": {"reward": 9500}, "parTimeSec": 1800, "bonus": [{"id": "robot_hunter", "count": 2}, {"id": "commander", "count": 6}, {"id": "brotherhood"}]}
   }
 }

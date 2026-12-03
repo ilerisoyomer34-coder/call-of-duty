@@ -7,9 +7,11 @@ import { buildMission, buildRange } from './level.js';
 import { nestRing } from './maps/kit.js';
 import { ARENA_BUILDERS, MAP_BUILDERS } from './maps/index.js';
 import { buildAAGun, buildFuelPump, buildPowerUnit, buildBarrel, buildLaptop, buildAmmoCrate, buildPouch, buildC4, buildHelicopter, hasHelicopterProp, buildWeapon, mat, bakeStatic } from './models.js';
-import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT } from './config.js';
+import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT, NAVAL } from './config.js';
 import { HeavyNest } from './hmg.js';
 import { SupportDrops } from './support.js';
+import { NavalBattle } from './naval.js';
+import SUPPORT_TEAM from './data/support.json' with { type: 'json' };
 import { Tank } from './tank.js';
 import { loadWeaponAsset, assetIdFor } from './assets.js';
 import { lowPolyGun } from './lod.js';
@@ -476,6 +478,19 @@ export class Mission {
         action: () => gun.plant(),
       });
     }
+    // Büyük bomba (deniz muharebesi): yeri haritada, yalnız bomba hedefinde
+    this.bombT = null;
+    this.bombModel = null;
+    if (D.bomb) {
+      this.interactables.push({
+        id: 'bomb', pos: D.bomb.pos.clone().setY(0.9), radius: 2.6, prompt: 'Büyük bombayı kur', time: D.bomb.hold,
+        enabled: () => this.current?.id === 'bomb' && this.bombT == null,
+        action: () => {
+          this.armBomb();
+          this.advance();
+        },
+      });
+    }
     // Tanka C4: gövdenin oyuncuya en yakın noktasından, hedeften bağımsız (düşman mürettebatlıyken; boş tanka
     // binilir, patlatmak istenirse roketle). Boş tanklar (mürettebatı kaçan ya da haritada terk edilmiş) araçtır
     for (const t of this.tanks) {
@@ -561,12 +576,25 @@ export class Mission {
     const cp = D.checkpoints[L.start] || D.checkpoints[0];
     g.player.reset(cp.pos, cp.yaw);
     g.allies.spawnSquad(L.allies, cp.pos, cp.yaw, L.allyTier || 1);
+    // Amiral gemisinin nöbetçileri: dost askerler mevzilerinde (HOLD), güverteye inen düşmana ateş eder
+    if (D.crew && this.mode === 'mission') {
+      const team = SUPPORT_TEAM.members;
+      D.crew.forEach((c, i) => {
+        const m = team[i % team.length];
+        const a = g.allies.addSupport(c.pos.clone(), c.yaw, { ...m, callsign: `Nöbetçi-${i + 1}`, person: m.person });
+        a.post = c.pos.clone();
+        a.order = { id: 'HOLD', cmd: null, arrived: true, pos: c.pos.clone() };
+      });
+    }
     this.saveCheckpoint(L.start, true);
     // Açılış telsizi
     this.radio('YUVA', `Alfa Timi, burası Yuva. ${L.radioIntro}`, 1.5);
     this.current.start?.(true);
     // Özel bölüm: hedefe bağlı destek helikopterleri (support.js)
     this.support = L.operation?.support ? new SupportDrops(g, this) : null;
+    // Deniz muharebesi: filo, uçaklar, helikopterler (görsel; main.js her karede, giriş sinematiğinde de yürütür)
+    this.naval?.dispose();
+    this.naval = D.naval && g.mode === 'mission' ? new NavalBattle(g, this, D.naval) : null;
     this.support?.onObjective(this.current.id);
     if (L.id === 1) this.radio('İPUCU', 'Mavi askerler senin mangan: seni izler, ateş açınca karşılık verir. Onlara ateş etme.', 12);
     g.events.emit('objective', this.currentText());
@@ -587,7 +615,20 @@ export class Mission {
     };
     const outpost = O.outpost || {};
     const extractCp = () => this.extractInfo().cp ?? null;
+    // Haritanın ek temizleme hedefleri (obj.<ad>.type === 'clear'): uzun bölümde birden çok grup sırayla
+    // temizlenir (deniz muharebesi: orta güverte, pruva). Davranışı outpost'unki (kind)
+    const extra = {};
+    for (const [id, spec] of Object.entries(O)) {
+      if (spec?.type !== 'clear') continue;
+      extra[id] = {
+        id, kind: 'outpost', text: spec.text || 'Bölgeyi temizle', group: spec.group || id, cp: spec.cp ?? 0,
+        marker: () => spec.marker?.clone() || this.game.enemies.list.filter((e) => e.alive && e.group === (spec.group || id)).slice(0, 4).map((e) => e.pos.clone().setY(e.pos.y + 2.4)),
+        start: (first) => say(id, first),
+        skip: () => this.killGroup(spec.group || id),
+      };
+    }
     return {
+      ...extra,
       outpost: {
         id: 'outpost', text: outpost.text || 'Bölgeyi temizle', group: outpost.group || 'outpost', cp: 0,
         marker: () => outpost.marker?.clone() || null,
@@ -613,6 +654,13 @@ export class Mission {
         skip: () => {
           this.intel = true;
         },
+      },
+      // Büyük bomba: işaretli yerde E basılı (D.bomb.hold sn); kurulunca geri sayım başlar, sonraki hedef tahliye
+      bomb: {
+        id: 'bomb', text: O.bomb?.text || 'Bombayı kur', cp: O.bomb?.cp ?? 4,
+        marker: () => D.bomb?.pos.clone().setY(1.2) || null,
+        start: (first) => say('bomb', first),
+        skip: () => this.armBomb(),
       },
       lz: { id: 'lz', text: O.lz?.text || 'İniş bölgesine ulaş', cp: 4, marker: () => D.lz.clone().setY(1), start: (first) => say('lz', first) },
       // Savaş robotlarını yok et: haritanın robot grubu (outpost gibi grup temizleme, ayrı metin ve sayaç)
@@ -736,7 +784,7 @@ export class Mission {
     if (!o) return { title: '', detail: '' };
     const g = this.game;
     let detail = '';
-    if (o.id === 'outpost') detail = `Kalan düşman: ${g.enemies.aliveInGroup(o.group)}`;
+    if ((o.kind || o.id) === 'outpost') detail = `Kalan düşman: ${g.enemies.aliveInGroup(o.group)}`;
     else if (o.id === 'robots') {
       const r = this.groupLeft(o.group);
       detail = [r.robots && `${r.robots} robot`, r.soldiers && `${r.soldiers} asker`, r.tanks && `${r.tanks} tank`].filter(Boolean).join(' · ') || 'Temiz';
@@ -744,6 +792,8 @@ export class Mission {
     else if (o.id === 'capture') detail = 'Tankın yanına git, E basılı tut';
     else if (o.id === 'aa') detail = `${this.destroyed.size}/${this.aa.length} imha edildi`;
     else if (o.id === 'defend') detail = `Helikopter: ${Math.max(0, Math.ceil(this.defendTime - this.defendT))} sn`;
+    else if (o.id === 'extract' && this.bombT != null) detail = `BOMBA: ${Math.max(0, Math.ceil(this.bombT))} sn · ${this.heli?.landed ? 'helikopter bekliyor' : 'helikopter yolda'}`;
+    else if (o.id === 'bomb') detail = `E basılı tut: ${this.data.bomb?.hold || 6} sn`;
     else if (o.id === 'extract') detail = this.heli?.landed ? 'Helikopter bekliyor' : 'Helikopter yolda';
     else if (o.id === 'intel' && this.data.terminal) detail = `Güvenlik röleleri: ${this.terminalSecurity.disabled.size}/${this.terminalSecurity.ids.size} · Terminal: ${this.data.terminal.holdTime} sn basılı tut`;
     else if (o.id === 'lz' || o.id === 'board' || o.id === 'intel') detail = '';
@@ -932,6 +982,9 @@ export class Mission {
     if (o.cp != null) this.saveCheckpoint(o.cp);
     o.start?.(false);
     this.support?.onObjective(o.id);
+    // Özel bölümün ara sahnesi (haritanın cinematics.<hedef>): hedef başlarken kamera sahneye geçer
+    const cine = this.data.cinematics?.[o.id];
+    if (cine && g.settings.levelIntro !== false) g.intro.cinematic(typeof cine === 'function' ? cine(this) : cine);
   }
 
   onTargetDestroyed(id) {
@@ -967,11 +1020,63 @@ export class Mission {
     });
   }
 
+  // Bomba kuruldu: model (yanıp sönen kırmızı lamba), geri sayım, ara sahne; süre dolarsa gemiyle birlikte gidilir
+  armBomb() {
+    const g = this.game;
+    const D = this.data;
+    if (this.bombT != null || !D.bomb) return;
+    this.bombT = D.bomb.timer;
+    const m = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 0.9), new THREE.MeshStandardMaterial({ color: 0x3a3e36, roughness: 0.7, metalness: 0.3 }));
+    body.position.y = 0.4;
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.05), new THREE.MeshStandardMaterial({ color: 0x220808, emissive: 0xff2a1a, emissiveIntensity: 2.5 }));
+    lamp.position.set(0, 0.62, 0.46);
+    m.add(body, lamp);
+    m.position.copy(D.bomb.pos).setY(0);
+    m.rotation.y = D.bomb.yaw || 0;
+    g.scene.add(m);
+    this.bombModel = { m, lamp };
+    g.audio.mech?.('pickup');
+    g.events.emit('message', `BOMBA KURULDU · ${D.bomb.timer} SN`, 'warn');
+  }
+
+  updateBomb(dt) {
+    if (this.bombT == null || this.takeoff || this.complete) return;
+    const g = this.game;
+    this.bombT -= dt;
+    const L = this.bombModel?.lamp;
+    if (L) L.material.emissiveIntensity = Math.sin(this.bombT * (this.bombT < 15 ? 18 : 7)) > 0 ? 3 : 0.2;
+    if (Math.ceil(this.bombT) !== this.bombShown) {
+      this.bombShown = Math.ceil(this.bombT);
+      g.events.emit('objective', this.currentText());
+      if ([60, 30, 10].includes(this.bombShown)) this.radio('YUVA', `Bombaya ${this.bombShown} saniye!`, 0, 'radio', true);
+    }
+    if (this.bombT <= 0) {
+      // Gemiyle birlikte: dev patlama ve görev başarısız
+      this.bombT = null;
+      g.explode(this.data.bomb.pos.clone(), 40, 999, 'enemy', 3);
+      g.player.die();
+    }
+  }
+
   spawnWave(i) {
     const g = this.game;
     const w = this.waves[i];
     // Özel bölümün büyük taarruzu (operation.assault = kat): her birim yanında ek askerlerle gelir
     const copies = Math.max(1, this.level.operation?.assault || 1);
+    // Deniz muharebesi: dalga düşman helikopteriyle gelir, askerler iple iner (naval.js → heliDrop)
+    if (this.data.dropWaves && this.naval) {
+      const units = [];
+      for (const u of w.units) for (let c = 0; c < copies; c++) units.push(u);
+      this.naval.heliDrop(units, (u, pos, k) => {
+        if (g.nav && !g.nav.isWalkable(pos.x, pos.z, 0)) pos.copy(u.pos);
+        const e = g.enemies.spawn({ ...u, pos, id: `w${i}_${k}`, group: 'wave', rush: true, rushTarget: this.data.lz.clone() });
+        e.lastKnown.copy(g.player.pos);
+      }, { from: w.from });
+      const calls = this.data.waveCalls || ['Düşman helikopteri geliyor!'];
+      this.radio('YUVA', calls[i] || calls[calls.length - 1], 0.2);
+      return;
+    }
     w.units.forEach((u, k) => {
       for (let c = 0; c < copies; c++) {
         const pos = c ? u.pos.clone().add(new THREE.Vector3(rand(-4, 4), 0, rand(-4, 4))) : u.pos;
@@ -1032,6 +1137,7 @@ export class Mission {
     if (this.nests) for (const n of this.nests) n.update(dt);
     if (this.tanks) for (const t of this.tanks) t.update(dt);
     this.support?.update(dt);
+    this.updateBomb(dt);
     // Yerden toplama
     const P = g.player;
     for (let i = this.pickups.length - 1; i >= 0; i--) {
@@ -1068,7 +1174,7 @@ export class Mission {
     }
     const o = this.current;
     if (!o) return;
-    switch (o.id) {
+    switch (o.kind || o.id) {
       case 'capture':
         if (g.vehicles?.driving) {
           this.radio('YUVA', this.data.obj?.capture?.got || 'Tank senin! Kule fareyle döner, sol tık top, sağ tık makineli.', 0);
@@ -1223,13 +1329,25 @@ export class Mission {
     H.tail.rotation[H.tailAxis || 'x'] += dt * 42;
     if (this.heliDust) this.heliDust.rate = up < 10 ? 40 * (1 - up / 10) : 0;
     g.audio.updateRotor(H.root.position);
-    if (T.t >= EXTRACT.takeoff) this.finish();
+    // Final sahnesi (deniz muharebesi): kalkıştan kısa süre sonra gemi zincirleme patlar ve batar
+    const finale = this.data.naval?.finale && this.naval;
+    if (finale && T.t > NAVAL.finale.startAt) this.naval.finale();
+    if (T.t >= (finale ? NAVAL.finale.duration : EXTRACT.takeoff)) this.finish();
   }
 
   // Kalkış kamerası: kabinin içinden, sağ kapıdan aşağıdaki savaş alanına
   takeoffCamera(cam) {
     const H = this.heli;
     H.root.updateMatrixWorld(true);
+    // Final: kabinden çıkıp helikopterin arkasından batan gemiye bakan geniş çekim
+    if (this.data.naval?.finale && this.takeoff.t > NAVAL.finale.camAt) {
+      const k = smoothstep(clamp((this.takeoff.t - NAVAL.finale.camAt) / 3, 0, 1));
+      _cam.set(-this.takeoff.fx * 26 + 14, 9 + k * 10, -this.takeoff.fz * 26);
+      cam.position.copy(H.root.position).add(_cam);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(lerp(H.root.position.x, 0, 0.35 + k * 0.5), lerp(H.root.position.y, 4, 0.5 + k * 0.4), lerp(H.root.position.z, 0, 0.35 + k * 0.5));
+      return;
+    }
     const S = EXTRACT.seat;
     const L = EXTRACT.look;
     const side = this.takeoff.side;

@@ -1398,6 +1398,7 @@ export class Game {
     // Giriş sinematiğinde görev saati durur: bonus süresi ve açılış telsizi girişten sonra başlar
     if (!this.intro.active) this.mission.update(dt);
     this.intro.update(dt);
+    this.mission.naval?.update(dt);
     this.physics.update(dt);
     this.updateDebris(dt);
     if (this.hitboxDebug?.on) this.hitboxDebug.update();

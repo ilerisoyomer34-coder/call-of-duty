@@ -1,0 +1,11 @@
+{
+  "title": "Modern Tactical Soldier",
+  "author": "ItsKrish7 (https://sketchfab.com/f1ec06ea1594482bb780a65d0f9afb)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/modern-tactical-soldier-ab88f581b1ba46f2a0bd33de06040533",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 29769236,
+  "sha256": "15e46fb667e85eddb86149f7216488c18118211e763b8efe6cc962944612a271",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

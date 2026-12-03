@@ -459,9 +459,18 @@ export function parkedHeli(W, cx, cz, dir = 0, kind = null) {
   box(-3.2, 1.2, 0.8, 1.4, 4.5); // kuyruk
 }
 
+// Park etmiş kara aracı (Sketchfab GAZ Tigr, KamAZ-43501; kullanıcı yükledi): görünüm World.addHeli (aynı
+// kurulum yolu, hazır model yoksa koyu kutu), çarpışma her durumda gizli kutu. dir parkedHeli'deki gibi çeyrek
+export function parkedVehicle(W, kind, cx, cz, dir, w, len, h) {
+  const yaw = (dir * Math.PI) / 2;
+  W.addHeli?.(cx, cz, yaw, kind, { box: [w, h, len] });
+  const along = dir % 2 === 1;
+  W.block(cx, 0, cz, along ? len : w, h, along ? w : len, 'metalDark', 'metal', { visible: false });
+}
+
 // Uzaktaki görsel model (açıktaki uçak gemisi): çarpışma yok, Node/sunucu görmez
-export function backdrop(W, id, x, y, z, yaw = 0) {
-  W.addBackdrop?.(id, x, y, z, yaw);
+export function backdrop(W, id, x, y, z, yaw = 0, opts = {}) {
+  W.addBackdrop?.(id, x, y, z, yaw, opts);
 }
 
 export function helipad(W, x, z) {

@@ -43,6 +43,7 @@
     "minigun": {"sight": "none"},
     "pr10": {"sight": "classic"},
     "knife": {"sight": "none"},
+    "huntsman": {"sight": "none"},
     "ak47": {"sight": "iron"},
     "adar215": {"sight": "iron"},
     "g95": {"sight": "iron"},

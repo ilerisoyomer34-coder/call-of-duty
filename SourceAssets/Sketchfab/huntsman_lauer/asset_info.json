@@ -1,0 +1,11 @@
+{
+  "title": "Huntsman Knife",
+  "author": "Lucas Lauer Gallo (https://sketchfab.com/L_lauer)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/huntsman-knife-349aca4009c1430ebbb95d7205d2aa31",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 36705924,
+  "sha256": "86dda1ada2f6ec2491d93d98fc62ad68d7148c4dda11de131b4d8987fe9c118e",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

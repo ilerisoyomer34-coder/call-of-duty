@@ -1286,5 +1286,50 @@
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
       "source": "https://sketchfab.com/3d-models/low-poly-uar-10-759c7788575c468d908a59c7a7405c05"
     }
+  },
+  "huntsman": {
+    "file": "assets/weapons/huntsman.glb",
+    "points": {
+      "tip": [
+        0,
+        0.025,
+        -0.236
+      ],
+      "guard": [
+        0,
+        0,
+        -0.077
+      ]
+    },
+    "parts": [],
+    "bounds": {
+      "min": [
+        -0.01,
+        -0.038,
+        -0.237
+      ],
+      "max": [
+        0.008,
+        0.038,
+        0.085
+      ]
+    },
+    "length": 0.32,
+    "tris": 6032,
+    "bytes": 165576,
+    "materials": {
+      "lambert1": {
+        "map": "assets/weapons/huntsman_t0.jpg",
+        "normalMap": "assets/weapons/huntsman_t2.jpg",
+        "ormMap": "assets/weapons/huntsman_t1.jpg",
+        "aoMap": "assets/weapons/huntsman_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Huntsman Knife",
+      "author": "Lucas Lauer Gallo (https://sketchfab.com/L_lauer)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/huntsman-knife-349aca4009c1430ebbb95d7205d2aa31"
+    }
   }
 }

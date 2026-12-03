@@ -128,7 +128,8 @@ function makeTemplate(scene, info) {
   const size = lenBox.getSize(new THREE.Vector3());
   const yaw = PROP_YAW[info.forward] ?? 0;
   const along = info.forward?.includes('x') ? size.x : size.z;
-  const scale = (info.length || along) / (along || 1);
+  // Heykel askerlerde boy verilir (yükseklik), araçlarda gövde uzunluğu
+  const scale = info.height ? info.height / (box.max.y - box.min.y || 1) : (info.length || along) / (along || 1);
   // inner: modelin özgün uzayı → oyun çerçevesi (yön, ölçek, gövde ortası orijinde, taban y = 0)
   // Yatayda gövdenin ortası (lengthRegion varsa yalnız gövde: tankta namlu ortayı öne kaydırmasın, çarpışma
   // kutuları gövdeyi ortalar); taban bütün modelden
@@ -148,6 +149,11 @@ function makeTemplate(scene, info) {
       o.castShadow = true;
       o.receiveShadow = true;
       o.geometry.userData.shared = true;
+      // Dünyada ortam yansıması yok: yüksek metallik yüzeyi kapkara yapar (gemilerin adası siyah görünüyordu)
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m.metalness > 0.35) m.metalness = 0.35;
+        if (m.metalnessMap) m.metalness = Math.min(m.metalness, 0.25);
+      }
     }
   });
   // 3) Parça eksenleri (oyun çerçevesinde, merkez göbek); iç içe parçalar ebeveynin yerine göre

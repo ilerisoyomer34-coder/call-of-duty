@@ -11,7 +11,7 @@
 //   z= 56   KONTROL NOKTASI (makineli caddeye bakar)
 //   z= 94  ★ BAŞLANGIÇ (barikat, yanmış araç)
 import * as THREE from 'three';
-import { V, nest, wall, house, container, sandbags, jersey, crate, truck, car, tower, horizon, skyline, borderRocks, helipad, roadLines, lampPost, crane, pine } from './kit.js';
+import { V, nest, wall, house, container, sandbags, jersey, crate, truck, car, tower, horizon, skyline, borderRocks, helipad, roadLines, lampPost, crane, pine, parkedVehicle } from './kit.js';
 
 // Kapalı yüksek blok (içine girilmez): gövde, pencere şeritleri (ışımalı, görsel), çatı kenarı
 function tower_block(W, cx, cz, w, d, h, mat, seed = 1) {
@@ -52,6 +52,9 @@ export function build(W) {
   skyline(W, -160, 160, -330, -200, 16, 35, 0x262a34, 26, 70);
   skyline(W, -160, 160, 200, 330, 14, 37, 0x262a34, 20, 50);
   borderRocks(W, W.bounds, 29, 0x4a4a50);
+  // Park etmiş askerî araçlar (Sketchfab GAZ Tigr ve KamAZ-43501, kullanıcı yükledi): siper
+  parkedVehicle(W, 'tigr', 4, 64, 0, 2.3, 5.7, 2.4);
+  parkedVehicle(W, 'kamaz', -24, -50, 1, 2.6, 7.4, 3.2);
   for (const z of [86, 62, 22, -18, -62, -96]) lampPost(W, 8.6, z, 7, -Math.PI / 2);
   for (const z of [74, 30, -8, -50, -84]) lampPost(W, -8.6, z, 7, Math.PI / 2);
 

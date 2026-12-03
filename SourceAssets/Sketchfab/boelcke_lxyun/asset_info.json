@@ -1,0 +1,11 @@
+{
+  "title": "German Super Aircraft Carrier - Oswald Boelcke",
+  "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/german-super-aircraft-carrier-oswald-boelcke-1514bb7508cd4a0fbe45cb33e4426636",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 96829048,
+  "sha256": "50cd92e6512a9ea7fc261de628c4ed340a745c950b9b4a33c070019bfbf9287d",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

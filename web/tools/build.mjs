@@ -274,14 +274,20 @@ const manifest = {
 };
 writeFileSync(join(pwaDir, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
 // Hizmet çalışanı: önbelleğe alınacak her dosya ve içerik özetinden sürüm (değişince güncelleme iner)
-const pwaFiles = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_FILE, ...listAssets()];
+// Yalnız deniz muharebesinde (Mavi Vatan) ve birkaç haritada kullanılan büyük araç/gemi modelleri kurulumda inmez:
+// ilk açıldıklarında hizmet çalışanı önbelleğe alır (yoksa her oyuncuya ~45 MB fazladan iner)
+const LAZY_ASSET = /^assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb$/;
+const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_FILE, ...listAssets()];
+const pwaFiles = allPwa.filter((f) => !LAZY_ASSET.test(f));
+const pwaLazy = allPwa.filter((f) => LAZY_ASSET.test(f));
 const hash = createHash('sha256');
-for (const f of pwaFiles) hash.update(f).update(readFileSync(join(pwaDir, f)));
+for (const f of allPwa) hash.update(f).update(readFileSync(join(pwaDir, f)));
 const pwaVersion = hash.digest('hex').slice(0, 12);
 const sw = readFileSync(join(root, 'src/pwa/sw.js'), 'utf8')
   .replace("'__VERSION__'", () => JSON.stringify(pwaVersion))
-  .replace('= __FILES__;', () => `= ${JSON.stringify(pwaFiles)};`);
-if (/'__VERSION__'|= __FILES__;/.test(sw)) throw new Error('sw.js şablonundaki yer tutucular değiştirilemedi');
+  .replace('= __FILES__;', () => `= ${JSON.stringify(pwaFiles)};`)
+  .replace('= __LAZY__;', () => `= ${JSON.stringify(pwaLazy)};`);
+if (/'__VERSION__'|= __FILES__;|= __LAZY__;/.test(sw)) throw new Error('sw.js şablonundaki yer tutucular değiştirilemedi');
 writeFileSync(join(pwaDir, 'sw.js'), sw);
 const pwaBytes = pwaFiles.reduce((n, f) => n + statSync(join(pwaDir, f)).size, 0);
 // Gizlilik politikası: mağaza kayıtlarındaki adres (APP.privacyUrl). Önbelleğe girmez, her açılışta güncel gelir
@@ -314,5 +320,5 @@ const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
 const assetKb = Object.values(publishFiles).reduce((n, p) => n + statSync(join(root, '..', p)).size, 0) / 1024;
 console.log(`dist/index.html     ${kb(standalone)}  (three@${THREE_VERSION} ve modeller gömülü)`);
 console.log(`dist/artifact.html  ${kb(artifactHtml)} + ${assetKb.toFixed(0)} KB ayrı dosya (three CDN)`);
-console.log(`dist/pwa/           ${kb(pwaHtml)} sayfa, ${pwaFiles.length} dosya ${(pwaBytes / 1048576).toFixed(1)} MB önbellekte (sürüm ${pwaVersion})`);
+console.log(`dist/pwa/           ${kb(pwaHtml)} sayfa, ${pwaFiles.length} dosya ${(pwaBytes / 1048576).toFixed(1)} MB önbellekte + ${pwaLazy.length} dosya ilk kullanımda (sürüm ${pwaVersion})`);
 console.log(`dist/app/           ${kb(appHtml)} sayfa, ${(appBytes / 1048576).toFixed(1)} MB (mağaza uygulaması, depoya girmez)`);

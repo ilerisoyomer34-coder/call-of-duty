@@ -47,3 +47,16 @@ web/server/bin/
 web/dist/artifact-assets/
 # Mağaza uygulaması derlemesi (her derlemede yeniden üretilir; mobile/ içinde npm run sync kopyalar)
 web/dist/app/
+
+# Büyük Sketchfab özgünleri (3 Aralık 2026 yüklemesi): GitHub 100 MB sınırı ve depo boyu. Özet ve kaynak
+# adresi asset_info.json'da; işlenmiş çıktılar (web/assets/props) depoda
+SourceAssets/Sketchfab/z57_lxyun/original/
+SourceAssets/Sketchfab/tacsoldier_itskrish/original/
+SourceAssets/Sketchfab/huntsman_lauer/original/
+SourceAssets/Sketchfab/yukikaze_lxyun/original/
+SourceAssets/Sketchfab/hornet_lxyun/original/
+SourceAssets/Sketchfab/boelcke_lxyun/original/
+
+# Tek dosyalık çevrimdışı sürüm (dist/index.html) bütün modelleri base64 gömüyor: deniz muharebesi gemileriyle
+# 130 MB'ı aştı, GitHub 100 MB üstü dosyayı reddeder. Yerelde `npm run build` üretir; yayın PWA'dan (dist/pwa)
+web/dist/index.html

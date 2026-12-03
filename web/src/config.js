@@ -1156,6 +1156,10 @@ Object.assign(WEAPONS, {
 });
 // Dürbünlü nişancı tüfeği (7,62×51): AR-10T mekanizması; 5× dürbünde tam nişanda model gizlenir (sights.json → bdc).
 // Ayrı atama: yukarıdaki Object.assign'ın içinde WEAPONS.ar10t henüz yok
+// Avcı bıçağı (Sketchfab "Huntsman Knife", Lucas Lauer Gallo, CC BY 4.0; kullanıcı yükledi 3 Aralık 2026): bıçak
+// yuvasının ikinci seçeneği. Mekanik muharebe bıçağınınki, daha ağır: biraz yavaş, biraz güçlü
+WEAPONS.huntsman = { ...WEAPONS.knife, id: 'huntsman', name: 'Avcı Bıçağı', damage: 135, rpm: 125, range: 2.55,
+  melee: { hitTime: 0.13, time: 0.47 }, mobility: 1.1 };
 WEAPONS.uar10 = { ...WEAPONS.ar10t, id: 'uar10', name: 'UN-10 Vaşak', asset: 'uar10', kind: 'Nişancı Tüfeği',
   rpm: 280, damage: 52, range: 450, falloff: { start: 80, end: 180, min: 0.78 }, mobility: 0.88,
   spread: { ...WEAPONS.ar10t.spread, hip: 3.6, adsMult: 0.025 },
@@ -1165,7 +1169,7 @@ WEAPONS.uar10 = { ...WEAPONS.ar10t, id: 'uar10', name: 'UN-10 Vaşak', asset: 'u
 // Tuş sırası: 1-9 (poligonda hepsi, görevde ana + yan silah + 3'te bıçak)
 // Sketchfab silahları sonda: poligonda 1-9 tuşları eski dizilişte kalır, yenilere tekerlekle geçilir
 // Yeni silahlar hep sona eklenir: çevrim içi protokol silahı bu dizideki sırasıyla taşır
-export const WEAPON_ORDER = ['rifle', 'mar556', 'smg', 'shotgun', 'lmg', 'sniper', 'pistol', 'd50', 'rpg', 'k8', 'kr4', 'mk4', 'kt9', 'ak74', 'bren2', 'awm', 'minigun', 'pr10', 'knife', 'ak47', 'adar215', 'g95', 'mp7', 'stm556', 'm4super90', 'ar10t', 'ithaca37', 'uar10'];
+export const WEAPON_ORDER = ['rifle', 'mar556', 'smg', 'shotgun', 'lmg', 'sniper', 'pistol', 'd50', 'rpg', 'k8', 'kr4', 'mk4', 'kt9', 'ak74', 'bren2', 'awm', 'minigun', 'pr10', 'knife', 'ak47', 'adar215', 'g95', 'mp7', 'stm556', 'm4super90', 'ar10t', 'ithaca37', 'uar10', 'huntsman'];
 
 // Kavrayış (silahın yerel uzayı: +X sağ, +Y yukarı, −Z namlu). Elin yönü iki eksenden kurulur: index = işaret
 // parmağından serçeye dizilişin işaret ucu (kavranan parçanın ekseni: dikey kabzada yukarı, kundakta namluya doğru),
@@ -1202,6 +1206,7 @@ export const WEAPON_AIM = {
   minigun:   { distance: 0.3,   fov: 60, left: [-0.03, -0.115, -0.417], hold: 'vertical',right: [0.045, -0.13, -0.058] },
   pr10:      { distance: 0.19,  fov: 40, left: [-0.025, -0.022, -0.3], hold: 'under',    right: [0.024, -0.043, 0.028], trigger: 'stock' },
   knife:     { distance: 0.3,   fov: 60 },
+  huntsman:  { distance: 0.32,  fov: 60 },
   ak47:      { distance: 0.40,  fov: 44, left: [-0.024, 0.006, -0.303], hold: 'under',    right: [0.023, -0.044, 0.027], sight: [0, 0.1016, -0.1946], front: [0, 0.10385, -0.5684] },
   adar215:   { distance: 0.26,  fov: 40, left: [-0.026, 0.027, -0.33],  hold: 'under',    right: [0.024, -0.044, 0.026], sight: [0, 0.1202, -0.042], front: [0, 0.114, -0.454] },
   g95:       { distance: 0.255, fov: 40, left: [-0.027, 0.005, -0.35],  hold: 'under',    right: [0.024, -0.045, 0.026], sight: [0, 0.1242, -0.025], front: [0, 0.1229, -0.4881] },
@@ -1374,8 +1379,29 @@ export const AA_GUN = {
 // (Seahawk nakliye, Tiger refakat) ve tanklar (T-90AM); maps: haritaya özgü (park etmiş Osprey/Seahawk, açıktaki gemi)
 export const VEHICLE_PROPS = {
   always: ['seahawk', 'tiger', 't90'],
-  maps: { airbase: ['osprey', 'seahawk'], harbor: ['kiev'], coast: ['kiev'] },
+  maps: { airbase: ['osprey', 'seahawk'], harbor: ['kiev'], coast: ['kiev'], district: ['tigr', 'kamaz'], railyard: ['kamaz'], fleet: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'], flagship: ['kiev', 'hornet', 'boelcke', 'yukikaze', 'z57', 'b25', 'tacsoldier'] },
   escort: [16, 6, 10], // giriş sinematiğinde refakat helikopterinin nakliyeye göre yeri: sağ, yukarı, geri (m)
+};
+
+// Deniz muharebesinin havası (naval.js): gemiler, top ateşi, uçaklar, helikopterler, nöbetçiler. Hasar vermez
+export const NAVAL = {
+  deck: { hornet: 23.75, boelcke: 25.5, yukikaze: 12.5, z57: 9, kiev: 24.75 }, // güverte, model tabanından (make-deck ölçümü)
+  gunEvery: 7, // gemi başına top atışı aralığı (sn, ±%40)
+  hitChance: 0.25,
+  shipHp: 8,
+  parkedPlanes: 6, // dost uçak gemisinin kıçında sıradaki uçaklar
+  parkFrom: 0.28, // ilk uçağın yeri: gemi boyunun oranı, burundan kıça (+Z)
+  bombs: 4,
+  safeDist: 45, // oyuncuya bu mesafeden yakın yere bomba/roket düşmez
+  sentrySide: 9,
+  heliRadius: 170,
+  heliHeight: 55,
+  heliSpeed: 32,
+  dropHover: 11, // dalga helikopterinin güverte üstündeki asılı kalma yüksekliği
+  dropFly: 9, // denizden güverteye uçuş süresi (sn)
+  dropGap: 0.7, // askerler arası iniş aralığı
+  finale: { startAt: 2.5, camAt: 3.2, duration: 15, blasts: 14, gap: [0.35, 0.8], sinkAfter: 3, sinkTime: 14, sinkDepth: 20, sinkPitch: 0.09, sinkRoll: 0.05 },
+  plane: { takeoff: 46, accel: 9, cruise: 70, turnRate: 0.35, attackAlt: 90, bombRange: 160, bombGap: 0.5, shotDown: 0.012, despawn: 1600 },
 };
 
 export const INTRO = {
@@ -2005,6 +2031,20 @@ MAPS.district = {
     grass: { density: 6, color: 0x4a5a3a, height: 0.6 },
   },
 };
+// Mavi Vatan (maps/fleet.js): açık deniz, savaş dumanlı öğleden sonra; sis uzak (filo görünsün), çimen yok
+MAPS.fleet = {
+  name: 'Mavi Vatan', desc: 'Açık deniz, düşman uçak gemisi ve filo muharebesi',
+  env: {
+    sky: { zenith: 0x3a5f8a, horizon: 0xd8c8b0, ground: 0x4a5a68, glow: [1.0, 0.72, 0.46], disc: [1.0, 0.9, 0.7], band: [0.3, 0.16, 0.08], stars: 0 },
+    fog: [160, 1500], sunDir: [-0.45, 0.42, -0.78], sun: [0xffe0b8, 2.9], hemi: [0xb4c8e0, 0x7a8490, 3.4], exposure: 1.05,
+    reflect: [0x3a5a80, 0xd8c8b0, 0x4a5a68], view: [0xcad6e2, 0x6a7480, 1.4, 0xffdcb0, 1.9],
+    grade: { saturation: 0.96, contrast: 1.08, tint: [1.0, 1.0, 1.03], vignette: 0.22 },
+    dust: 0x9a9ea4, ambient: { wind: 520, gain: 0.22, distant: 1.6, sea: true }, perception: 1, weather: null,
+  },
+};
+
+MAPS.flagship = { ...MAPS.fleet, name: 'Mavi Vatan · Amiral Gemisi', desc: 'Kendi uçak gemimiz, düşman topu ve hava indirmesi' };
+
 MAPS.districtDusk = {
   name: MAPS.district.name, desc: 'Şehir mahallesi, alacakaranlık',
   env: {
@@ -2375,6 +2415,30 @@ LEVELS.push(
     defendTime: 120,
     operation: { support: [{ on: 'robots', at: 'player', count: 4 }, { on: 'defend', at: 'lz', count: 6, radio: 'Kartal-1 bütün timle geliyor, altı asker iniyor!' }], assault: 2 },
     tuning: { reaction: 0.7, aim: 0.74, damage: 1.28, perception: 1.0, awareness: 1.3, attackers: 1, grenades: true },
+  },
+  // Mavi Vatan (kullanıcı isteği: "en çok emek harcanacak, en zor ve çok uzun, arada ara sahneler giren, diğer
+  // hiçbir bölüme benzemeyen"): iki perde. Perde 1 kendi amiral gemimizde savunma (düşman topu, helikopterle
+  // inen dalgalar, nöbetçi askerlerimiz); perde 2 düşmanın uçak gemisine baskın, bomba ve batış finali
+  {
+    id: 31, map: 'flagship', name: 'Mavi Vatan I · Amiral Gemisi', tag: 'Özel operasyon · deniz muharebesi',
+    brief: 'Alfa Timi filoya döner. Düşman muhripleri amiral gemimizi topa tutuyor, pruvaya asker indirdiler. Önce pruvayı temizle, sonra nöbetçilerimizle birlikte helikopterle inen dalgaları denize dök. Gemi tutunca karşı saldırıya geçiyoruz.',
+    start: 0, objectives: ['outpost', 'defend', 'board'], allies: 3, allyTier: 5,
+    radioIntro: 'Amiral gemisi saldırı altında, Komutan. Güverte senin.',
+    outro: 'Amiral gemisi kurtuldu. Şahin-2 kuzeye, düşmanın uçak gemisine uçuyor.',
+    enemies: { groups: ['outpost'], exclude: [], hardTypes: true, reinforcements: false, extraWave: true, hmg: 0 },
+    defendTime: 180,
+    operation: { assault: 2 },
+    tuning: { reaction: 0.68, aim: 0.75, damage: 1.25, perception: 1.0, awareness: 1.3, attackers: 1, grenades: true },
+  },
+  {
+    id: 32, map: 'fleet', name: 'Mavi Vatan II · Son Darbe', tag: 'Özel operasyon · deniz muharebesi',
+    brief: 'Düşmanın uçak gemisine kıçtan in. Güverteyi al, adanın içindeki komuta merkezinden seyir verilerini çal, pruvadaki robotları yok et ve büyük bombayı pruva asansörüne kur. Doksan beş saniyede kıçtaki helikoptere yetiş.',
+    start: 0, objectives: ['outpost', 'mid', 'intel', 'bow', 'bomb', 'extract'], allies: 3, allyTier: 5,
+    radioIntro: 'Filo arkanda, Komutan. Bu gemi bu gece batacak.',
+    outro: 'Düşmanın uçak gemisi battı. Mavi Vatan bizim. Alfa Timi, eve dönüyoruz.',
+    enemies: { groups: ['outpost', 'mid', 'hq', 'bow'], exclude: [], hardTypes: true, reinforcements: true, extraWave: false, hmg: 4 },
+    operation: { support: [{ on: 'bow', at: 'player', count: 4, radio: 'Bora Timi pruvaya iniyor, dört asker!' }], assault: 1 },
+    tuning: { reaction: 0.66, aim: 0.76, damage: 1.3, perception: 1.0, awareness: 1.35, attackers: 1, grenades: true },
   },
 );
 

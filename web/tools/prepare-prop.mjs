@@ -10,7 +10,7 @@
 // Kullanım (web/ içinden):  node tools/prepare-prop.mjs helicopter | pine | containers
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, quantize } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, quantize, metalRough } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from 'node:fs';
@@ -114,6 +114,19 @@ const VEHICLES = {
     },
   },
 };
+// 3 Aralık 2026 ikinci yükleme: deniz muharebesi filosu (lxyun_2 gemileri), araçlar, nöbetçi askerler
+// (rigsiz heykel: yalnız duruş), hepsi CC BY 4.0. Gemilerin doku sayısı çok (57–86): 512 px'e iner
+const UP = 'SourceAssets/Sketchfab';
+Object.assign(VEHICLES, {
+  yukikaze: { minPart: 0.015, source: `${UP}/yukikaze_lxyun/original/japan_destroyer_yukikazejmsdf.glb`, ratio: 0.1, error: 0.08, forward: '+z', length: 131, draft: 4.5, textures: { max: 512, quality: 0.8 } },
+  z57: { minPart: 0.015, source: `${UP}/z57_lxyun/original/german_destroyer_z-57.glb`, ratio: 0.1, error: 0.08, forward: '+z', length: 125, draft: 4.5, textures: { max: 512, quality: 0.8 } },
+  hornet: { minPart: 0.012, source: `${UP}/hornet_lxyun/original/u_s__navy_aircraft_carrier_uss_hornetcv-8.glb`, dropMatch: '^wing_l\\d+$', ratio: 0.1, error: 0.08, forward: '+z', length: 247, draft: 8, textures: { max: 512, quality: 0.8 } },
+  b25: { source: `${UP}/hornet_lxyun/original/u_s__navy_aircraft_carrier_uss_hornetcv-8.glb`, keepOnly: '^wing_l008$', ratio: 0.3, error: 0.003, forward: '+z', length: 16.1, textures: { max: 1024, quality: 0.85 } },
+  boelcke: { minPart: 0.012, source: `${UP}/boelcke_lxyun/original/german_super_aircraft_carrier_-_oswald_boelcke.glb`, ratio: 0.1, error: 0.08, forward: '+z', length: 290, draft: 9, textures: { max: 512, quality: 0.8 } },
+  tigr: { source: `${UP}/tigr_42manako/original/russian_gaz_tigr.glb`, ratio: 0.35, error: 0.006, forward: '+z', length: 5.7, textures: { max: 1024, quality: 0.85 } },
+  kamaz: { source: `${UP}/kamaz_erema/original/kamaz_-_43501__-_43501.glb`, ratio: 0.45, error: 0.002, forward: '+z', length: 7.4, textures: { max: 1024, quality: 0.85 } },
+  tacsoldier: { source: `${UP}/tacsoldier_itskrish/original/modern_tactical_soldier.glb`, ratio: 0.04, error: 0.004, forward: '+z', height: 1.82, textures: { max: 1024, quality: 0.85 } },
+});
 for (const v of Object.values(VEHICLES)) v.kind = 'vehicle3';
 
 const SOURCES = {
@@ -181,6 +194,42 @@ for (const n of R.listNodes()) {
 }
 for (const list of Object.values(cfg.rotors || {})) for (const name of list) if (!R.listNodes().some((n) => n.getName() === name)) throw new Error(`${name} düğümü bulunamadı`);
 for (const name of Object.values(cfg.rename || {})) if (!R.listNodes().some((n) => n.getName() === name)) throw new Error(`${name} düğümü bulunamadı`);
+// dropMatch: adı kalıba uyan düğümler alt ağacıyla atılır (gemideki uçaklar ayrı model olur);
+// keepOnly: yalnız kalıba uyan ilk düğümün alt ağacındaki mesh'ler kalır (gemiden tek uçak çıkarmak)
+const disposeTree = (n) => {
+  for (const c of n.listChildren()) disposeTree(c);
+  n.dispose();
+};
+if (cfg.dropMatch) {
+  const re = new RegExp(cfg.dropMatch);
+  for (const n of R.listNodes()) if (!n.isDisposed() && re.test(n.getName())) disposeTree(n);
+}
+if (cfg.keepOnly) {
+  const re = new RegExp(cfg.keepOnly);
+  const keep = R.listNodes().find((n) => re.test(n.getName()));
+  if (!keep) throw new Error(`${cfg.keepOnly} düğümü bulunamadı`);
+  const kept = new Set();
+  const mark = (n) => {
+    kept.add(n);
+    n.listChildren().forEach(mark);
+  };
+  mark(keep);
+  for (const n of R.listNodes()) if (n.getMesh() && !kept.has(n)) n.setMesh(null);
+}
+// minPart: uzaktan görülen dev modelde (gemi) boyu modelin bu oranından küçük parçalar atılır (cıvata, halat,
+// küçük donanım): meshoptimizer ayrık küçük parçaları azaltamıyor, üçgenlerin çoğu onlarda
+if (cfg.minPart) {
+  const sc = R.listScenes()[0];
+  const B = getBounds(sc);
+  const diag = Math.hypot(...[0, 1, 2].map((i) => B.max[i] - B.min[i]));
+  let dropped = 0;
+  for (const n of R.listNodes()) {
+    if (!n.getMesh()) continue;
+    const b = getBounds(n);
+    if (Math.hypot(...[0, 1, 2].map((i) => b.max[i] - b.min[i])) < cfg.minPart * diag) (n.setMesh(null), dropped++);
+  }
+  console.log(`küçük parça: ${dropped} düğüm atıldı`);
+}
 for (const name of cfg.drop || []) {
   const n = R.listNodes().find((o) => o.getName() === name);
   if (!n) throw new Error(`${name} düğümü bulunamadı`);
@@ -201,7 +250,10 @@ await MeshoptSimplifier.ready;
 const perMesh = () => R.listMeshes().map((m) => `${m.getName()}: ${m.listPrimitives().reduce((n, p) => n + (p.getIndices()?.getCount() ?? 0) / 3, 0)}`).join(', ');
 const meshesBefore = perMesh();
 const reduce = cfg.ratio < 1 ? [simplify({ simplifier: MeshoptSimplifier, ratio: cfg.ratio, error: cfg.error, lockBorder: !!cfg.lockBorder })] : [];
-await doc.transform(dedup(), weld(), ...reduce, prune(), quantize({ quantizePosition: 14, quantizeNormal: 10 }));
+// Eski specular-glossiness malzemeleri (Sketchfab'in bazı gemileri) metal/pürüz düzenine: three.js o eklentiyi
+// okumuyor, dokusuz beyaz/siyah görünüyordu
+const specGloss = doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_materials_pbrSpecularGlossiness');
+await doc.transform(...(specGloss ? [metalRough()] : []), dedup(), weld(), ...reduce, prune(), quantize({ quantizePosition: 14, quantizeNormal: 10 }));
 const trisAfter = countTris();
 console.log(`mesh üçgenleri: ${meshesBefore} → ${perMesh()}`);
 
@@ -275,6 +327,7 @@ all[id] = {
   points: cfg.points,
   lengthRegion: cfg.lengthRegion,
   draft: cfg.draft,
+  height: cfg.height,
   credit: { title: credit.title || id, author: credit.author || '', license: credit.license || '', source: credit.source || '' },
   tris: Math.round(trisAfter),
   bytes,
