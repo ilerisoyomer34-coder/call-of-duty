@@ -170,7 +170,7 @@ export class SupportDrops {
     d.h.root.localToWorld(_v);
     A.pos.set(_v.x, y, _v.z);
     A.yaw = d.yaw + Math.PI / 2 * r.side;
-    A.animate(dt, 'ready');
+    A.animate(dt, 'rappel');
     if (k >= 1) {
       r.landed = true;
       d.landed++;

@@ -7,5 +7,5 @@
   "originalBytes": 29769236,
   "sha256": "15e46fb667e85eddb86149f7216488c18118211e763b8efe6cc962944612a271",
   "originalInGit": false,
-  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı. Ayrıca Alfa-3 için Blender'da iskelete bağlandı (Tools/blender/rig_tacsoldier.py → original/rigged.glb, git dışı) ve web/tools/prepare-operators.mjs (op_tac) ile oyunun iskeletine taşındı."
 }

@@ -1,5 +1,5 @@
 {
-  "_doc": "Alfa Timi (Operasyon Güncellemesi §8.1, §8.6). Rütbe seviyenin manga kademesinden (config.js → ALLY_TIERS) gelir; ad, rol, renk, ses, model (characterAssets.json kimliği; tools/prepare-squad.mjs) ve elindeki silah modeli (gunModel: weaponAssets.json kimliği) buradan. role: rifleman | medic | gunner. roleCombat: role göre silah ayarı (rpm, hasar çarpanı, şarjör, şarjör değiştirme süresi, seri uzunluğu, menzil). squadArmorAbsorb: Tim Zırhı yükseltmesinin hasar emme oranı. orders: komut davranışlarının ayarları (süreler saniye, mesafeler metre).",
+  "_doc": "Alfa Timi (Operasyon Güncellemesi §8.1, §8.6). Rütbe seviyenin manga kademesinden (config.js → ALLY_TIERS) gelir; ad, rol, renk, ses, model (characterAssets.json kimliği; tools/prepare-operators.mjs) ve elindeki silah modeli (gunModel: weaponAssets.json kimliği) buradan. role: rifleman | medic | gunner. roleCombat: role göre silah ayarı (rpm, hasar çarpanı, şarjör, şarjör değiştirme süresi, seri uzunluğu, menzil). squadArmorAbsorb: Tim Zırhı yükseltmesinin hasar emme oranı. orders: komut davranışlarının ayarları (süreler saniye, mesafeler metre).",
   "team": "Alfa Timi",
   "playerCallsign": "Komutan",
   "members": [
@@ -9,7 +9,7 @@
       "role": "rifleman",
       "roleLabel": "Tüfekçi · lider yardımcısı",
       "weaponLabel": "AK-74M",
-      "model": "squad_forest",
+      "model": "op_gear",
       "gunModel": "ak74",
       "color": "#7fd38a",
       "voice": {
@@ -24,7 +24,7 @@
       "role": "medic",
       "roleLabel": "Sıhhiyeci (Medik)",
       "weaponLabel": "CZ Bren 2",
-      "model": "squad_desert",
+      "model": "op_suit",
       "gunModel": "bren2",
       "color": "#9be3b0",
       "voice": {
@@ -42,7 +42,7 @@
       "role": "gunner",
       "roleLabel": "Makineli tüfekçi",
       "weaponLabel": "HK MG4",
-      "model": "squad_woodland",
+      "model": "op_tac",
       "gunModel": "mg43",
       "color": "#b8e68f",
       "voice": {

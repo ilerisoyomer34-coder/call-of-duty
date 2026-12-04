@@ -8,7 +8,7 @@
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
       "weaponLabel": "AK-74M",
-      "model": "squad_desert",
+      "model": "op_swat",
       "gunModel": "ak74",
       "color": "#8fc4ff",
       "voice": {
@@ -22,7 +22,7 @@
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
       "weaponLabel": "CZ Bren 2",
-      "model": "squad_woodland",
+      "model": "op_swat_olive",
       "gunModel": "bren2",
       "color": "#7fb2f0",
       "voice": {
@@ -36,7 +36,7 @@
       "role": "gunner",
       "roleLabel": "Destek · makineli",
       "weaponLabel": "HK MG4",
-      "model": "squad_forest",
+      "model": "op_swat_tan",
       "gunModel": "mg43",
       "color": "#a2cfff",
       "voice": {
@@ -50,7 +50,7 @@
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
       "weaponLabel": "AK-74M",
-      "model": "squad_desert",
+      "model": "op_swat",
       "gunModel": "ak74",
       "color": "#9cc0ea",
       "voice": {
@@ -64,7 +64,7 @@
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
       "weaponLabel": "CZ Bren 2",
-      "model": "squad_woodland",
+      "model": "op_swat_tan",
       "gunModel": "bren2",
       "color": "#86b6e6",
       "voice": {
@@ -78,7 +78,7 @@
       "role": "gunner",
       "roleLabel": "Destek · makineli",
       "weaponLabel": "HK MG4",
-      "model": "squad_forest",
+      "model": "op_swat_olive",
       "gunModel": "mg43",
       "color": "#b0d4ff",
       "voice": {

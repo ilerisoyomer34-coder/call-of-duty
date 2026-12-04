@@ -123,9 +123,11 @@ function prepareWeapon(scene) {
 
 // Ayrı JPEG dokuları malzeme adına göre bağla (Sketchfab silahları: renk, normal, pürüz/metal, ortam gölgesi, ışıma).
 // GLB dokusuz gelir (Artifact CSP blob adresine izin vermez); doku inmezse malzeme düz renkte kalır
+// Doku önbelleği bütün modeller için ortak: renk çeşitleri (Bora Timi) aynı normal/ORM dokusunu paylaşır,
+// her şablon kendi kopyasını yüklese bellekte iki, üç kez dururdu
+const texCache = new Map();
 async function applyTextureSpec(scene, materials) {
   if (!materials) return;
-  const texCache = new Map();
   const tex = (path, srgb) => {
     if (!path) return Promise.resolve(null);
     const k = `${path}|${srgb}`;

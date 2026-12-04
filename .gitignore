@@ -60,3 +60,6 @@ SourceAssets/Sketchfab/boelcke_lxyun/original/
 # Tek dosyalık çevrimdışı sürüm (dist/index.html) bütün modelleri base64 gömüyor: deniz muharebesi gemileriyle
 # 130 MB'ı aştı, GitHub 100 MB üstü dosyayı reddeder. Yerelde `npm run build` üretir; yayın PWA'dan (dist/pwa)
 web/dist/index.html
+SourceAssets/Characters/swat_jeandiz/original/
+SourceAssets/Characters/milsuit_danlyvostok/original/
+SourceAssets/Characters/fullgear_danlyvostok/original/

@@ -825,7 +825,9 @@ export class Ally {
     ANIM.vel = this.vel;
     ANIM.crouch = this.crouch;
     ANIM.aimPitch = this.aimPitch;
-    ANIM.stance = this.throwAnim ? 'ready' : stance;
+    // İpte iniş (destek helikopteri, bölüm girişi): Blender'daki ip klibi, silah sırtta
+    ANIM.rappel = stance === 'rappel';
+    ANIM.stance = this.throwAnim || ANIM.rappel ? 'ready' : stance;
     ANIM.reload = W.reloadT > 0 ? 1 - W.reloadT / this.C.reload : -1;
     ANIM.throw = this.throwAnim ? this.throwAnim.t / SOLDIER_ANIM.throwTime : -1;
     ANIM.dist = this.pos.distanceTo(this.game.player.pos);

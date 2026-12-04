@@ -43,7 +43,10 @@ const CREDIT_CHANGES = {
   bren2: 'Oyun için ölçeklendi, sergi şarjörü ve fişek atıldı, parçalara ayrıldı.',
   awm: 'Oyun için ölçeklendi, sürgüsü ayrıldı, dokuları küçültüldü.',
   uar10: 'Oyun için ölçeklendi, sergi şarjörü ve fişek atıldı, şarjör, kurma kolu ve dürbün ayrı parçaya ayrıldı.',
-  squad: 'Üç asker ayrıldı, oyunun asker iskeletine taşındı (A pozundan T pozuna bükülüp kemikler yeniden adlandırıldı), sadeleştirildi.',
+  op_gear: 'Oyunun asker iskeletine taşındı (Character Creator kemikleri Mixamo adlarına, T pozuna bükülerek), dokular tek atlasta, kasktaki bayrak armaları silindi, sadeleştirildi.',
+  op_suit: 'Oyunun asker iskeletine taşındı (T pozuna bükülerek), dokular tek atlasta, sadeleştirildi.',
+  op_tac: 'Blender\'da iskelete bağlandı (otomatik ağırlık), oyunun asker iskeletine taşındı, sadeleştirildi, dokusu atlasa alındı.',
+  op_swat: 'Tüfek ve "S.W.A.T." armaları atıldı, gözlükteki üretici etiketleri silindi, oyunun asker iskeletine taşındı, dokular tek atlasta, üç renk çeşidi, sadeleştirildi.',
   robot: 'Kaide atıldı, parçalar eklemlere ayrılıp hareketlendirildi, sadeleştirildi, dokular küçültüldü.',
 };
 
@@ -143,13 +146,12 @@ export class Menus {
     const box = $('propCredits');
     if (!box) return;
     box.innerHTML = '';
-    const names = { fpsArms: 'Birinci şahıs elleri', municipality: 'Belediye binası', helicopter: 'Tahliye helikopteri', knife: 'Yakın dövüş bıçağı', pine: 'Ağaçlar', containers: 'Konteynerler', squad: 'Alfa Timi askerleri', robot: 'Savaş robotu' };
+    const names = { fpsArms: 'Birinci şahıs elleri', municipality: 'Belediye binası', helicopter: 'Tahliye helikopteri', knife: 'Yakın dövüş bıçağı', pine: 'Ağaçlar', containers: 'Konteynerler', op_gear: 'Alfa Timi askeri (Alfa-1)', op_suit: 'Alfa Timi askeri (Alfa-2)', op_tac: 'Alfa Timi askeri (Alfa-3)', op_swat: 'Bora Timi askerleri', robot: 'Savaş robotu' };
     // Sketchfab silahları: oyundaki kurgusal adıyla
     for (const d of Object.values(WEAPONS)) if (d.source === 'sketchfab') names[d.asset || d.id] = weaponName(d.id);
-    // Karakterler: Alfa Timi'nin üç askeri tek modelden (bir satır), savaş robotu
-    const chars = Object.entries(CHARACTER_ASSETS).filter(([, a]) => a.credit?.title);
-    const squad = chars.find(([id]) => id.startsWith('squad_'));
-    const charEntries = [...(squad ? [['squad', squad[1]]] : []), ...chars.filter(([id]) => !id.startsWith('squad_'))];
+    // Karakterler: kaynak model başına bir satır (renk çeşitleri, ör. Bora Timi, aynı modelden)
+    const seen = new Set();
+    const charEntries = Object.entries(CHARACTER_ASSETS).filter(([, a]) => a.credit?.title && !a.variantOf && !seen.has(a.credit.source) && seen.add(a.credit.source));
     const entries = [...Object.entries(PROP_ASSETS), ...charEntries, ...Object.entries(WEAPON_ASSETS).filter(([, a]) => a.credit)];
     for (const [id, a] of entries) {
       const c = a.credit || {};

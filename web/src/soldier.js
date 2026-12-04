@@ -19,7 +19,9 @@ import { loadCharacterAsset, loadCharacterLod, loadWeaponAsset, CHARACTER_ASSETS
 import { warnOnce } from './util.js';
 import { buildSoldier, buildEnemyGun, mergeGroup, bakeStatic, ENEMY_GUN_KIND, ENEMY_GUN_POINTS } from './models.js';
 import { lowPolyGun, lodAvailable, simplifyGeometry } from './lod.js';
-import { SOLDIER_ANIM, SOLDIER_LOOKS, SOLDIER_HITBOXES } from './config.js';
+import { SOLDIER_ANIM, SOLDIER_LOOKS, SOLDIER_HITBOXES, LOBBY, COMMS_CAM } from './config.js';
+import SQUAD_DATA from './data/squad.json' with { type: 'json' };
+import SUPPORT_DATA from './data/support.json' with { type: 'json' };
 import { clamp, damp, dampAngle, angleDiff, dirToYaw, lerp, smoothstep, rand, Spring } from './util.js';
 
 const A = SOLDIER_ANIM;
@@ -136,7 +138,8 @@ const _y2 = new THREE.Vector3();
 const _z2 = new THREE.Vector3();
 const Y = new THREE.Vector3(0, 1, 0);
 const clamp01 = (v) => clamp(v, 0, 1);
-const _k = Array.from({ length: 9 }, () => new THREE.Vector3()); // keepGunOutside geçicileri
+const _k = Array.from({ length: 10 }, () => new THREE.Vector3()); // keepGunOutside geçicileri
+const _pushDir = new THREE.Vector3(); // gunPenetration'ın en derin noktasının itme yönü (dünya)
 const SPINE_SHARE = [0.3, 0.3, 0.4]; // omurga dönüşünün kemiklere dağılımı (alt → üst)
 const AXES = ['x', 'y', 'z'];
 
@@ -252,6 +255,15 @@ function adaptClips(base, scene, hipRatio) {
     out.push(new THREE.AnimationClip(c.name, c.duration, tracks));
   }
   return out;
+}
+
+// Üst gövde katmanı: atış ve vurulma klipleri yalnız omurgayı ve başı oynatır
+const UPPER = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'];
+const masked = new Map();
+function maskClip(clip, bones) {
+  const key = `${clip.uuid}|${bones.join()}`;
+  if (!masked.has(key)) masked.set(key, new THREE.AnimationClip(`${clip.name}_ust`, clip.duration, clip.tracks.filter((t) => bones.includes(t.name.slice(0, t.name.lastIndexOf('.'))))));
+  return masked.get(key);
 }
 
 // --- Şablon ---
@@ -482,9 +494,26 @@ function lookMaterials(T, type) {
 
 // Açılışta bir kez: hazır modelleri yükle. Düşman askeri gelmezse prosedürel askerler kullanılır; Alfa Timi
 // modeli gelmezse dostlar düşman askerinin mavi boyalı hâliyle çıkar
+// Blender'da yapılan klipler (Tools/blender/make_soldier_anims.py → soldier_anims.glb): düşman askerinin kendi
+// kliplerinin (Idle/Walk/Run) yerine geçer, çömelme, yana adım, atış, vurulma, ölüm ve ip klipleri eklenir. Yalnız
+// dönüş izleri ve kalça konumu alınır (dışa aktarım her kemiğin sabit konum/ölçek izini de örnekliyor).
+// Dosya inmezse askerler eski kliplerle oynar
+async function loadBlenderClips(asset) {
+  if (!CHARACTER_ASSETS.soldier_anims) return asset;
+  try {
+    const anim = await loadCharacterAsset('soldier_anims');
+    const clips = anim.animations.map((c) => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => t.name.endsWith('.quaternion') || t.name === 'Hips.position')));
+    const names = new Set(clips.map((c) => c.name));
+    return { ...asset, animations: [...asset.animations.filter((c) => !names.has(c.name)), ...clips] };
+  } catch (err) {
+    warnOnce('soldier-anims', `Asker klipleri yüklenemedi, eski klipler kullanılıyor (${err.message})`);
+    return asset;
+  }
+}
+
 export async function preloadSoldier() {
   if (template) return true;
-  const asset = await loadCharacterAsset('soldier');
+  const asset = await loadBlenderClips(await loadCharacterAsset('soldier'));
   const t = prepareTemplate(asset);
   // Uzak model gelmezse askerler hep tam ayrıntıda çizilir (oyun çalışır, yalnız daha ağır)
   t.lodGeos = await loadCharacterLod('soldier').catch((e) => (warnOnce('soldier-lod', `Uzak asker modeli yüklenemedi (${e.message})`), null));
@@ -492,7 +521,7 @@ export async function preloadSoldier() {
   templates.set('soldier', t);
   await Promise.all(
     Object.entries(CHARACTER_ASSETS)
-      .filter(([, e]) => e.clipsFrom === 'soldier')
+      .filter(([id, e]) => e.clipsFrom === 'soldier' && usedCharacters().has(id))
       .map(async ([id, e]) => {
         try {
           const T = prepareTemplate(await loadCharacterAsset(id), { base: t, hipRatio: e.hipRatio, natural: e.natural });
@@ -504,6 +533,16 @@ export async function preloadSoldier() {
       })
   );
   return true;
+}
+
+// Oyunda kullanılan karakterler: tim, destek, lobi, telsiz stüdyosu ve asker görünümleri. Atlasta dokusu olan her
+// model açılışta yüklenirse (renk çeşitleri, eski tim modelleri) telefonun belleği boşa dolar
+function usedCharacters() {
+  const ids = new Set([LOBBY.model]);
+  for (const m of [...SQUAD_DATA.members, ...SUPPORT_DATA.members]) if (m.model) ids.add(m.model);
+  for (const st of Object.values(COMMS_CAM.studio || {})) if (st.model) ids.add(st.model);
+  for (const look of Object.values(SOLDIER_LOOKS)) if (look.model) ids.add(look.model);
+  return ids;
 }
 
 export function soldierModelReady() {
@@ -603,6 +642,30 @@ class SkinnedSoldier {
     this.walk.timeScale = 0;
     this.run.timeScale = 0;
     this.idle.time = Math.random() * T.clips.Idle.duration;
+    // Blender klipleri (varsa): çömelme ve yana adım hareket karışımına girer; atış, vurulma, ölüm ve ip ayrı katman.
+    // Atış ve vurulma yalnız omurga/baş izleriyle (bacaklar yürümeye devam eder)
+    const C = T.clips;
+    const act = (n, opts = {}) => {
+      if (!C[n]) return null;
+      const clip = opts.mask ? maskClip(C[n], opts.mask) : C[n];
+      const a = this.mixer.clipAction(clip);
+      a.play();
+      a.setEffectiveWeight(0);
+      if (opts.manual) a.timeScale = 0;
+      return a;
+    };
+    this.cidle = act('CrouchIdle');
+    this.cwalk = act('CrouchWalk', { manual: true });
+    this.strafeL = act('StrafeLeft', { manual: true });
+    this.strafeR = act('StrafeRight', { manual: true });
+    this.throwA = act('Throw', { manual: true, mask: UPPER });
+    this.hitA = act('HitFront', { manual: true, mask: UPPER });
+    this.rappelA = act('Rappel');
+    this.deathA = { back: act('DeathBack', { manual: true }), forward: act('DeathForward', { manual: true }) };
+    this.loco = [this.idle, this.walk, this.run, this.cidle, this.cwalk, this.strafeL, this.strafeR, this.rappelA].filter(Boolean);
+    this.sphase = 0;
+    this.strafeK = 0;
+    this.hitT = -1;
 
     const kind = ENEMY_GUN_KIND[type] || 'rifle';
     const P = ENEMY_GUN_POINTS[kind];
@@ -736,6 +799,8 @@ class SkinnedSoldier {
     this.readyT = 0;
     this.pitch = 0;
     this.lodT = 1;
+    this.strafeK = 0;
+    this.hitT = -1;
   }
 
   reset(pos, yaw) {
@@ -751,13 +816,13 @@ class SkinnedSoldier {
       this.dropped.removeFromParent();
       this.dropped = null;
     }
+    for (const a of [...this.loco, this.throwA, this.hitA, this.deathA?.back, this.deathA?.forward]) a?.setEffectiveWeight(0);
     this.idle.setEffectiveWeight(1);
-    this.walk.setEffectiveWeight(0);
-    this.run.setEffectiveWeight(0);
   }
 
   // st: { pos, yaw, vel, crouch, aimPitch, stance: 'aim'|'ready'|'relaxed', reload ve throw (-1 ya da 0..1), dist,
-  //       mount: { gripL, gripR } (mevzi silahının tutamakları, dünya) ya da null, hideGun: kendi tüfeği görünmez }
+  //       mount: { gripL, gripR } (mevzi silahının tutamakları, dünya) ya da null, hideGun: kendi tüfeği görünmez,
+  //       rappel: ipte iniş (Blender'daki ip klibi, silah sırtta, kollar klipten) }
   animate(dt, st) {
     this.root.position.copy(st.pos);
     this.root.rotation.set(0, st.yaw, 0, 'YXZ');
@@ -797,13 +862,25 @@ class SkinnedSoldier {
     // 1) Hareket karışımı
     const sp = Math.hypot(st.vel.x, st.vel.z);
     let hipTarget = 0;
+    let strafeSide = 0;
+    let strafeTarget = 0;
     if (sp > 0.25) {
       const rel = angleDiff(st.yaw, dirToYaw(st.vel.x, st.vel.z));
       const a = Math.abs(rel);
       if (!this.back && a > A.backwardEnter) this.back = true;
       else if (this.back && a < A.backwardExit) this.back = false;
       hipTarget = clamp(this.back ? angleDiff(0, rel + Math.PI) : rel, -A.hipTurnMax, A.hipTurnMax);
+      // Yana yürürken (koşmadan) bacaklar bakış yönünde kalır, yana adım klibi oynar: kalçayı 70° çevirip ileri
+      // yürümek yan yürüyüşte çapraz bacaklı görünüyordu
+      if (this.strafeL) {
+        const S = A.strafe;
+        strafeTarget = smoothstep(clamp01((a - S.from[0]) / (S.from[1] - S.from[0]))) * (1 - smoothstep(clamp01((a - S.to[0]) / (S.to[1] - S.to[0]))));
+        _right.set(Math.cos(st.yaw), 0, -Math.sin(st.yaw));
+        strafeSide = st.vel.x * _right.x + st.vel.z * _right.z > 0 ? 1 : -1;
+      }
     }
+    this.strafeK = damp(this.strafeK, strafeTarget * (1 - this.runT), 8, step);
+    hipTarget *= 1 - this.strafeK;
     // Bacaklar dünyada kendi yönünü tutar: yerinde dönerken gövde önden döner, bacaklar adım atarak yetişir.
     // Dururken ayaklar yere basılı kalır; gövde ile bacak arasındaki açı turnStart'ı aşınca bacaklar birkaç
     // hızlı adımla hizalanır. Eskiden bacaklar bakışı sürekli izliyordu: nişan alırken bakış azıcık kaydıkça
@@ -826,19 +903,55 @@ class SkinnedSoldier {
     const spAnim = Math.max(sp, Math.min(turnRate * A.turnStep, A.turnStepMax));
     this.moveT = damp(this.moveT, smoothstep(clamp01((spAnim - A.moveBlend[0]) / (A.moveBlend[1] - A.moveBlend[0]))), 10, step);
     this.runT = damp(this.runT, clamp01((sp - A.runBlend[0]) / (A.runBlend[1] - A.runBlend[0])), 6, step);
-    const stride = lerp(A.walkStride, A.runStride, this.runT);
+    this.crouchT = damp(this.crouchT, st.crouch ? 1 : 0, 8, step);
+    // Çömelme klibi varsa adım boyu çömelme yürüyüşününkine kayar (ayak yerde kaymasın)
+    const ck = this.cwalk ? this.crouchT : 0;
+    const stride = lerp(lerp(A.walkStride, A.runStride, this.runT), A.crouchStride, ck);
     this.phase = (this.phase + ((this.back ? -1 : 1) * spAnim * step) / stride + 1) % 1;
+    this.sphase = (this.sphase + (sp * step) / A.strafeStride) % 1;
     const T = this.T;
     this.walk.time = ((this.phase + T.strike.Walk) % 1) * T.clips.Walk.duration;
     this.run.time = ((this.phase + T.strike.Run) % 1) * T.clips.Run.duration;
-    this.idle.setEffectiveWeight(1 - this.moveT);
-    this.walk.setEffectiveWeight(this.moveT * (1 - this.runT));
-    this.run.setEffectiveWeight(this.moveT * this.runT);
+    const move = this.moveT;
+    const stand = 1 - ck;
+    const sk = this.strafeK;
+    for (const a of this.loco) a.setEffectiveWeight(0);
+    if (st.rappel && this.rappelA) {
+      this.rappelA.setEffectiveWeight(1);
+    } else {
+      this.idle.setEffectiveWeight((1 - move) * stand);
+      this.walk.setEffectiveWeight(move * (1 - this.runT) * stand * (1 - sk));
+      this.run.setEffectiveWeight(move * this.runT * stand);
+      if (this.strafeL) {
+        const sw = move * (1 - this.runT) * stand * sk;
+        const sa = strafeSide > 0 ? this.strafeR : this.strafeL;
+        sa.time = this.sphase * sa.getClip().duration;
+        sa.setEffectiveWeight(sw);
+      }
+      if (ck > 0) {
+        this.cidle.setEffectiveWeight((1 - move) * ck);
+        this.cwalk.time = ((this.phase + T.strike.Walk) % 1) * this.cwalk.getClip().duration;
+        this.cwalk.setEffectiveWeight(move * ck);
+      }
+    }
+    // Atış klibi omurgada baskın (ağırlık bacak kliplerinin toplamının katları: karışım ağırlıkla ortalanır)
+    if (this.throwA) {
+      const on = st.throw >= 0;
+      this.throwA.time = on ? clamp01(st.throw) * this.throwA.getClip().duration : 0;
+      this.throwA.setEffectiveWeight(on ? A.throwClipWeight : 0);
+    }
+    if (this.hitA) {
+      if (this.hitT >= 0) this.hitT += step;
+      const d = this.hitA.getClip().duration;
+      const on = this.hitT >= 0 && this.hitT < d;
+      this.hitA.time = on ? this.hitT : 0;
+      this.hitA.setEffectiveWeight(on ? A.hitClipWeight : 0);
+      if (!on) this.hitT = -1;
+    }
     this.mixer.update(step);
 
-    // 2) Alt gövde yönü ve çömelme
-    this.crouchT = damp(this.crouchT, st.crouch ? 1 : 0, 8, step);
-    const drop = A.crouchDrop * this.crouchT;
+    // 2) Alt gövde yönü ve çömelme (çömelme klibi yoksa kalça indirilip ayaklar yere basılır)
+    const drop = A.crouchDrop * this.crouchT * (1 - ck);
     this.body.rotation.y = this.hipYaw;
     this.body.position.y = -drop;
     this.root.updateMatrixWorld(true);
@@ -907,7 +1020,8 @@ class SkinnedSoldier {
     // Mevzide eller düzeneğin tutamaklarında, silah gizli: itme yok
     if (!st.mount) this.keepGunOutside(aimK);
 
-    this.gun.visible = !st.hideGun;
+    this.gun.visible = !st.hideGun && !(st.rappel && this.rappelA);
+    if (st.rappel && this.rappelA) return;
 
     // 5) Kollar: iki kemikli IK ile kabza ve el kundağına (hedefler dünya uzayında); mevzide silahın tutamaklarına
     for (const f of this.fingers) f.bone.quaternion.copy(f.grip);
@@ -959,12 +1073,17 @@ class SkinnedSoldier {
   // ileri yönünde itilir (ellerin IK'sı ardından silahı izler). Gövde çerçevesi bu karenin kemiklerinden (eğilme,
   // çömelme ve nişan eğimi hesaba girer); ölçüler omuz genişliğiyle ölçeklenir
   keepGunOutside(aimK = 0) {
-    const push = this.gunPenetration(aimK);
-    if (push <= 0) return;
-    // _k[4]: gunPenetration'ın bıraktığı gövde ileri yönü (dünya)
-    const p = this.gun.getWorldPosition(_k[5]).addScaledVector(_k[4], Math.min(push, A.bodyFit.maxPush));
-    this.gun.position.copy(this.root.worldToLocal(p));
-    this.gun.updateMatrixWorld();
+    // En derin batan nokta kendi yönünde (gövde önünde ileri, bacakta bacağın ekseninden dışa) itilir; bir itme başka
+    // bir noktayı sokabildiği için en çok üç kez. Yalnız ileri itmek öndeki uyluğu temizlemiyordu (iri gövdeli
+    // makineli tüfekçide aşağı bakan namlu uyluğa giriyordu)
+    for (let n = 0; n < 3; n++) {
+      const push = this.gunPenetration(aimK);
+      if (push <= 1e-4) return;
+      // _pushDir: gunPenetration'ın bıraktığı en derin noktanın itme yönü (dünya)
+      const p = this.gun.getWorldPosition(_k[5]).addScaledVector(_pushDir, Math.min(push + 0.002, A.bodyFit.maxPush));
+      this.gun.position.copy(this.root.worldToLocal(p));
+      this.gun.updateMatrixWorld();
+    }
   }
 
   // En derine batan örnek noktanın gövde dışına çıkması için gereken ileri itme (m; ≤ 0 çakışma yok). Duman testi de
@@ -1004,13 +1123,27 @@ class SkinnedSoldier {
         const li = clamp(Math.floor(((x + 1.4) / 2.8) * LB), 0, LB - 1);
         const hi = clamp(Math.floor(clamp(t, 0, 0.999) * HB), 0, HB - 1);
         const need = body.front[li * HB + hi] * sw + pad - rel.dot(fwd);
-        if (need > push) push = need;
+        if (need > push) {
+          push = need;
+          _pushDir.copy(fwd);
+        }
       }
-      // Bacaklar: kemik doğrusuna yarıçaptan yakın nokta öne çıkar
+      // Bacaklar: kemik doğrusuna yarıçaptan yakın nokta eksenden dışa (yatayda) çıkar
       for (const [a, b, r] of legs) {
-        const d = distToSegment(w, bonePos(a, _k[7]), bonePos(b, _k[8]));
+        const A0 = bonePos(a, _k[7]);
+        const B0 = bonePos(b, _k[8]);
+        const d = distToSegment(w, A0, B0);
         const need = r * sw + pad - d;
-        if (need > push) push = need;
+        if (need > push) {
+          push = need;
+          // Doğru parçası üzerindeki en yakın noktadan örnek noktaya; yukarı bileşeni atılır, çok kısaysa ileri
+          const ab = B0.sub(A0);
+          const t = clamp(_k[9].subVectors(w, A0).dot(ab) / Math.max(1e-8, ab.lengthSq()), 0, 1);
+          _pushDir.subVectors(w, A0.addScaledVector(ab, t));
+          _pushDir.addScaledVector(up, -_pushDir.dot(up));
+          if (_pushDir.lengthSq() < 1e-8) _pushDir.copy(fwd);
+          else _pushDir.normalize();
+        }
       }
     }
     return push;
@@ -1125,6 +1258,7 @@ class SkinnedSoldier {
   hit(zone) {
     this.flinch.impulse(zone === 'head' ? 3.5 : 2.2);
     this.twist.impulse(rand(-2.5, 2.5));
+    if (this.hitA) this.hitT = 0;
   }
 
   // Silah elden düşer (asıl silah gizlenir; yere düşen kopya ortak geometriyi kullanır).
@@ -1148,6 +1282,21 @@ class SkinnedSoldier {
   // Ragdoll varsa (physics.js) kemikleri fizik yazar; donduktan sonra poz olduğu gibi kalır
   updateDeath(dt, D, pos, yaw) {
     if (this.ragdoll) return;
+    // Blender'daki ölüm klibi: geriye ya da öne devrilir (fallDir > 0 geriye). Kök dik kalır, devrilmeyi klip yapar
+    const da = this.deathA && (D.fallDir > 0 ? this.deathA.back : this.deathA.forward);
+    if (da) {
+      for (const a of this.loco) a.setEffectiveWeight(0);
+      for (const a of [this.throwA, this.hitA, this.deathA.back, this.deathA.forward]) a?.setEffectiveWeight(0);
+      da.setEffectiveWeight(1);
+      da.time = Math.min(D.deathT, da.getClip().duration);
+      this.mixer.update(0);
+      this.body.position.y = 0;
+      this.body.rotation.y = 0;
+      this.root.position.copy(pos);
+      this.root.rotation.set(0, yaw + D.fallSide * 0.4, 0, 'YXZ');
+      this.root.updateMatrixWorld(true);
+      return;
+    }
     this.idle.setEffectiveWeight(1);
     this.walk.setEffectiveWeight(0);
     this.run.setEffectiveWeight(0);

@@ -1607,8 +1607,8 @@ export const COMMS_CAM = {
   studioY: -400,
   grade: { exposure: 1.45, saturation: 0.8, vignette: 1.3, grain: 0.14, aberration: 0.035, shadow: [0.86, 0.98, 1.06], highlight: [1.08, 1.0, 0.9] },
   studio: {
-    hq: { type: 'allyElite', model: 'squad_desert', backdrop: 'map' },
-    pilot: { type: 'ally', model: 'squad_woodland', backdrop: 'cockpit' },
+    hq: { type: 'allyElite', model: 'op_suit', backdrop: 'map' },
+    pilot: { type: 'ally', model: 'op_swat_olive', backdrop: 'cockpit' },
     enemy: { type: 'rifleman', backdrop: 'enemy' },
   },
   labels: {
@@ -1699,7 +1699,14 @@ export const SOLDIER_ANIM = {
   turnSpeed: 9, // hizalanma hızı (birkaç hızlı adım)
   backwardEnter: 115 * Math.PI / 180, // hareket bakıştan bu kadar saparsa geri geri yürür
   backwardExit: 75 * Math.PI / 180,
-  crouchDrop: 0.42, // çömelirken kalçanın inişi (m)
+  crouchDrop: 0.42, // çömelirken kalçanın inişi (m; yalnız çömelme klibi yoksa)
+  // Blender klipleri (Tools/blender/make_soldier_anims.py): adım boyları kliplerle aynı olmalı
+  crouchStride: 1.1, // çömelerek yürüme (m / döngü)
+  strafeStride: 0.6, // yana adım-kapat (m / döngü)
+  // Yana adım: hareketin bakışla açısı from aralığında yana adım klibine geçilir, to aralığında geri yürümeye döner (rad)
+  strafe: { from: [0.75, 1.15], to: [1.85, 2.3] },
+  throwClipWeight: 3, // atış klibi omurgada bacak kliplerine baskın (karışım ağırlıkla ortalanır)
+  hitClipWeight: 1.2, // vurulma klibi omurgada
   aimSpeed: 7, // nişan duruşuna geçiş hızı
   spinePitchShare: 0.45, // nişan eğiminin gövdeye düşen payı (kalanı kollar ve silah)
   recoilKick: 0.045, // atışta silahın omuza geri tepmesi (m)
@@ -2583,7 +2590,7 @@ export const LOBBY = {
   op: [0, 86], // operatörün haritadaki yeri (x, z): Kızılkum yolu, arkasında köy
   opYaw: Math.PI, // kameraya (güneye) dönük
   type: 'allyElite',
-  model: 'squad_forest', // Alfa Timi askeri (characterAssets.json)
+  model: 'op_gear', // Alfa Timi askeri (characterAssets.json)
   gun: 'ak74', // elindeki silah modeli (weaponAssets.json)
   camDist: 3.4,
   camHeight: 1.5,

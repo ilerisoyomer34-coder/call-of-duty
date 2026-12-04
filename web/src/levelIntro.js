@@ -535,7 +535,7 @@ export class LevelIntro {
     const y = lerp(top, this.groundY, k < 0.85 ? (k / 0.85) * 0.95 : 0.95 + ((k - 0.85) / 0.15) * 0.05);
     A.pos.set(_v.x, y, _v.z);
     A.yaw = this.heliYaw + (Math.PI / 2) * r.side;
-    A.animate(dt, 'ready');
+    A.animate(dt, 'rappel');
     if (k >= 1) this.land(r);
   }
 
