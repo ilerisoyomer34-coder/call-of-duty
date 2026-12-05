@@ -1,0 +1,10 @@
+{
+  "title": "Uralvagonzavod T-90AM Main Battle Tank",
+  "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 4422168,
+  "sha256": "6a17c3834d117f754e76fa7c2912613dc6c6969885e412c263cdd2151930d197",
+  "changes": "web/tools/prepare-prop.mjs: sadeleştirme, dokular küçültüldü (JPEG/PNG), nicemleme; rotorlar oyunda üçgen bölgesinden ayrılır (vehicleProps.js). Gerçek amblem/yazı varsa dokuda boyanır."
+}

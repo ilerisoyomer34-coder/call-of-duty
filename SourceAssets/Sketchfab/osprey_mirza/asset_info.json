@@ -1,0 +1,10 @@
+{
+  "title": "Bell Boeing V-22 Osprey Military Helicopter",
+  "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 2814340,
+  "sha256": "41119782f1f81ecb21cbcbc55e3942e695e34698a1c834dc0e61ba67fd6be15a",
+  "changes": "web/tools/prepare-prop.mjs: sadeleştirme, dokular küçültüldü (JPEG/PNG), nicemleme; rotorlar oyunda üçgen bölgesinden ayrılır (vehicleProps.js). Gerçek amblem/yazı varsa dokuda boyanır."
+}

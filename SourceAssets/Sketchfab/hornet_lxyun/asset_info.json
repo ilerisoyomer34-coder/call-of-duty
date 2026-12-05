@@ -1,0 +1,11 @@
+{
+  "title": "U.S. Navy Aircraft Carrier USS Hornet(CV-8)",
+  "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/us-navy-aircraft-carrier-uss-hornetcv-8-858bbf73170b47ccb26407ee86d7fa81",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 73164552,
+  "sha256": "00e48307abdfc90bf3d249f921b974227c11e209ca54f6decdd420c908003e85",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

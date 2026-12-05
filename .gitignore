@@ -1,0 +1,69 @@
+# Node
+node_modules/
+web/tools/shots/
+
+# Unreal Engine (ileride eklenecek UE5 projesi için)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+
+# Gizli bilgiler (Docs/SECURITY_TR.md; web/tools/secret-scan.mjs her push'ta depoyu da tarar)
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+# İmza anahtarları ve sertifikalar (Android/iOS mağaza imzası, TLS): kaybolursa uygulama güncellenemez, sızarsa
+# başkası oyunun adıyla imzalar. Depoya asla girmez; kullanıcının kendi yedeğinde durur
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.p8
+*.mobileprovision
+key.properties
+keystore.properties
+signing.properties
+# Sunucu veritabanları (oyuncu hesapları, belirteç özetleri, sunucunun kimlik anahtarı)
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+# Kimlik dosyaları
+.netrc
+.npmrc
+# Ev sunucusu: bilgisayara özel ayarlar (SERVER_SECRET) ve indirilen tünel programı
+web/server/host.env
+web/server/bin/
+web/dist/artifact-assets/
+# Mağaza uygulaması derlemesi (her derlemede yeniden üretilir; mobile/ içinde npm run sync kopyalar)
+web/dist/app/
+
+# Büyük Sketchfab özgünleri (3 Aralık 2026 yüklemesi): GitHub 100 MB sınırı ve depo boyu. Özet ve kaynak
+# adresi asset_info.json'da; işlenmiş çıktılar (web/assets/props) depoda
+SourceAssets/Sketchfab/z57_lxyun/original/
+SourceAssets/Sketchfab/tacsoldier_itskrish/original/
+SourceAssets/Sketchfab/huntsman_lauer/original/
+SourceAssets/Sketchfab/yukikaze_lxyun/original/
+SourceAssets/Sketchfab/hornet_lxyun/original/
+SourceAssets/Sketchfab/boelcke_lxyun/original/
+
+# Tek dosyalık çevrimdışı sürüm (dist/index.html) bütün modelleri base64 gömüyor: deniz muharebesi gemileriyle
+# 130 MB'ı aştı, GitHub 100 MB üstü dosyayı reddeder. Yerelde `npm run build` üretir; yayın PWA'dan (dist/pwa)
+web/dist/index.html
+SourceAssets/Characters/swat_jeandiz/original/
+SourceAssets/Characters/milsuit_danlyvostok/original/
+SourceAssets/Characters/fullgear_danlyvostok/original/
+# Trendyol-TTS (Sesleri-Uret): Python sanal ortamı, konuşmacı örnek sesleri, sunucunun canlı ses önbelleği
+web/tools/tts/.venv/
+web/tools/tts/refs/
+web/server/data/tts-cache/

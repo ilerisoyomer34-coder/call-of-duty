@@ -1,0 +1,11 @@
+{
+  "title": "KAMAZ - 43501 КамАЗ - 43501",
+  "author": "EREMA_GEP (https://sketchfab.com/EREMA_GEP)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/kamaz-43501-43501-2dcdf63b539343a8b06d1fdd04644896",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 3120712,
+  "sha256": "26027171911b220a2a9648fab56a1320481ae6ec1469ec6c42549018818de84a",
+  "originalInGit": true,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

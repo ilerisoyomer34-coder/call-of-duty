@@ -1,0 +1,84 @@
+{
+  "_doc": "Operatörler (kullanıcı isteği 'Asker seçebilelim. Gerçek isimleri olsun'; src/operators.js, ekran src/operatorScreen.js). Adlar uydurmadır, gerçek kişilere ait değildir. Oyuncu kendi operatörünü (lobide durur, çevrim içinde ötekiler onu görür, birinci şahıs kollarının kumaşı sleeve rengine boyanır) ve Alfa Timi'nin üç yuvasına gelecek operatörleri seçer. Yuvanın rolü, silahı ve çağrı kodu squad.json'dan (Alfa-1 tüfekçi, Alfa-2 medik, Alfa-3 makineli); operatör ad, soyad, model (characterAssets.json) ve sesi getirir. Telsizde ve komutlarda soyadıyla çağrılır (aynı soyad iki kez olmamalı). Rütbe görevin manga kademesinden gelir (config.js → ALLY_TIERS: Er → Komando). Yeni operatör sona eklenir: çevrim içi el sıkışma kimliği taşır.",
+  "player": "tekin",
+  "squad": ["demir", "kaya", "yildiz"],
+  "operators": [
+    {
+      "id": "demir",
+      "first": "Kerem",
+      "last": "Demir",
+      "model": "op_gear",
+      "unit": "Alfa Timi",
+      "specialty": "Dağ ve kış harekâtı",
+      "bio": "Erzurumlu. Karlı geçitlerde iz sürmeyi çobanlık yaptığı yaylalarda öğrendi. Timin lider yardımcısı; telsizde ilk o cevap verir.",
+      "sleeve": "#ffffff",
+      "voice": { "pitch": 0.85, "rate": 1.05 }
+    },
+    {
+      "id": "kaya",
+      "first": "Emre",
+      "last": "Kaya",
+      "model": "op_suit",
+      "unit": "Alfa Timi",
+      "specialty": "Muharebe sıhhiyecisi",
+      "bio": "İzmirli. Acil tıp teknisyenliğinden orduya geçti. Ateş altında yaralıya iki dakikada turnike ve sargı yetiştirir.",
+      "sleeve": "#c8ccbc",
+      "voice": { "pitch": 1.1, "rate": 1.1 }
+    },
+    {
+      "id": "yildiz",
+      "first": "Mert",
+      "last": "Yıldız",
+      "model": "op_tac",
+      "unit": "Alfa Timi",
+      "specialty": "Ağır silah ve baskı ateşi",
+      "bio": "Konyalı. Makineliyi omzunda taşır, kayışı hiç bırakmaz. Baskı ateşiyle timin ilerlemesine zaman kazandırır.",
+      "sleeve": "#b9b49c",
+      "voice": { "pitch": 0.75, "rate": 0.95 }
+    },
+    {
+      "id": "tekin",
+      "first": "Okan",
+      "last": "Tekin",
+      "model": "op_swat",
+      "unit": "Bora Timi",
+      "specialty": "Bina içi baskın",
+      "bio": "Trabzonlu. Kapı kırma, oda temizleme ve rehine kurtarmada eğitmen. Dar koridorda soğukkanlılığıyla bilinir.",
+      "sleeve": "#5c5d5f",
+      "voice": { "pitch": 0.95, "rate": 1.0 }
+    },
+    {
+      "id": "ucar",
+      "first": "Serkan",
+      "last": "Uçar",
+      "model": "op_swat_olive",
+      "unit": "Bora Timi",
+      "specialty": "Keskin nişancı gözcüsü",
+      "bio": "Sivaslı. Rüzgârı ve uzaklığı dürbünsüz tahmin eder. Gözcülükte saatlerce kımıldamadan bekleyebilir.",
+      "sleeve": "#9ea485",
+      "voice": { "pitch": 0.8, "rate": 1.0 }
+    },
+    {
+      "id": "aydin",
+      "first": "Deniz",
+      "last": "Aydın",
+      "model": "op_swat_tan",
+      "unit": "Bora Timi",
+      "specialty": "Çöl ve kıyı harekâtı",
+      "bio": "Mersinli. Amfibi çıkarmada ve çöl sızmasında görev aldı; denizden ve kumdan gelir, iz bırakmaz.",
+      "sleeve": "#dccba4",
+      "voice": { "pitch": 1.05, "rate": 1.05 }
+    },
+    {
+      "id": "sezer",
+      "first": "Hakan",
+      "last": "Sezer",
+      "model": "soldier",
+      "unit": "Keşif Birliği",
+      "specialty": "Sızma ve keşif",
+      "bio": "Vanlı. Ele geçirilen düşman üniformasıyla hatların arkasına geçer, istihbaratı toplayıp geri döner. Tim onu mavi işaretinden tanır.",
+      "sleeve": "#a6ae9a",
+      "voice": { "pitch": 0.7, "rate": 0.98 }
+    }
+  ]
+}
