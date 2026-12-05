@@ -4,6 +4,7 @@
 // rakipler düşman görünümü; rakibin adı yalnız nişangâh üstündeyken görünür.
 import * as THREE from 'three';
 import { createSoldier } from '../soldier.js';
+import { operatorById } from '../operators.js';
 import { ALLY, ENEMY_TYPES, ONLINE, WEAPONS, WEAPON_ORDER } from '../config.js';
 import { PF, RF, SIDE, WEAPON_MELEE, WEAPON_FRAG, WEAPON_AIRSTRIKE, WEAPON_ARTILLERY } from '../../shared/net/protocol.js';
 import { TICK_RATE } from '../../shared/constants.js';
@@ -42,12 +43,16 @@ class Remote {
     this.hasPose = false;
   }
 
-  // Görünüm tarafa göre (dost mavi, rakip düşman üniforması); taraf değişirse model yeniden kurulur
-  ensureModel(friendly) {
-    if (this.model && this.friendly === friendly) return;
+  // Görünüm: oyuncunun seçtiği operatör (S_ROSTER → op; CODM'deki gibi iki tarafta da), yoksa (botlar) tarafa göre
+  // dost mavi / rakip düşman üniforması. Taraf ya da operatör değişirse model yeniden kurulur
+  ensureModel(friendly, opId = '') {
+    if (this.model && this.friendly === friendly && this.opId === opId) return;
     this.dispose();
     this.friendly = friendly;
-    this.model = friendly ? createSoldier('ally', ALLY.colors) : createSoldier('rifleman', ENEMY_TYPES.rifleman.colors);
+    this.opId = opId;
+    const op = operatorById(opId);
+    this.model = op ? createSoldier(friendly ? 'ally' : 'rifleman', friendly ? ALLY.colors : ENEMY_TYPES.rifleman.colors, op.model)
+      : friendly ? createSoldier('ally', ALLY.colors) : createSoldier('rifleman', ENEMY_TYPES.rifleman.colors);
     this.game.scene.add(this.model.root);
     this.model.root.visible = false;
   }
@@ -159,7 +164,7 @@ export class RemotePlayers {
       if (p.slot === mySlot) continue;
       const r = this.get(p.slot);
       r.info = p;
-      r.ensureModel(this.isFriendly(p.slot));
+      r.ensureModel(this.isFriendly(p.slot), p.op || '');
     }
   }
 

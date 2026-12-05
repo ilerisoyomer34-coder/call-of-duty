@@ -14,6 +14,8 @@ export const BINDINGS = {
   reload: ['KeyR'],
   interact: ['KeyF'],
   grenade: ['KeyG'],
+  // Pimi çekilmiş bombayı cebe geri koy (CODM'nin İPTAL düğmesi); bomba eldeyken nişan alınmadığı için sağ tıkla paylaşılır
+  throwCancel: ['Mouse2'],
   melee: ['KeyV', 'Mouse3'],
   fireMode: ['KeyB'],
   leanLeft: ['KeyQ'],
@@ -92,7 +94,7 @@ export function applyBindingOverrides(over) {
 export const ACTION_LABELS = {
   forward: 'İleri', back: 'Geri', left: 'Sol', right: 'Sağ', jump: 'Zıpla', crouch: 'Çömel',
   sprint: 'Koş', fire: 'Ateş', ads: 'Nişan al', reload: 'Şarjör değiştir', interact: 'Etkileşim',
-  grenade: 'El bombası', melee: 'Hızlı bıçak', fireMode: 'Atış modu', leanLeft: 'Sola eğil', leanRight: 'Sağa eğil',
+  grenade: 'El bombası (basılı tut: pişir, bırak: at; dibindeki düşman bombasını geri atar)', throwCancel: 'Bombayı iptal et (cebe koy)', melee: 'Hızlı bıçak', fireMode: 'Atış modu', leanLeft: 'Sola eğil', leanRight: 'Sağa eğil',
   weapon1: 'Ana silah (poligonda 1–9)', weapon2: 'Yan silah', weapon3: 'Bıçağı eline al', swapWeapon: 'Son silah', pause: 'Duraklat',
   holdBreath: 'Nefesini tut (dürbün)', useItem1: 'Sarf yuvası 1', useItem2: 'Sarf yuvası 2', tracker: 'Görev takipçisi',
   cmdFollow: 'Takip edin', cmdHold: 'Pozisyonu koruyun', cmdSuppress: 'Baskı ateşi (nişangâhın baktığı yere)', cmdCover: 'Siper alın',
@@ -563,6 +565,6 @@ export class Input {
 
 // Standart gamepad düğme indeksleri
 const GP_MAP = {
-  jump: 0, crouch: 1, reload: 2, swapWeapon: 3, grenade: 5, melee: 11, ads: 6, fire: 7,
+  jump: 0, crouch: 1, reload: 2, swapWeapon: 3, grenade: 5, melee: 11, ads: 6, throwCancel: 6, fire: 7,
   sprint: 10, holdBreath: 10, pause: 9, fireMode: 12, buyMenu: 12, interact: 4, leanLeft: 14, leanRight: 15,
 };

@@ -1241,6 +1241,29 @@ export const GRENADE = {
   cookable: true,
 };
 
+// CODM tarzı atış (kullanıcı isteği "bomba atarken Call of Duty Mobile'daki gibi"; src/grenadeAim.js):
+// basılı tut = pim çekilir, fitil işler, yörünge yayı ve düşeceği yer görünür; bırak = at. Telefonda kısa dokunuş
+// bombayı hazırda tutar (CODM'nin "büyük bomba simgesi"): ATEŞ yerinde AT çıkar, İPTAL bombayı geri koyar.
+// Pişirme fitili bitirirse bomba elde patlar. Yakındaki düşman bombası (G / GERİ AT) kalan fitiliyle geri atılır.
+export const GRENADE_THROW = {
+  tapSec: 0.25, // dokunmatikte bundan kısa basış bombayı hazırda tutar (bırakınca atılmaz)
+  backReach: 2.4, // geri atılabilecek düşman bombasının yatay uzaklığı (m)
+  backMaxHeight: 1.2, // bombanın ayak hizasından en çok bu kadar yukarıda olması (yerde ya da alçakta)
+  arc: {
+    step: 1 / 40, // yörünge benzetiminin adımı (sn); her adımda bir ışın
+    maxTime: 3.5, // en uzun benzetim süresi (sn)
+    skip: 0.07, // elin hemen önündeki noktalar çizilmez (kameraya yapışık görünüyordu)
+    points: 120, // nokta havuzu (sabit; çalışırken bellek ayrılmaz)
+    dotPx: 7, // ekranda nokta boyu (piksel, uzaklıkla küçülür)
+    color: 0xfff3d6,
+    danger: 0xff5a45, // düşeceği yer oyuncuya patlama yarıçapının dangerFrac'ı kadar yakınsa
+    dangerFrac: 0.55,
+    markerR: 0.55, // düşeceği yer halkası (m)
+  },
+  beepFrom: 3, // son bu kadar saniyede her saniye bip
+  handPos: [0.15, -0.2, 0.45], // elde patlarsa patlamanın kameraya göre yeri (sağ, yukarı, ileri; m)
+};
+
 // Görevde sarf malzemesi kullanımı (değerler data/store.json → consumables; burada yalnız his ayarı)
 export const KIT = {
   useMoveMult: 0.55, // plaka/ilk yardım takılırken yürüme hızı çarpanı

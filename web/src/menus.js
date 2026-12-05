@@ -9,6 +9,7 @@ import { PROP_ASSETS, WEAPON_ASSETS, CHARACTER_ASSETS } from './assets.js';
 import { formatKR } from './economy.js';
 import { EV } from './events.js';
 import { StoreScreen } from './storeScreen.js';
+import { OperatorScreen } from './operatorScreen.js';
 import { LoadoutScreen } from './loadoutScreen.js';
 import { weaponName } from './weaponInfo.js';
 import { levelMission } from './missionSystem.js';
@@ -22,12 +23,12 @@ import { STORE_BUILD } from './platform.js';
 
 const $ = (id) => document.getElementById(id);
 const ACCOUNT_INFO = 'Ad, etiket, arkadaşlar ve bildirimler bu sunucudan kalıcı olarak silinir; cihazdaki ilerleme kalır';
-const SCREENS = ['menu', 'nameScreen', 'onlineScreen', 'diffScreen', 'briefScreen', 'loadoutScreen', 'storeScreen', 'settingsScreen', 'controlsScreen', 'creditsScreen', 'licenseScreen', 'pauseScreen', 'deathScreen', 'victoryScreen'];
+const SCREENS = ['menu', 'operatorScreen', 'nameScreen', 'onlineScreen', 'diffScreen', 'briefScreen', 'loadoutScreen', 'storeScreen', 'settingsScreen', 'controlsScreen', 'creditsScreen', 'licenseScreen', 'pauseScreen', 'deathScreen', 'victoryScreen'];
 
 // Atıfta yazılan değişiklik (CC BY değişikliğin belirtilmesini ister)
 // Paketle dağıtılan yazılım kütüphaneleri (Lisanslar ekranının sonunda)
 const LIBRARY_CREDITS = [
-  ['Fizik motoru', 'Rapier (@dimforge/rapier3d-compat), Dimforge — Apache License 2.0. https://rapier.rs'],
+  ['Fizik motoru', 'Rapier (@dimforge/rapier3d-simd-compat SIMD derlemesi; SIMD desteklemeyen tarayıcıda @dimforge/rapier3d-compat), Dimforge — Apache License 2.0. https://rapier.rs'],
   ['Grafik', 'three.js — MIT lisansı. https://threejs.org'],
   ['Model sadeleştirme', 'meshoptimizer, Arseny Kapoulkine — MIT lisansı. https://github.com/zeux/meshoptimizer'],
 ];
@@ -64,6 +65,7 @@ export class Menus {
     this.buildPropCredits();
     // Mağaza: ana menü, teçhizat ve bölüm sonu ekranından açılır (görevde açılmaz)
     this.storeScreen = new StoreScreen(game, this);
+    this.operatorScreen = new OperatorScreen(game, this);
     // Teçhizat: yuvalar, gerçek adlı silah kartları, dönen önizleme (loadoutScreen.js)
     this.loadoutScreen = new LoadoutScreen(game, this, this.storeScreen.store);
     // Lobi: oyuncu kartı, günün görevleri, günlük ödül, BAŞLA (lobby.js)
@@ -184,6 +186,8 @@ export class Menus {
         this.bindings.say('');
       }
     }
+    // Operatör ekranından çıkınca lobide yine oyuncunun kendi operatörü durur (önizleme bırakılır)
+    if (this.current === 'operatorScreen' && id !== 'operatorScreen') this.operatorScreen?.close();
     if (push && this.current && this.current !== id) this.stack.push(this.current);
     // Mağazadan teçhizata dönünce sahiplik ve kredi değişmiş olabilir
     if (!push && id === 'loadoutScreen') this.loadoutScreen?.refresh();
@@ -230,6 +234,7 @@ export class Menus {
     });
     click('btnRange', () => g.startMode('range', 'normal'));
     click('btnStore', () => this.storeScreen.open());
+    click('btnOperators', () => this.operatorScreen.open());
     click('btnSettings', () => this.openSettings());
     click('btnControls', () => this.show('controlsScreen'));
     click('btnCredits', () => this.show('creditsScreen'));

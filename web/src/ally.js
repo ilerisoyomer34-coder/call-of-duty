@@ -93,6 +93,8 @@ export class Ally {
     // Kademe değerleri (seviyeyle artar): isabet, tepki, hasar, can, taktikler
     this.S = game.allies.tier;
     this.rankName = `${this.S.short} ${this.person}`;
+    // Tam ad (operatör seçimi: data/operators.json → ad + soyad); sinematik telsiz ve tim listesinde
+    this.fullName = `${this.S.rank} ${this.member.first ? `${this.member.first} ` : ''}${this.person}`;
     this.radioLabel = `${this.callsign} ${this.rankName}`;
     this.model = createSoldier(this.C.gun === 'lmg' ? 'allyGunner' : this.S.elite ? 'allyElite' : 'ally', ALLY.colors, this.member.model, this.member.gunModel);
     game.scene.add(this.model.root);

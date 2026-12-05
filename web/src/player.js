@@ -321,7 +321,9 @@ export class Player {
     // Elde pimi çekilmiş bomba ya da yarım şarjör değişimi kalmasın
     const W = g.weapons;
     W.cancelReload();
-    if (W.state === 'cooking' || W.state === 'throwing') {
+    // Pimi çekilmiş bomba (ya da geri atılacak düşman bombası) yere düşer, kalan fitiliyle patlar (CoD'daki gibi)
+    if (W.state === 'cooking') W.dropCooked();
+    if (W.state === 'throwing') {
       W.state = 'idle';
       W.cookT = 0;
     }
@@ -413,6 +415,8 @@ export class Player {
 
   die() {
     this.recordTtd();
+    // Ölürken elde tutulan bomba düşer (poligonda/doğrudan ölümde de)
+    this.game.weapons.dropCooked();
     this.alive = false;
     this.deathT = 0;
     this.interacting = false;

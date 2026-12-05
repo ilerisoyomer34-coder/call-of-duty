@@ -14,6 +14,7 @@
 //     hareketi sıfırlanır: tahmin, sunucunun saydığı "yerinde durma"yla aynı komutu işler.
 //   - Kampanya Co-op'u (this.coop): seviye karşılamadan, aşama NEV.COOP'tan (→ EV.NET_COOP), hedefte E ilerlemesi
 //     anlık görüntüden; hedefin dibinde E basılıyken hareket aynı biçimde durur (shared/sim/coop.js → holdTarget).
+import { currentChoice } from '../operators.js';
 import { PROTOCOL_VERSION, TICK_DT, TICK_RATE } from '../../shared/constants.js';
 import { MSG, ERR, NEV, PHASE, SIDE, HIT_KIND, SURFACES, SLOT_NONE, VOTE_NONE, WEAPON_SUPPRESSED, WEAPON_NONE } from '../../shared/net/protocol.js';
 import { modsToIndices } from '../../shared/sim/mods.js';
@@ -166,7 +167,7 @@ export class GameClient {
         // Teçhizat: son çevrim içi seçimi (maç öncesi paneli), yoksa tek oyunculu teçhizat; sunucu doğrular
         const L = this.game.settings.onlineLoadout || this.game.loadout;
         const gs = this.game.gunsmith;
-        t.send(encodeHello(this.w, { protocolVersion: PROTOCOL_VERSION, buildHash: BUILD_HASH, token: this.game.social.profile.token || '', room: this.match.room, primary: L.primary, secondary: L.secondary, pmods: modsToIndices(gs.modsFor(L.primary)), smods: modsToIndices(gs.modsFor(L.secondary)) }));
+        t.send(encodeHello(this.w, { protocolVersion: PROTOCOL_VERSION, buildHash: BUILD_HASH, token: this.game.social.profile.token || '', room: this.match.room, primary: L.primary, secondary: L.secondary, pmods: modsToIndices(gs.modsFor(L.primary)), smods: modsToIndices(gs.modsFor(L.secondary)), op: currentChoice(this.game.settings).player }));
       };
       this.onWelcome = (m) => {
         clearTimeout(timer);

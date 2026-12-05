@@ -1,7 +1,7 @@
 # PROTOCOL — oyun bağlantısının ikili ileti kataloğu
 
 Kod: `web/shared/net/protocol.js` (sabitler), `web/shared/net/codec.js` (kodlama/çözme), testler `web/tests/codec.test.mjs`.
-Sürüm `PROTOCOL_VERSION = 4` (`web/shared/constants.js`; 2: Rekabetçi alanları, 3: Kampanya Co-op'u: karşılamada seviye, `COOP` olayı, 4: maç içi sohbet, telsiz kalıbı ve takım işareti). Bayt düzeni değişince sürüm artar.
+Sürüm `PROTOCOL_VERSION = 5` (`web/shared/constants.js`; 2: Rekabetçi alanları, 3: Kampanya Co-op'u: karşılamada seviye, `COOP` olayı, 4: maç içi sohbet, telsiz kalıbı ve takım işareti, 5: oyuncunun operatörü `C_HELLO`/`S_ROSTER`). Bayt düzeni değişince sürüm artar.
 
 ## Bağlantı
 
@@ -69,7 +69,7 @@ Gövdesiz.
 ### `0x06 C_LOADOUT`
 `str primary · str secondary · u8 ready (1 hazırım) · mods(primary) · mods(secondary)`
 
-`mods`: `u8 n` (en çok 8) + `n × u8` eklenti dizini (`shared/sim/mods.js → ATT_IDS`). `C_HELLO` da `str secondary`'den sonra aynı iki `mods` alanını taşır. Sunucu `modsFromIndices` ile doğrular (uyumsuz eklenti atılır).
+`mods`: `u8 n` (en çok 8) + `n × u8` eklenti dizini (`shared/sim/mods.js → ATT_IDS`). `C_HELLO` da `str secondary`'den sonra aynı iki `mods` alanını, ardından `str op` (operatör kimliği, `src/data/operators.json`; sunucu `shared/sim/operators.js → validOperator` ile bilinmeyeni boşaltır) taşır. Sunucu `modsFromIndices` ile doğrular (uyumsuz eklenti atılır).
 
 Maç öncesi teçhizat paneli (`src/net/prepScreen.js`). Sunucu `shared/sim/loadout.js → validLoadout` ile doğrular (geçersiz yuva varsayılana döner). Isınmada hemen kuşandırır, maç sürerken sonraki doğuşta. Kabul ettiğini `NEV.LOADOUT` ile döner. Isınmada bağlı herkes `ready` ise kalan süre `ONLINE.readyStartSec`'e iner.
 
@@ -141,7 +141,7 @@ Olaylar:
 
 ### `0x83 S_ROSTER` (değişince, en sık 4 Hz)
 `u8 n` + her biri:
-`u8 slot · str id · str name · u16 tag · u8 side (0 mavi, 1 kırmızı, 255 yok) · u8 flags (1 YZ, 2 bağlı, 8 teçhizatta hazır) · u16 kills · u16 deaths · u16 score · u16 ping · str party`
+`u8 slot · str id · str name · u16 tag · u8 side (0 mavi, 1 kırmızı, 255 yok) · u8 flags (1 YZ, 2 bağlı, 8 teçhizatta hazır) · u16 kills · u16 deaths · u16 score · u16 ping · str party · str op` (`op` boşsa varsayılan dost/düşman üniforması: botlar)
 
 ### `0x84 S_PONG`
 `f64 clientTime · f64 serverTime · u32 serverTick`

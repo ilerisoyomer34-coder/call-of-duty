@@ -30,7 +30,8 @@ import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from '.
 import { setMaxAnisotropy, setTextureCap, loadPropAsset, PROP_ASSETS } from './assets.js';
 import { AllyManager } from './ally.js';
 import { rainStreaks } from './rain.js';
-import { setHelicopterProp, setPropEnvironment, setTreeProp, setContainerProp, setFpsArmProp, setMunicipalityProp, updateWind } from './models.js';
+import { setHelicopterProp, setPropEnvironment, setTreeProp, setContainerProp, setFpsArmProp, setMunicipalityProp, updateWind, setArmSleeve } from './models.js';
+import { currentChoice, applySquad, operatorById, sleeveColor } from './operators.js';
 import { warnOnce } from './util.js';
 import { getSave } from './save.js';
 import { EconomySystem } from './economy.js';
@@ -43,6 +44,7 @@ import { MissionHud } from './missionUi.js';
 import { CommandSystem, SHORTCUTS } from './commands.js';
 import { CommandWheel } from './commandWheel.js';
 import { PingSystem } from './ping.js';
+import { GrenadeAim } from './grenadeAim.js';
 import { RadioChat, VoiceCommand } from './radioChat.js';
 import { RadioVoice } from './radioVoice.js';
 import { releaseStudio } from './weaponIcons.js';
@@ -190,6 +192,8 @@ export class Game {
     });
     this.settings = loadSettings();
     applyBindingOverrides(this.settings.bindings);
+    // Operatör seçimi (operators.js): tim yuvalarına seçilen askerler, birinci şahıs kollarının kumaşı
+    this.applyOperators();
     this.canvas = document.getElementById('game');
     this.isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && 'ontouchstart' in window);
     this.quality = resolveQuality(this.settings.quality, this.isTouch);
@@ -253,6 +257,7 @@ export class Game {
     this.commands = new CommandSystem(this);
     this.wheel = new CommandWheel(this);
     this.ping = new PingSystem(this);
+    this.nadeAim = new GrenadeAim(this); // CODM tarzı bomba nişanı: yay, düşeceği yer, fitil, İPTAL/AT/GERİ AT
     // Telsiz kutusu (sol alt; Enter ile yazılı komut) ve isteğe bağlı sesli komut (N). Yapay zekâ (game.ai):
     // Artifact'ta izleyicinin Claude hesabı, başka yerde yapay zekâsı açık sunucu; yoksa yerel telsiz
     this.ai = new AiRadio(this);
@@ -703,6 +708,7 @@ export class Game {
 
   // Menü arka planı: haritanın üzerinde yavaş kamera turu
   async showMenu() {
+    this.nadeAim?.hide();
     this.state = 'menu';
     this.radioVoice?.cancel();
     this.comms?.hide();
@@ -737,7 +743,8 @@ export class Game {
     M.interactables.length = 0;
     this.menuT = 0;
     // Lobi operatörü: tim askeri, silahıyla kameraya dönük durur (zemin yüksekliği ışınla)
-    const op = createSoldier(LOBBY.type, ALLY.colors, LOBBY.model, LOBBY.gun);
+    this.lobbyOperatorId = currentChoice(this.settings).player;
+    const op = createSoldier(LOBBY.type, ALLY.colors, operatorById(this.lobbyOperatorId)?.model || LOBBY.model, LOBBY.gun);
     const pos = new THREE.Vector3(LOBBY.op[0], 0, LOBBY.op[1]);
     const hit = this.world.raycast(_lobbyO.set(pos.x, 8, pos.z), _lobbyD.set(0, -1, 0), 12);
     if (hit) pos.y = hit.point.y;
@@ -746,11 +753,39 @@ export class Game {
     this.lobbyState = { pos, yaw: LOBBY.opYaw, vel: { x: 0, z: 0 }, crouch: false, aimPitch: 0, stance: 'alert', reload: -1, throw: -1, dist: LOBBY.camDist, mount: null, hideGun: false, offscreen: false };
   }
 
+  // Operatör seçimini uygula: tim yuvaları (squad.json) ve kol kumaşı; kollar kuruluysa yeniden kurulur
+  applyOperators() {
+    const c = currentChoice(this.settings);
+    applySquad(c.squad);
+    const sleeve = sleeveColor(c.player);
+    if (sleeve !== this.armSleeve) {
+      this.armSleeve = sleeve;
+      setArmSleeve(sleeve);
+      this.viewmodel?.refreshArms();
+    }
+    return c;
+  }
+
+  // Lobideki operatör (operatör ekranında seçilen ya da önizlenen asker)
+  setLobbyOperator(id) {
+    if (!this.lobbyState || !this.lobbyOp || id === this.lobbyOperatorId) return;
+    const op = operatorById(id);
+    if (!op) return;
+    this.lobbyOp.dispose();
+    const s = createSoldier(LOBBY.type, ALLY.colors, op.model, LOBBY.gun);
+    this.scene.add(s.root);
+    this.lobbyOp = s;
+    this.lobbyOperatorId = id;
+  }
+
   // Bonus görev takibi: görev başında kurulur (tekrar oynamada ayara göre farklı bonuslar)
   startRun(mode) {
     this.commands.clear();
     this.wheel.close(false);
     this.ping.clear();
+    // Yörünge noktaları yeni sahneye: ön derlemeden önce sahnede olsun (ilk pişirmede gölgelendirici derlenmesin)
+    this.nadeAim.ensure();
+    this.nadeAim.hide();
     this.chat.clear();
     this.run?.tracker.dispose();
     this.run = null;
@@ -929,6 +964,7 @@ export class Game {
     this.state = 'paused';
     // Açık komut çarkı ve telsiz satırı duraklatma ekranında asılı kalmasın; dönen namlunun sesi kesilsin
     this.wheel.close(false);
+    this.nadeAim.hide();
     this.audio.minigun(0, false);
     this.chat.closeChat();
     // Telsiz duraklatma ekranında konuşmasın; konuşma kipi dinlemeyi bırakır (sürdürünce yeniden dinler)
@@ -1432,6 +1468,7 @@ export class Game {
     // Çevrim içinde geri sayım ve maç sonunda silah kullanılmaz (sunucu da kabul etmez)
     const armed = canAct && !driving && !this.kit.using && !wheelOpen && !netHold;
     this.weapons.update(dt, armed ? I : NULL_INPUT, armed);
+    this.nadeAim.update();
     this.enemies.update(dt);
     this.allies.update(dt);
     this.grenades.update(dt);

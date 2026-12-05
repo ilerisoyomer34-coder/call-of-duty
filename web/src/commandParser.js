@@ -1,6 +1,7 @@
 // Yerel Türkçe telsiz ayrıştırıcısı. Ağ bağlantısı gerektirmez; desteklenmeyen bir
 // eylemi yapılmış gibi onaylamaz. steps, sırayla uygulanacak emirleri taşır.
 import CMD from './data/commands.tr.json' with { type: 'json' };
+import SQUAD from './data/squad.json' with { type: 'json' };
 
 export function normalize(text) {
   return String(text || '').toLocaleLowerCase('tr-TR')
@@ -19,10 +20,18 @@ const NORM = {
   commands: Object.fromEntries(Object.entries(CMD.commands).map(([id, c]) => [id, {
     roots: (c.roots || []).map(fold), phrases: (c.phrases || []).map(fold).sort((a, b) => b.length - a.length), weight: c.weight || 1,
   }])),
-  addr: Object.entries(CMD.addressees).flatMap(([who, aliases]) => aliases.map(fold)
-    .filter((alias) => !NUMBER_WORDS.has(alias)).map((alias) => ({ who, alias }))).sort((a, b) => b.alias.length - a.alias.length),
+  addr: [],
   targets: CMD.targetWords.map(fold),
 };
+
+// Muhatap sözlüğü: veri (çağrı kodu, rol adları) + timdeki operatörlerin adı ve soyadı. Operatör seçimi
+// (operators.js → applySquad) timi değiştirince yeniden kurulur: "Demir" yerine o yuvadaki askerin soyadı
+export function setSquadAliases(members) {
+  const people = Object.fromEntries((members || []).map((m) => [m.callsign, [m.name, m.first].filter(Boolean)]));
+  NORM.addr = Object.entries(CMD.addressees).flatMap(([who, aliases]) => [...aliases, ...(people[who] || [])].map(fold)
+    .filter((alias) => alias && !NUMBER_WORDS.has(alias)).map((alias) => ({ who, alias }))).sort((a, b) => b.alias.length - a.alias.length);
+}
+setSquadAliases(SQUAD.members);
 
 function hasPhrase(body, phrase) {
   return new RegExp(`(?:^| )${escapeRE(phrase)}(?:[a-z]*)(?= |$)`).test(body);

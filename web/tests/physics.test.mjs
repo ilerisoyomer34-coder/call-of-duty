@@ -7,7 +7,10 @@ import { CollisionWorld } from '../shared/sim/collision.js';
 import { PhysicsSystem } from '../src/physics.js';
 import { PHYSICS } from '../src/config.js';
 
-const load = () => import('@dimforge/rapier3d-compat');
+import { wasmSimd } from '../src/physics.js';
+
+// Oyunla aynı seçim: SIMD destekleniyorsa (Node'da var) SIMD derlemesi
+const load = (simd) => (simd ? import('@dimforge/rapier3d-simd-compat') : import('@dimforge/rapier3d-compat'));
 
 // soldier.glb'nin düğüm ağacı (yalnız dönüşümler): oyundaki iskeletin aynısı, mesh'siz
 function soldierSkeleton() {
@@ -166,4 +169,15 @@ test('hareketli gövde yoksa dünya adımlanmaz; ilk gövdeyle adımlar başlar,
   ph.update(1);
   assert.equal(steps, PHYSICS.maxSubsteps, 'uzun karede adım sınırı');
   ph.clear();
+});
+
+test('SIMD derlemesi seçilir ve düz derlemeyle aynı arayüzü verir', async () => {
+  assert.equal(wasmSimd(), true, 'Node WebAssembly SIMD destekler');
+  const ps = new PhysicsSystem(null);
+  assert.ok(await ps.init(load));
+  assert.equal(ps.simd, true);
+  assert.match(ps.stats().engine, /^Rapier [\d.]+ SIMD$/);
+  const flat = new PhysicsSystem(null);
+  assert.ok(await flat.init(() => load(false)));
+  assert.equal(typeof flat.R.World, 'function');
 });

@@ -1,9 +1,10 @@
 {
-  "_doc": "Özel bölümlerde (LEVELS[].operation.support) helikopterden iple inen destek askerleri. Ad, rol, renk, model (characterAssets.json) ve elindeki silah (weaponAssets.json). Rol silah ayarı squad.json → roleCombat'tan.",
+  "_doc": "Adlar uydurmadır (first ad, name soyad; telsizde soyadla). Özel bölümlerde (LEVELS[].operation.support) helikopterden iple inen destek askerleri. Ad, rol, renk, model (characterAssets.json) ve elindeki silah (weaponAssets.json). Rol silah ayarı squad.json → roleCombat'tan.",
   "team": "Bora Timi",
   "members": [
     {
       "callsign": "Bora-1",
+      "first": "Barış",
       "name": "Aslan",
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
@@ -18,6 +19,7 @@
     },
     {
       "callsign": "Bora-2",
+      "first": "Cem",
       "name": "Toprak",
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
@@ -32,6 +34,7 @@
     },
     {
       "callsign": "Bora-3",
+      "first": "Murat",
       "name": "Kartal",
       "role": "gunner",
       "roleLabel": "Destek · makineli",
@@ -46,6 +49,7 @@
     },
     {
       "callsign": "Bora-4",
+      "first": "Tolga",
       "name": "Ateş",
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
@@ -60,6 +64,7 @@
     },
     {
       "callsign": "Bora-5",
+      "first": "Onur",
       "name": "Poyraz",
       "role": "rifleman",
       "roleLabel": "Destek · tüfekçi",
@@ -74,6 +79,7 @@
     },
     {
       "callsign": "Bora-6",
+      "first": "Kaan",
       "name": "Yiğit",
       "role": "gunner",
       "roleLabel": "Destek · makineli",

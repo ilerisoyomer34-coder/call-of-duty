@@ -27,20 +27,26 @@ export const THREE_CDNS = [
 // three'nin kendi window.__THREE__ değişkeniyle çakışmasın diye ayrı ad
 const THREE_GLOBAL = '__DS_THREE';
 const ASSET_EXT = /\.(glb|jpg|jpeg|png)$/i;
-// Fizik motoru (Rapier, WASM gömülü ~4 MB): oyunun açılışını bekletmeden arka planda yüklenir (src/physics.js).
-// Bağımsız sürümde pakete gömülü; PWA ve mağaza uygulamasında sayfanın yanında yerel dosya (çevrimdışı önbellekte);
-// Artifact'ta three.js gibi CDN'den (jsDelivr, olmazsa unpkg)
-const RAPIER_VERSION = JSON.parse(readFileSync(join(root, 'node_modules/@dimforge/rapier3d-compat/package.json'), 'utf8')).version;
+// Fizik motoru Rapier (kullanıcı isteği "fizik motorunu değiştir, en iyisini koy": web için ölçümlerde en hızlı ve
+// eklemleri en kararlı motor Rapier; şimdi onun SIMD derlemesi): tarayıcı WebAssembly SIMD destekliyorsa
+// rapier3d-simd-compat, desteklemiyorsa (iOS 16.3 ve öncesi gibi) aynı sürümün düz derlemesi. Oyunun açılışını
+// bekletmeden arka planda yüklenir (src/physics.js). Bağımsız sürümde ikisi de pakete gömülü; PWA ve mağaza
+// uygulamasında sayfanın yanında yerel dosya (SIMD çevrimdışı önbellekte, düz olan ilk kullanımda); Artifact'ta CDN
+const RAPIER_PKG = '@dimforge/rapier3d-compat';
+const RAPIER_SIMD_PKG = '@dimforge/rapier3d-simd-compat';
+const RAPIER_VERSION = JSON.parse(readFileSync(join(root, `node_modules/${RAPIER_PKG}/package.json`), 'utf8')).version;
+const RAPIER_SIMD_VERSION = JSON.parse(readFileSync(join(root, `node_modules/${RAPIER_SIMD_PKG}/package.json`), 'utf8')).version;
 // Uzantı .js: .mjs'yi her sunucu JavaScript türüyle vermiyor (application/octet-stream → modül yüklenmez);
 // GitHub Pages, Capacitor kabuğu ve basit yerel sunucular .js'yi hep doğru tanır
 const RAPIER_FILE = 'vendor/rapier.js';
-const RAPIER_SRC = join(root, 'node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs');
-// Apache-2.0: dağıtılan dosyanın yanında lisans metni (önbelleğe girmez)
-const RAPIER_LICENSE = join(root, 'node_modules/@dimforge/rapier3d-compat/LICENSE');
-export const RAPIER_CDNS = [
-  `https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@${RAPIER_VERSION}/dist/rapier.mjs`,
-  `https://unpkg.com/@dimforge/rapier3d-compat@${RAPIER_VERSION}/dist/rapier.mjs`,
-];
+const RAPIER_SIMD_FILE = 'vendor/rapier-simd.js';
+const RAPIER_SRC = join(root, `node_modules/${RAPIER_PKG}/dist/rapier.mjs`);
+const RAPIER_SIMD_SRC = join(root, `node_modules/${RAPIER_SIMD_PKG}/dist/rapier.mjs`);
+// Apache-2.0: dağıtılan dosyanın yanında lisans metni (önbelleğe girmez; iki derlemenin lisansı aynı)
+const RAPIER_LICENSE = join(root, `node_modules/${RAPIER_SIMD_PKG}/LICENSE`);
+const cdnPair = (pkg, v) => [`https://cdn.jsdelivr.net/npm/${pkg}@${v}/dist/rapier.mjs`, `https://unpkg.com/${pkg}@${v}/dist/rapier.mjs`];
+export const RAPIER_CDNS = cdnPair(RAPIER_PKG, RAPIER_VERSION);
+export const RAPIER_SIMD_CDNS = cdnPair(RAPIER_SIMD_PKG, RAPIER_SIMD_VERSION);
 const AS_TEXT = /\.glb$/i; // Artifact'ın sunmadığı ikili türler
 const publishedPath = (p) => (AS_TEXT.test(p) ? `${p}.txt` : p);
 
@@ -76,13 +82,15 @@ function assetsPlugin(mode, urlOf = publishedPath) {
 
 // virtual:rapier → loadRapier(): sürüme göre motorun nereden geleceği (yukarıdaki açıklama)
 function rapierPlugin(kind) {
+  // loadRapier(simd): SIMD destekleniyorsa (physics.js → wasmSimd) SIMD derlemesi
   const code = {
-    standalone: `export const loadRapier = () => import('@dimforge/rapier3d-compat');`,
-    local: `export const loadRapier = () => import(new URL(${JSON.stringify(RAPIER_FILE)}, document.baseURI).href);`,
+    standalone: `export const loadRapier = (simd) => (simd ? import('${RAPIER_SIMD_PKG}') : import('${RAPIER_PKG}'));`,
+    local: `export const loadRapier = (simd) => import(new URL(simd ? ${JSON.stringify(RAPIER_SIMD_FILE)} : ${JSON.stringify(RAPIER_FILE)}, document.baseURI).href);`,
     artifact: `const URLS = ${JSON.stringify(RAPIER_CDNS)};
-export async function loadRapier() {
+const SIMD_URLS = ${JSON.stringify(RAPIER_SIMD_CDNS)};
+export async function loadRapier(simd) {
   let last;
-  for (const u of URLS) {
+  for (const u of simd ? SIMD_URLS : URLS) {
     try { return await import(u); } catch (e) { last = e; }
   }
   throw last;
@@ -248,6 +256,7 @@ for (const p of listAssets()) {
 }
 mkdirSync(join(pwaDir, 'vendor'), { recursive: true });
 copyFileSync(RAPIER_SRC, join(pwaDir, RAPIER_FILE));
+copyFileSync(RAPIER_SIMD_SRC, join(pwaDir, RAPIER_SIMD_FILE));
 copyFileSync(RAPIER_LICENSE, join(pwaDir, 'vendor/rapier-LICENSE.txt'));
 mkdirSync(join(pwaDir, 'icons'), { recursive: true });
 for (const f of PWA.icons) copyFileSync(join(root, 'src/pwa/icons', f), join(pwaDir, 'icons', f));
@@ -276,8 +285,9 @@ writeFileSync(join(pwaDir, 'manifest.webmanifest'), JSON.stringify(manifest, nul
 // Hizmet çalışanı: önbelleğe alınacak her dosya ve içerik özetinden sürüm (değişince güncelleme iner)
 // Yalnız deniz muharebesinde (Mavi Vatan) ve birkaç haritada kullanılan büyük araç/gemi modelleri kurulumda inmez:
 // ilk açıldıklarında hizmet çalışanı önbelleğe alır (yoksa her oyuncuya ~45 MB fazladan iner)
-const LAZY_ASSET = /^assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb$/;
-const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_FILE, ...listAssets()];
+// Düz (SIMD'siz) fizik derlemesi yalnız SIMD'siz tarayıcıda iner: kurulumda değil ilk kullanımda önbelleğe
+const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb|vendor\/rapier\.js)$/;
+const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_SIMD_FILE, RAPIER_FILE, ...listAssets()];
 const pwaFiles = allPwa.filter((f) => !LAZY_ASSET.test(f));
 const pwaLazy = allPwa.filter((f) => LAZY_ASSET.test(f));
 const hash = createHash('sha256');
@@ -312,9 +322,10 @@ for (const p of listAssets()) {
 for (const f of readdirSync(join(root, 'src/fonts'))) copyFileSync(join(root, 'src/fonts', f), join(appDir, 'fonts', f));
 mkdirSync(join(appDir, 'vendor'), { recursive: true });
 copyFileSync(RAPIER_SRC, join(appDir, RAPIER_FILE));
+copyFileSync(RAPIER_SIMD_SRC, join(appDir, RAPIER_SIMD_FILE));
 copyFileSync(RAPIER_LICENSE, join(appDir, 'vendor/rapier-LICENSE.txt'));
 copyFileSync(join(root, 'src/pwa/privacy.html'), join(appDir, 'privacy.html'));
-const appBytes = [...listAssets(), 'index.html', RAPIER_FILE].reduce((n, f) => n + statSync(join(appDir, f)).size, 0);
+const appBytes = [...listAssets(), 'index.html', RAPIER_FILE, RAPIER_SIMD_FILE].reduce((n, f) => n + statSync(join(appDir, f)).size, 0);
 
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
 const assetKb = Object.values(publishFiles).reduce((n, p) => n + statSync(join(root, '..', p)).size, 0) / 1024;

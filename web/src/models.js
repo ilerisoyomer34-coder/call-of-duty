@@ -610,12 +610,30 @@ export function setFpsArmProp(scene) {
   scene.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.frustumCulled = false; if (/Fore/.test(o.name)) o.material.side = THREE.DoubleSide; } });
   fpsArmProp = scene;
 }
+// Kol kumaşının rengi: oyuncunun operatörüne göre (operators.json → sleeve; çarpan, doku korunur)
+let armSleeve = 0xffffff;
+const sleeveMats = new Map();
+export function setArmSleeve(hex) {
+  armSleeve = hex;
+}
+function sleeveMaterial(base) {
+  if (armSleeve === 0xffffff) return base;
+  const key = `${base.uuid}:${armSleeve}`;
+  let m = sleeveMats.get(key);
+  if (!m) {
+    m = base.clone();
+    m.color.multiply(new THREE.Color(armSleeve));
+    sleeveMats.set(key, m);
+  }
+  return m;
+}
 function naturalArms() {
   const make = (name, side) => {
     const g = new THREE.Group(), hand = new THREE.Group();
     const mesh = fpsArmProp.getObjectByName(`${name}Hand`).clone();
     mesh.scale.fromArray(HAND_VIEW.naturalScale); hand.add(mesh);
     const fore = fpsArmProp.getObjectByName(`${name}Fore`).clone();
+    fore.material = sleeveMaterial(fore.material);
     // Kumaş bileğe kadar ulaşır; görünüm animasyonu uzunluğu dirsekten hesaplar.
     fore.geometry = fore.geometry.clone(); fore.geometry.userData.shared = false;
     fore.geometry.computeBoundingBox(); const b = fore.geometry.boundingBox;
@@ -626,7 +644,7 @@ function naturalArms() {
 }
 export function buildArms(textures = null) {
   if (fpsArmProp) return naturalArms();
-  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x5f6948, roughness: 0.92, metalness: 0, map: textures?.canvas || null });
+  const sleeveMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5f6948).multiply(new THREE.Color(armSleeve)), roughness: 0.92, metalness: 0, map: textures?.canvas || null });
   if (sleeveMat.map) {
     sleeveMat.map = sleeveMat.map.clone();
     sleeveMat.map.repeat.set(2, 3);

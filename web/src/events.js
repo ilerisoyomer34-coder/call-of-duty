@@ -19,6 +19,7 @@ export const EV = Object.freeze({
   COMMAND_COMPLETED: 'COMMAND_COMPLETED', // { commandId, addressees }
   COMMAND_FAILED: 'COMMAND_FAILED', // { commandId, addressees, reason }
   ITEM_USED: 'ITEM_USED', // { itemId }
+  GRENADE_THROWBACK: 'GRENADE_THROWBACK', // { stage: 'pick' | 'throw' | 'cancel' } (geri atış ve İPTAL)
   OBJECTIVE_COMPLETED: 'OBJECTIVE_COMPLETED', // { objectiveId }
   // Araçlar (vehicle.js): tank; ileride helikopter
   TANK_ABANDONED: 'TANK_ABANDONED', // { tank }  (mürettebat kaçtı, binilebilir)

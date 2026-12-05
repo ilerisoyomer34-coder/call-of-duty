@@ -42,6 +42,8 @@ export const DEFAULT_SETTINGS = {
   onlineLoadout: null, // { primary, secondary }: maç öncesi teçhizat panelinin son seçimi (net/prepScreen.js)
   onlineClasses: null, // kayıtlı sınıflar [{ primary, secondary }] × ONLINE.classes (maç öncesi panelde sekme)
   onlineClass: 0, // seçili sınıf
+  operator: null, // oyuncunun operatörü (data/operators.json kimliği; null → varsayılan, operators.js)
+  squadOps: null, // Alfa Timi'nin üç yuvasına seçilen operatörler (null → squad.json'daki Demir, Kaya, Yıldız)
   bindings: {}, // tuş atamaları: eylem → tuş kodları (input.js → BINDINGS'in üstüne yazılır)
 };
 

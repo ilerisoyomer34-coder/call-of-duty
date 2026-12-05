@@ -20,10 +20,16 @@ const TARGET_KINDS = new Set(['previous', 'player', 'objective', 'extraction', '
 // Muhatap adları: çağrı kodu, asker adı ("Demir"), ve küçük harf/ASCII yazımları
 const fold = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]).replace(/[^a-z0-9]/g, '');
 const WHO = new Map();
-for (const m of SQUAD.members) {
-  WHO.set(fold(m.callsign), m.callsign);
-  WHO.set(fold(m.name), m.callsign);
+// Timdeki operatörler değişince (src/operators.js → applySquad) adlar yeniden eşlenir
+export function setAiSquadNames(members) {
+  WHO.clear();
+  for (const m of members) {
+    WHO.set(fold(m.callsign), m.callsign);
+    WHO.set(fold(m.name), m.callsign);
+    if (m.first) WHO.set(fold(m.first), m.callsign);
+  }
 }
+setAiSquadNames(SQUAD.members);
 
 // Sabit talimat (sistem istemi). Komut listesi ve örnekler veriden üretilir: komut eklenince talimat da güncellenir
 export function aiInstructions() {

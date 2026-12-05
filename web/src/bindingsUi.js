@@ -7,13 +7,14 @@ import { saveSettings } from './settings.js';
 
 export const BINDING_GROUPS = [
   ['Hareket', ['forward', 'back', 'left', 'right', 'sprint', 'crouch', 'jump', 'leanLeft', 'leanRight']],
-  ['Savaş', ['fire', 'ads', 'reload', 'fireMode', 'grenade', 'melee', 'interact', 'weapon1', 'weapon2', 'weapon3', 'swapWeapon', 'useItem1', 'useItem2', 'holdBreath', 'tracker', 'scoreboard', 'buyMenu', 'streak1', 'streak2', 'streak3', 'pause']],
+  ['Savaş', ['fire', 'ads', 'reload', 'fireMode', 'grenade', 'throwCancel', 'melee', 'interact', 'weapon1', 'weapon2', 'weapon3', 'swapWeapon', 'useItem1', 'useItem2', 'holdBreath', 'tracker', 'scoreboard', 'buyMenu', 'streak1', 'streak2', 'streak3', 'pause']],
   ['Tim ve sohbet', ['wheel', 'ping', 'chat', 'chatAll', 'chatTeam', 'voice', 'cmdFollow', 'cmdHold', 'cmdSuppress', 'cmdCover', 'cmdHeal', 'cmdHoldFire', 'cmdFreeFire']],
 ];
 
 // Aynı tuşu paylaşması bilerek serbest olan eylemler (bağlamları ayrı): koşu/nefes tutma (dürbünde Shift),
 // poligonun silah tuşları ile görevdeki sarf yuvaları
 const SHARED = [
+  ['ads', 'throwCancel'],
   ['sprint', 'holdBreath'],
   ['useItem1', 'weapon4'],
   ['useItem2', 'weapon5'],

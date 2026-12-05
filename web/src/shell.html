@@ -218,6 +218,22 @@ body.inVehicle #crosshair { --ch: #ffd27a; }
 .dmgdir { position: absolute; left: -60px; top: -140px; width: 120px; height: 140px; transform-origin: 60px 140px; opacity: 0; }
 .dmgdir::before { content: ''; position: absolute; left: 10px; top: 0; width: 100px; height: 26px; border-top: 5px solid rgba(230,50,30,.9); border-radius: 50% 50% 0 0 / 100% 100% 0 0; filter: drop-shadow(0 0 4px rgba(200,20,0,.8)); }
 #grenadeWarn { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+/* CODM tarzı bomba (grenadeAim.js): nişangâhın altında fitil halkası + kalan saniye, PC'de iptal tuşu; geri atış ipucu */
+#cookHud { position: absolute; left: 50%; top: calc(50% + 54px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+#cookHud[hidden], #throwBackHint[hidden] { display: none; }
+#cookHud .ring { position: relative; width: 46px; height: 46px; }
+#cookHud svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+#cookHud circle { fill: none; stroke-width: 4; }
+#cookHud .bg { stroke: rgba(13,16,19,.55); }
+#cookHud #cookArc { stroke: var(--amber); stroke-dasharray: 100 100; transition: stroke-dashoffset .1s linear; }
+#cookHud.hot #cookArc { stroke: var(--red); }
+#cookHud b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 15px/1 var(--f-num); color: var(--sand); text-shadow: 0 1px 2px #000; }
+#cookHud small { font: 700 11px/1 var(--f-ui); letter-spacing: .08em; color: var(--sand-dim); text-shadow: 0 1px 2px #000; }
+body.touch #cookHud small { display: none; }
+#throwBackHint { position: absolute; left: 50%; top: calc(50% + 60px); transform: translateX(-50%); padding: 6px 12px; border: 1px solid var(--red); border-radius: 6px; background: rgba(60,12,8,.72); color: #ffd9d2; font: 700 13px/1 var(--f-ui); letter-spacing: .08em; pointer-events: none; animation: tbPulse .7s ease-in-out infinite alternate; }
+#throwBackHint b { display: inline-block; min-width: 20px; margin-right: 6px; padding: 2px 5px; border: 1px solid #ffd9d2; border-radius: 3px; text-align: center; }
+body.touch #throwBackHint { display: none !important; }
+@keyframes tbPulse { from { opacity: .72; } to { opacity: 1; } }
 .gwarn { position: absolute; left: -18px; top: -120px; width: 36px; height: 120px; transform-origin: 18px 120px; }
 .gwarn b { display: block; width: 36px; height: 36px; border-radius: 50%; background: rgba(13,16,19,.8); border: 2px solid var(--red); color: var(--red); font: 700 13px/32px var(--f-num); text-align: center; }
 
@@ -566,6 +582,52 @@ body.muted #btnSound { color: #ff8a6a; border-color: rgba(255,138,106,.5); }
 @media (max-height: 520px) {
 }
 .panelScreen { background: rgba(10,12,14,.9); align-items: flex-start; justify-content: center; }
+/* Operatörler: sol panel, sağda lobideki 3B operatör görünür kalır */
+#operatorScreen { background: linear-gradient(90deg, rgba(10,12,14,.94) 0, rgba(10,12,14,.88) 44%, rgba(10,12,14,0) 66%); align-items: stretch; }
+.opsPanel { width: min(560px, 56vw); box-sizing: border-box; padding: max(18px, env(safe-area-inset-top)) 20px 18px max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.opsHead { display: flex; align-items: center; gap: 14px; }
+.opsHead h2 { margin: 4px 0 0; }
+.opsTabs { display: flex; gap: 6px; }
+.opsTabs button { flex: 1; min-height: 40px; border: 1px solid var(--line); background: rgba(14,17,20,.8); color: var(--sand-dim); font: 700 13px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.opsTabs button.on { color: #fff; border-color: var(--amber); background: rgba(240,163,58,.16); }
+.opsSlots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.opsSlots[hidden] { display: none; }
+.opsSlot { --sc: var(--sand); display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border: 1px solid var(--line); border-left: 3px solid var(--sc); background: rgba(14,17,20,.8); color: var(--sand); text-align: left; cursor: pointer; }
+.opsSlot small { font: 600 10px/1.2 var(--f-ui); letter-spacing: .06em; color: var(--sand-dim); }
+.opsSlot b { font: 700 14px/1.1 var(--f-ui); }
+.opsSlot.on { border-color: var(--amber); border-left-color: var(--sc); background: rgba(240,163,58,.14); }
+.opsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.opsCard { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 74px; padding: 9px 10px; border: 1px solid var(--line); background: rgba(14,17,20,.82); color: var(--sand); text-align: left; cursor: pointer; }
+.opsTop { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.opsCard small { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 10px/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.opsCard b { font: 700 15px/1.1 var(--f-ui); }
+.opsCard .opsSpec { font: 500 12px/1.2 var(--f-ui); color: var(--sand-dim); }
+.opsCard i { flex: none; padding: 2px 5px; font: 700 9px/1 var(--f-ui); font-style: normal; letter-spacing: .1em; color: #0d1013; background: var(--sand-dim); }
+.opsCard.chosen i { background: var(--amber); }
+.opsCard.focus { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.opsCard.locked { opacity: .5; }
+.opsDetail { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); background: rgba(14,17,20,.85); }
+.opsDetail b { font: 700 20px/1.1 var(--f-ui); color: #fff; }
+.opsDetail small { font: 600 12px/1.2 var(--f-ui); color: var(--amber); letter-spacing: .06em; }
+.opsDetail p { margin: 0; font: 500 14px/1.45 var(--f-ui); color: var(--sand); }
+.opsDetail .opsRank { color: var(--sand-dim); letter-spacing: 0; }
+.opsDetail .btn { align-self: flex-start; margin-top: 4px; }
+.opsDetail .btn:disabled { opacity: .55; cursor: default; }
+@media (max-height: 640px) {
+  .opsPanel { gap: 8px; padding-block: 10px; }
+  .opsHead .btn { padding: 8px 12px; font-size: 14px; }
+  .opsHead h2 { font-size: 20px; }
+  .opsTabs button { min-height: 34px; }
+  .opsSlot { padding: 6px 8px; }
+  .opsCard { min-height: 0; padding: 6px 8px; gap: 3px; }
+  .opsCard b { font-size: 13px; }
+  .opsCard .opsSpec { font-size: 11px; }
+  .opsGrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  .opsDetail b { font-size: 17px; }
+  .opsDetail { padding: 8px; gap: 4px; }
+  .opsDetail p { font-size: 12px; }
+  #operatorScreen .tip { display: none; }
+}
 .sheet { width: min(760px, 100%); box-sizing: border-box; padding-block: 40px; padding-inline: 20px; display: flex; flex-direction: column; gap: 20px; margin: auto 0; }
 .sheet h2 { font: 900 clamp(34px, 6vw, 52px)/1 var(--f-display); letter-spacing: .03em; margin: 6px 0 0; }
 .sheet h3 { font: 600 13px/1 var(--f-ui); letter-spacing: .24em; color: var(--amber); text-transform: uppercase; margin: 8px 0 0; }
@@ -1358,6 +1420,14 @@ body.btnIcons .commsAction { align-items: center; }
 #tbSwap { right: calc(186px + env(safe-area-inset-right, 0px)); bottom: calc(196px + env(safe-area-inset-bottom, 0px)); width: 50px; height: 50px; }
 #tbUse { left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); margin-left: -34px; width: 68px; height: 68px; border-color: var(--amber); }
 #tbUse[hidden] { display: none; }
+/* Bomba (CODM): pim çekilince İPTAL; kısa dokunuşta bomba hazırda kalır, ATEŞ yerine AT; dibinde düşman bombası
+   varken GERİ AT (bıçak/KULLAN alanında) */
+#tbNadeCancel, #tbThrow, #tbThrowBack { display: none; }
+body.cooking #tbNadeCancel { display: flex; right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(292px + env(safe-area-inset-bottom, 0px)); width: 56px; height: 40px; font-size: 12px; border-color: var(--sand-dim); }
+body.nadeReady #tbThrow { display: flex; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); border-color: var(--amber); background: rgba(240,163,58,.28); }
+body.nadeReady #tbFire { visibility: hidden; }
+body.throwBack #tbThrowBack { display: flex; left: 50%; bottom: calc(232px + env(safe-area-inset-bottom, 0px)); margin-left: -40px; width: 80px; height: 56px; font-size: 13px; border-color: var(--red); background: rgba(120,24,16,.5); animation: tbPulse .7s ease-in-out infinite alternate; }
+body.cooking #tbNade { border-color: var(--amber); background: rgba(240,163,58,.3); }
 /* Yere düşünce yalnız bakış, sürünme, YARDIM, PES ET ve adrenalin yuvası kalır */
 .tb.dn { display: none; }
 body.downed #touch .tb:not(.dn):not(.item):not(#tbPause) { display: none; }
@@ -1601,6 +1671,8 @@ body.touch #squad { display: none; }
     <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
     <div id="dmgDirs"></div>
     <div id="grenadeWarn"></div>
+    <div id="cookHud" hidden><div class="ring"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="19"/><circle id="cookArc" cx="23" cy="23" r="19" pathLength="100"/></svg><b id="cookSec"></b></div><small><span id="cookCancelKey">Sağ tık</span> · İPTAL</small></div>
+    <div id="throwBackHint" hidden><b id="throwBackKey">G</b>GERİ AT</div>
     <div id="compass"><div id="compassStrip"></div><div id="compassObj"></div><div id="compassCenter"></div></div>
     <div id="objective" class="panel"><div class="k">Hedef <span id="objNum"></span></div><div class="t" id="objTitle"></div><div class="d" id="objDetail"></div></div>
     <div id="tracker" class="panel" hidden></div>
@@ -1641,7 +1713,10 @@ body.touch #squad { display: none; }
     <div class="tb" id="tbJump" data-action="jump" data-icon="jump">ZIPLA</div>
     <div class="tb" id="tbCrouch" data-action="crouch" data-icon="crouch">ÇÖMEL</div>
     <div class="tb" id="tbReload" data-action="reload" data-icon="reload">ŞARJÖR</div>
-    <div class="tb" id="tbNade" data-action="grenade" data-icon="grenade">BOMBA</div>
+    <div class="tb" id="tbNade" data-action="grenade" data-look data-icon="grenade">BOMBA</div>
+    <div class="tb" id="tbNadeCancel" data-action="throwCancel">İPTAL</div>
+    <div class="tb big" id="tbThrow" data-action="fire" data-look data-icon="grenade">AT</div>
+    <div class="tb" id="tbThrowBack" data-action="grenade" data-look data-icon="grenade">GERİ AT</div>
     <div class="tb" id="tbSwap" data-action="nextWeapon" data-icon="weapon">SİLAH</div>
     <div class="tb dn" id="tbHelp" data-action="interact" data-icon="help">YARDIM</div>
     <div class="tb dn" id="tbGiveUp" data-action="swapWeapon" data-icon="giveUp">PES ET</div>
@@ -1806,6 +1881,7 @@ body.touch #squad { display: none; }
       <button type="button" class="lbGo" id="btnQuick">BAŞLA</button>
     </div>
     <nav class="lbBottom" aria-label="Lobi">
+      <button type="button" class="lbNav" id="btnOperators"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M4.5 21c.6-4.6 3.6-7.4 7.5-7.4s6.9 2.8 7.5 7.4M8.6 3.9c2.2-1.4 4.6-1.4 6.8 0"/></svg>Operatörler</button>
       <button type="button" class="lbNav" id="btnLoadoutMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h12l3-2h3v4h-3l-2 1H8l-1 6H4l1-6H3z"/></svg>Teçhizat</button>
       <button type="button" class="lbNav" id="btnStore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Mağaza</button>
       <button type="button" class="lbNav" id="btnControls"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="3"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>Kontroller</button>
@@ -1813,6 +1889,30 @@ body.touch #squad { display: none; }
       <button type="button" class="lbNav" id="btnInstall" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Uygulama olarak yükle</button>
     </nav>
     <div class="brief" id="menuBrief" hidden></div>
+  </section>
+
+  <!-- Operatörler (src/operatorScreen.js): solda kartlar, sağda lobideki 3B operatör seçili kartı gösterir -->
+  <section id="operatorScreen" class="screen" hidden>
+    <div class="opsPanel">
+      <div class="opsHead">
+        <button type="button" class="btn" data-back>Geri</button>
+        <div><div class="eyebrow">Operatörler</div><h2 id="opTitle">Operatörün</h2></div>
+      </div>
+      <div class="opsTabs" role="tablist">
+        <button type="button" role="tab" id="opTabMe" class="on" aria-selected="true">Operatörüm</button>
+        <button type="button" role="tab" id="opTabSquad" aria-selected="false">Alfa Timi</button>
+      </div>
+      <p class="tip" id="opHint"></p>
+      <div class="opsSlots" id="opSlots" hidden></div>
+      <div class="opsGrid" id="opGrid"></div>
+      <div class="opsDetail">
+        <b id="opName"></b>
+        <small id="opMeta"></small>
+        <p id="opBio"></p>
+        <small class="opsRank" id="opRank"></small>
+        <button type="button" class="btn primary" id="opSelect">Seç</button>
+      </div>
+    </div>
   </section>
 
   <section id="nameScreen" class="screen panelScreen" hidden>

@@ -118,7 +118,8 @@ export class CommsCam {
     this.line = {
       who, text, shot, ally, t: 0, dur: lineSeconds(text),
       name: m ? `${m.callsign.toLocaleUpperCase('tr-TR')} · ${m.name.toLocaleUpperCase('tr-TR')}` : C.labels[shot].name,
-      role: m ? `${ally.rankName} · ${m.roleLabel}` : C.labels[shot].role,
+      // Rütbe + tam ad (operatör: "Uzman Çavuş Kerem Demir") · rol
+      role: m ? `${ally.fullName || ally.rankName} · ${m.roleLabel}` : C.labels[shot].role,
       color: m?.color || C.labels[shot].color,
     };
     if (!same) {

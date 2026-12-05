@@ -173,7 +173,7 @@ export class Room {
     }
     let slot = this.slotOf.get(player.id);
     if (slot === undefined || !sim.players[slot] || sim.players[slot].id !== player.id) {
-      slot = sim.addPlayer({ id: player.id, name: player.name, tag: player.tag, side: a.side, party: a.party, primary: hello.primary, secondary: hello.secondary, pmods: hello.pmods, smods: hello.smods });
+      slot = sim.addPlayer({ id: player.id, name: player.name, tag: player.tag, side: a.side, party: a.party, primary: hello.primary, secondary: hello.secondary, pmods: hello.pmods, smods: hello.smods, op: hello.op });
       if (slot < 0) return ERR.ROOM_FULL;
       this.slotOf.set(player.id, slot);
       sim.balanceBots();
@@ -362,7 +362,7 @@ export class Room {
     const out = [];
     for (const p of sim.players) {
       if (!p) continue;
-      out.push({ slot: p.slot, id: p.id, name: p.name, tag: p.tag, side: p.side, flags: (p.bot ? RF.BOT : 0) | (p.connected || p.bot ? RF.CONNECTED : 0) | (p.prepReady ? RF.READY : 0), kills: p.kills, deaths: p.deaths, score: p.score, ping: p.bot ? 0 : p.ping, party: p.party });
+      out.push({ slot: p.slot, id: p.id, name: p.name, tag: p.tag, side: p.side, flags: (p.bot ? RF.BOT : 0) | (p.connected || p.bot ? RF.CONNECTED : 0) | (p.prepReady ? RF.READY : 0), kills: p.kills, deaths: p.deaths, score: p.score, ping: p.bot ? 0 : p.ping, party: p.party, op: p.op || '' });
     }
     return out;
   }
@@ -370,7 +370,7 @@ export class Room {
   sendRoster(force) {
     const view = this.rosterView();
     // Ping küçük oynamaları göndermeyi tetiklemesin (10 ms adım)
-    const sig = view.map((p) => `${p.slot}:${p.id}:${p.side}:${p.kills}:${p.deaths}:${p.score}:${Math.round(p.ping / 10)}:${p.flags}`).join('|');
+    const sig = view.map((p) => `${p.slot}:${p.id}:${p.op}:${p.side}:${p.kills}:${p.deaths}:${p.score}:${Math.round(p.ping / 10)}:${p.flags}`).join('|');
     if (!force && sig === this.rosterSig) return;
     this.rosterSig = sig;
     this.rosterTick = this.sim.tick;

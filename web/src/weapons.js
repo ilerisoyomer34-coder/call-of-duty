@@ -2,7 +2,7 @@
 // kare hızından bağımsız atış zamanlaması, hitscan (kamera merkezinden + namlu doğrulaması),
 // sapma (bloom), geri tepme, cephane, ateş modları, el bombası ve bıçak.
 import * as THREE from 'three';
-import { WEAPONS, GRENADE, MELEE, SCORE } from './config.js';
+import { WEAPONS, GRENADE, GRENADE_THROW, MELEE, SCORE } from './config.js';
 import { DEG, clamp, rand } from './util.js';
 import { Rng, inCone } from '../shared/sim/rng.js';
 import { moddedDef } from '../shared/sim/mods.js';
@@ -72,6 +72,9 @@ export class PlayerWeapons {
     this.throwKind = 'frag'; // 'frag' | 'smoke'
     this.cookAction = 'grenade'; // pimi çekilen bombayı tutan tuş (el bombası ya da sarf yuvası)
     this.cookT = 0;
+    this.nadeLatched = false; // dokunmatikte kısa dokunuşla hazırda tutulan bomba (AT ya da BOMBA ile atılır)
+    this.heldNade = null; // geri atılmak üzere yerden alınan düşman bombası ({ fuse }: alındığı andaki kalan fitil)
+    this.cancelReq = false; // İPTAL düğmesi (dokunmatik) ya da tuş: bir sonraki karede bomba yerine konur
     this.meleeHitDone = false;
     this.meleeKnife = false; // süren savuruş elde tutulan bıçağın mı (değilse V ile hızlı bıçak)
     this.slashSide = 1; // elde bıçakta son savuruşun yönü (0 sağdan sola, 1 soldan sağa); ilk savuruş sağdan sola
@@ -110,6 +113,9 @@ export class PlayerWeapons {
     this.stateT = 0;
     this.reload = null;
     this.cookT = 0;
+    this.nadeLatched = false;
+    this.heldNade = null;
+    this.cancelReq = false;
     this.game.events.emit('weapon', this.current);
     this.game.events.emit('ammo', this.current);
     this.game.events.emit('grenades', this.grenades);
@@ -365,8 +371,7 @@ export class PlayerWeapons {
         this.updateMelee();
         return;
       case 'cooking':
-        this.cookT += dt;
-        if (!input.isDown(this.cookAction) || this.cookT >= GRENADE.fuse - 0.05) this.releaseGrenade();
+        this.updateCooking(dt, input);
         return;
       case 'throwing':
         if (this.stateT >= 0.42) {
@@ -393,7 +398,12 @@ export class PlayerWeapons {
       g.audio.mech('melee');
       return;
     }
-    if (input.pressed('grenade') && this.grenades > 0 && this.startThrow('frag', 'grenade')) return;
+    if (input.pressed('grenade')) {
+      // Dibindeki düşman bombası önce gelir (CODM: bıçak yerinde GERİ AT); elde bomba olmasa da geri atılır
+      const back = this.throwBackTarget();
+      if (back && this.startThrowBack(back)) return;
+      if (this.grenades > 0 && this.startThrow('frag', 'grenade')) return;
+    }
     if (input.pressed('reload')) this.startReload();
     if (input.pressed('fireMode') && d.fireModes.length > 1 && this.state === 'idle') {
       w.modeIdx = (w.modeIdx + 1) % d.fireModes.length;
@@ -886,23 +896,188 @@ export class PlayerWeapons {
     this.cookT = 0;
     this.throwKind = kind;
     this.cookAction = action;
+    this.nadeLatched = false;
+    this.heldNade = null;
+    this.cancelReq = false;
     this.game.audio.mech('pin');
     this.game.player.stopSprint();
     return true;
   }
 
-  releaseGrenade() {
+  // Geri atılabilecek düşman bombası: ayağın dibinde (yatayda backReach, alçakta), fitili bitmemiş; tek oyunculu
+  throwBackTarget() {
+    const g = this.game;
+    if (g.net || !g.player.alive || g.player.down) return null;
+    if (this.state !== 'idle' && this.state !== 'reloading') return null;
+    const P = g.player.pos;
+    let best = null;
+    let bestD = GRENADE_THROW.backReach;
+    for (const n of g.grenades.list) {
+      if (n.kind !== 'frag' || n.owner === 'player' || n.owner === 'ally' || n.fuse < 0.15) continue;
+      if (n.pos.y - P.y > GRENADE_THROW.backMaxHeight) continue;
+      const d = Math.hypot(n.pos.x - P.x, n.pos.z - P.z);
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    return best;
+  }
+
+  // Düşman bombasını yerden al: kalan fitil işlemeye devam eder (CoD'da da öyle), bırakınca bizim bombamız olur
+  startThrowBack(nade) {
+    if (this.state !== 'idle' && this.state !== 'reloading') return false;
+    // Geri atış envanterden düşmez: elde kendi bombası olmasa da yapılır
+    this.cancelReload();
+    this.state = 'cooking';
+    this.stateT = 0;
+    this.cookT = 0;
+    this.throwKind = 'frag';
+    this.cookAction = 'grenade';
+    this.nadeLatched = false;
+    this.cancelReq = false;
+    this.game.player.stopSprint();
+    this.game.grenades.remove(nade);
+    this.heldNade = { fuse: nade.fuse };
+    this.game.audio.mech('pickup');
+    this.game.events.emit(EV.GRENADE_THROWBACK, { stage: 'pick' });
+    return true;
+  }
+
+  // Elde kalan fitil (sn): pişirilen kendi bombamız, geri atılan düşman bombası; sis ve çevrim içi pişmez (Infinity)
+  fuseLeft() {
+    if (this.state !== 'cooking' || this.throwKind !== 'frag') return Infinity;
+    if (this.heldNade) return this.heldNade.fuse - this.cookT;
+    if (this.game.net || !GRENADE.cookable) return Infinity;
+    return GRENADE.fuse - this.cookT;
+  }
+
+  updateCooking(dt, input) {
+    this.cookT += dt;
+    const g = this.game;
+    const left = this.fuseLeft();
+    // Son saniyelerde her saniye bip (pişirmeyi sayarak atmak için)
+    if (Number.isFinite(left) && left <= GRENADE_THROW.beepFrom && Math.ceil(left) !== Math.ceil(left + dt)) g.audio.mech('switch');
+    if (left <= 0) {
+      this.cookOff();
+      return;
+    }
+    if (this.cancelReq || input.pressed('throwCancel')) {
+      this.cancelThrow();
+      return;
+    }
+    // Çevrim içinde sunucu pişirmeyi bilmez: eski davranış, fitil kadar tutunca kendiliğinden atılır
+    if (g.net && this.cookT >= GRENADE.fuse - 0.05) {
+      this.releaseGrenade();
+      return;
+    }
+    if (this.nadeLatched) {
+      // Hazırdaki bomba: AT (ateş) ya da bombanın tuşuna yeniden basınca atılır
+      if (input.pressed('fire') || input.pressed(this.cookAction)) this.releaseGrenade();
+      return;
+    }
+    if (input.isDown(this.cookAction)) return;
+    // Dokunmatikte kısa dokunuş bombayı hazırda tutar (CODM); klavyede tuşu bırakmak her zaman atar
+    if (g.input.touch?.active && this.stateT < GRENADE_THROW.tapSec) {
+      this.nadeLatched = true;
+      return;
+    }
+    this.releaseGrenade();
+  }
+
+  // İPTAL: pim yerine takılır, bomba cebe döner (CODM "uncook and stow away"); geri atılan bomba ayağın dibine bırakılır
+  cancelThrow() {
+    const g = this.game;
+    this.cancelReq = false;
+    if (this.state !== 'cooking') return;
+    if (this.heldNade) this.dropHeld();
+    this.state = 'equipping';
+    this.stateT = this.current.data.equipTime * 0.55;
+    this.cookT = 0;
+    this.nadeLatched = false;
+    this.cookAction = 'grenade';
+    g.audio.mech('equip');
+    g.events.emit(EV.GRENADE_THROWBACK, { stage: 'cancel' });
+  }
+
+  // Elde tutulan bomba yere düşer (yere düşünce, ölünce, iptal edilen geri atış): kalan fitiliyle patlar
+  dropCooked() {
+    if (this.state !== 'cooking') return;
+    const left = this.fuseLeft();
+    if (this.heldNade) this.dropHeld();
+    else if (this.throwKind === 'frag' && Number.isFinite(left)) {
+      const g = this.game;
+      g.grenades.spawn(g.player.pos.clone().setY(g.player.pos.y + 0.3), _o.set(0, 0, 0), left, 'player');
+      this.consumeFrag();
+    }
+    this.state = 'idle';
+    this.cookT = 0;
+    this.nadeLatched = false;
+    this.heldNade = null;
+  }
+
+  dropHeld() {
+    const g = this.game;
+    const left = Math.max(0.05, this.heldNade.fuse - this.cookT);
+    g.grenades.spawn(g.player.pos.clone().setY(g.player.pos.y + 0.3), _o.set(0, 0, 0), left, 'enemy');
+    this.heldNade = null;
+  }
+
+  // Fitil elde bitti: bomba elde patlar
+  cookOff() {
     const g = this.game;
     const cam = g.camera;
+    const h = GRENADE_THROW.handPos;
     cam.getWorldPosition(_o);
     cam.getWorldDirection(_fwd);
     _right.set(1, 0, 0).applyQuaternion(cam.quaternion);
-    _o.addScaledVector(_fwd, 0.4).addScaledVector(_right, -0.15);
-    const vel = _fwd.clone().multiplyScalar(GRENADE.throwSpeed);
-    vel.y += GRENADE.upBoost;
-    vel.x += g.player.vel.x * 0.6;
-    vel.z += g.player.vel.z * 0.6;
-    if (g.net) {
+    _o.addScaledVector(_fwd, h[2]).addScaledVector(_right, h[0]);
+    _o.y += h[1];
+    g.grenades.spawn(_o, _right.set(0, 0, 0), 0, 'player');
+    if (!this.heldNade) this.consumeFrag();
+    this.heldNade = null;
+    this.nadeLatched = false;
+    this.cookAction = 'grenade';
+    this.state = 'throwing';
+    this.stateT = 0.42;
+    this.cookT = 0;
+    g.events.emit('message', 'BOMBA ELİNDE PATLADI', 'warn');
+  }
+
+  consumeFrag() {
+    const g = this.game;
+    if (this.grenades <= this.kitFrags) {
+      this.kitFrags--;
+      g.events.emit(EV.ITEM_USED, { id: 'frag' });
+    }
+    this.grenades--;
+    g.events.emit('grenades', this.grenades);
+  }
+
+  // Atışın başlangıcı ve hızı: atış da yörünge önizlemesi de (grenadeAim.js) bunu kullanır, ikisi aynı yolu çizer
+  throwStart(outPos, outVel) {
+    const g = this.game;
+    const cam = g.camera;
+    cam.getWorldPosition(outPos);
+    cam.getWorldDirection(_fwd);
+    _right.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    outPos.addScaledVector(_fwd, 0.4).addScaledVector(_right, -0.15);
+    outVel.copy(_fwd).multiplyScalar(GRENADE.throwSpeed);
+    outVel.y += GRENADE.upBoost;
+    outVel.x += g.player.vel.x * 0.6;
+    outVel.z += g.player.vel.z * 0.6;
+  }
+
+  releaseGrenade() {
+    const g = this.game;
+    const vel = new THREE.Vector3();
+    this.throwStart(_o, vel);
+    if (this.heldNade) {
+      // Geri atış: kalan fitiliyle, artık oyuncunun bombası (düşmanı yaralar, dost ateşi kuralı da işler)
+      g.grenades.spawn(_o, vel, Math.max(0.05, this.heldNade.fuse - this.cookT), 'player');
+      this.heldNade = null;
+      g.events.emit(EV.GRENADE_THROWBACK, { stage: 'throw' });
+    } else if (g.net) {
       // Çevrim içi: atış komutla sunucuya gider (komutun bakışı yön), bomba sunucunun olayıyla görünür (NEV.NADE)
       g.net.onThrow(this.throwKind);
       if (this.throwKind === 'smoke') g.events.emit(EV.ITEM_USED, { id: 'smoke' });
@@ -915,16 +1090,12 @@ export class PlayerWeapons {
       g.grenades.spawn(_o, vel, CONSUMABLES.get('smoke').fuse, 'player', 'smoke');
       g.events.emit(EV.ITEM_USED, { id: 'smoke' });
     } else {
-      g.grenades.spawn(_o, vel, GRENADE.fuse - this.cookT, 'player');
-      if (this.grenades <= this.kitFrags) {
-        this.kitFrags--;
-        g.events.emit(EV.ITEM_USED, { id: 'frag' });
-      }
-      this.grenades--;
-      g.events.emit('grenades', this.grenades);
+      g.grenades.spawn(_o, vel, this.fuseLeft(), 'player');
+      this.consumeFrag();
     }
     // throwKind atış bitene kadar kalır (görünüm modeli elde doğru bombayı gösterir); sonraki pim yeniden kurar
     this.cookAction = 'grenade';
+    this.nadeLatched = false;
     this.state = 'throwing';
     this.stateT = 0;
     this.cookT = 0;

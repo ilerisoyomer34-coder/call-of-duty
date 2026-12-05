@@ -19,15 +19,17 @@ const THREE_CDN = `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/build/thr
 const THREE_CDN2 = `https://unpkg.com/three@${THREE_VERSION}/build/three.module.min.js`;
 const THREE_BODY = readFileSync(join(root, 'node_modules/three/build/three.module.min.js'), 'utf8');
 // Fizik motoru: Artifact sürümü CDN'den ister (tools/build.mjs → RAPIER_CDNS); testte yerel paket sunulur
-const RAPIER_CDN = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@dimforge\/rapier3d-compat@[^/]+\/dist\/rapier\.mjs$/;
-const RAPIER_CDN2 = /^https:\/\/unpkg\.com\/@dimforge\/rapier3d-compat@[^/]+\/dist\/rapier\.mjs$/;
+// (SIMD derlemesi rapier3d-simd-compat; SIMD'siz tarayıcıda rapier3d-compat)
+const RAPIER_CDN = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@dimforge\/rapier3d-(simd-)?compat@[^/]+\/dist\/rapier\.mjs$/;
+const RAPIER_CDN2 = /^https:\/\/unpkg\.com\/@dimforge\/rapier3d-(simd-)?compat@[^/]+\/dist\/rapier\.mjs$/;
 const RAPIER_BODY = readFileSync(join(root, 'node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs'), 'utf8');
+const RAPIER_SIMD_BODY = readFileSync(join(root, 'node_modules/@dimforge/rapier3d-simd-compat/dist/rapier.mjs'), 'utf8');
 const MIME = { '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png' };
 
 const errors = [];
 const SMOKE_NAME = 'Deneme';
 // SMOKE_ONLY=levels,maps gibi: yalnızca adı verilen bölümler koşar (hızlı yerel deneme için).
-// Bölümler: visual, save, store, mission, levels, missions, squad, downed, commands, radio, balance, interact, maps, range, armor, loadout, artifact, mobile, pwa, app, profile, online, netplay, comp, coop, determinism
+// Bölümler: visual, save, store, mission, levels, missions, squad, grenade, downed, commands, radio, balance, interact, maps, range, armor, loadout, artifact, mobile, pwa, app, profile, online, netplay, comp, coop, determinism
 const only = process.env.SMOKE_ONLY;
 const run = (name) => !only || only.split(',').includes(name);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -90,7 +92,7 @@ async function openPage(kind, quality = 'low', opts = {}) {
   await page.route(THREE_CDN, serveThree('jsdelivr'));
   await page.route(THREE_CDN2, serveThree('unpkg'));
   const serveRapier = (name) => (r) =>
-    fail.includes(name) ? r.abort('connectionrefused') : r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: RAPIER_BODY });
+    fail.includes(name) ? r.abort('connectionrefused') : r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: r.request().url().includes('-simd-') ? RAPIER_SIMD_BODY : RAPIER_BODY });
   await page.route(RAPIER_CDN, serveRapier('jsdelivr'));
   await page.route(RAPIER_CDN2, serveRapier('unpkg'));
   if (kind === 'artifact') {
@@ -247,7 +249,7 @@ console.log('Mağaza');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await seedName(ctx);
   await ctx.addInitScript(() => {
-    if (!localStorage.getItem('demirsafak.save')) localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+    if (!localStorage.getItem('demirsafak.save')) localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
   });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   const page = await ctx.newPage();
@@ -845,7 +847,7 @@ console.log('Görevler ve bonuslar');
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
       localStorage.setItem('demirsafak.progress.v1', JSON.stringify({ unlocked: 6, best: {} }));
     } catch {
       /* depolama yok */
@@ -1065,6 +1067,140 @@ console.log('Alfa Timi ve komutlar');
   const lastErr = await page.evaluate(() => (window.__game.lastError ? String(window.__game.lastError.stack || window.__game.lastError) : null));
   check(!lastErr, `Döngüde istisna yok${lastErr ? `: ${lastErr}` : ''}`);
   await page.close();
+}
+
+// ---------------- Operatörler ve CODM tarzı bomba ----------------
+if (run('grenade')) {
+console.log('Operatörler ve bomba atışı (CODM)');
+
+  const page = await openPage('standalone');
+  // Operatörler ekranı: 7 kart, oyuncu operatörü lobide değişir, tim yuvasına başka asker
+  await page.click('#btnOperators');
+  await page.waitForFunction(() => !document.getElementById('operatorScreen').hidden, null, { timeout: 10000 });
+  const ops = await page.evaluate(() => ({
+    cards: document.querySelectorAll('#opGrid .opsCard').length,
+    me: document.querySelector('#opGrid .opsCard.chosen b')?.textContent,
+    lobby: window.__game.lobbyOperatorId,
+  }));
+  check(ops.cards === 7 && ops.me === 'Okan Tekin' && ops.lobby === 'tekin', `Operatörler: ${ops.cards} kart, seçili ${ops.me}, lobide ${ops.lobby}`);
+  await page.click('#opGrid .opsCard[data-op="aydin"]');
+  await page.click('#opSelect');
+  await page.click('#opTabSquad');
+  await page.click('#opGrid .opsCard[data-op="sezer"]');
+  await page.click('#opSelect');
+  await sleep(600);
+  await page.screenshot({ path: join(shots, '20c-operators.png') });
+  const chosen = await page.evaluate(() => ({ s: window.__game.settings, lobby: window.__game.lobbyOperatorId, slot: document.querySelector('#opSlots .opsSlot.on b')?.textContent, model: window.__game.lobbyOp.T?.id || '' }));
+  check(chosen.s.operator === 'aydin' && chosen.s.squadOps.join(',') === 'sezer,kaya,yildiz' && chosen.slot === 'Hakan Sezer', `Seçim kayıtta: oyuncu ${chosen.s.operator}, tim ${chosen.s.squadOps.join('/')}`);
+  await page.click('#operatorScreen [data-back]');
+  check((await page.evaluate(() => window.__game.lobbyOperatorId)) === 'aydin', 'Ekrandan çıkınca lobide oyuncunun operatörü');
+
+  await page.evaluate(() => window.__game.startMode('mission', 'normal', 1));
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 60000 });
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.input.lockFailed = true;
+    g.cheats.god = true;
+    g.intro?.skip?.();
+  });
+  await waitGame(page, 0.4);
+  const squad = await page.evaluate(() => window.__game.allies.list.map((a) => `${a.callsign} ${a.person}`).join(', '));
+  check(squad.startsWith('Alfa-1 Sezer'), `Görevde tim seçilen operatörlerle: ${squad}`);
+  await page.evaluate(() => window.__game.chat.submit?.('Sezer beni takip et', 'text'));
+
+  // Basılı tut: pim çekilir, yay + düşeceği yer + fitil halkası; bırakınca atılır
+  await page.evaluate(() => (window.__game.weapons.state = 'idle'));
+  await page.keyboard.down('g');
+  await waitGame(page, 0.6);
+  const aim = await page.evaluate(() => {
+    const g = window.__game;
+    return {
+      state: g.weapons.state,
+      dots: g.nadeAim.points.geometry.drawRange.count,
+      marker: g.nadeAim.marker.visible,
+      hud: !document.getElementById('cookHud').hidden,
+      sec: Number(document.getElementById('cookSec').textContent),
+      body: document.body.classList.contains('cooking'),
+    };
+  });
+  check(aim.state === 'cooking' && aim.dots > 8 && aim.marker && aim.hud && aim.body && aim.sec < 3.2 && aim.sec > 1, `Pim çekili: yay ${aim.dots} nokta, düşeceği yer işaretli, fitil ${aim.sec} sn`);
+  await page.screenshot({ path: join(shots, '20d-grenade-arc.png') });
+  const before = await page.evaluate(() => ({ n: window.__game.weapons.grenades, list: window.__game.grenades.list.length }));
+  await page.keyboard.up('g');
+  await waitGame(page, 0.1);
+  const after = await page.evaluate(() => ({ n: window.__game.weapons.grenades, list: window.__game.grenades.list.length, fuse: window.__game.grenades.list.at(-1)?.fuse, hud: document.getElementById('cookHud').hidden, dots: window.__game.nadeAim.points.geometry.drawRange.count }));
+  check(after.n === before.n - 1 && after.list === before.list + 1 && after.fuse < 2.9 && after.hud && after.dots === 0, `Bırakınca atıldı: kalan fitil ${after.fuse?.toFixed(2)} sn (pişen süre düştü), yay kapandı`);
+
+  // İPTAL (sağ tık): bomba cebe döner
+  await waitGame(page, 0.6);
+  await page.evaluate(() => (window.__game.weapons.state = 'idle'));
+  await page.keyboard.down('g');
+  await waitGame(page, 0.3);
+  await page.evaluate(() => (window.__game.weapons.cancelReq = true));
+  await waitGame(page, 0.1);
+  await page.keyboard.up('g');
+  await waitGame(page, 0.1);
+  const cancel = await page.evaluate(() => ({ n: window.__game.weapons.grenades, st: window.__game.weapons.state }));
+  check(cancel.n === after.n && cancel.st !== 'cooking', `İPTAL: bomba atılmadı, cepte ${cancel.n}`);
+
+  // Geri atış: ayağın dibine düşen düşman bombası G ile kalan fitiliyle geri gider
+  await waitGame(page, 0.4);
+  const tb = await page.evaluate(() => {
+    const g = window.__game;
+    g.weapons.state = 'idle';
+    const p = g.player.pos;
+    g.grenades.spawn(new p.constructor(p.x + 1, p.y + 0.1, p.z), new p.constructor(0, 0, 0), 4, 'enemy');
+    return g.grenades.list.length;
+  });
+  await waitGame(page, 0.15);
+  const hint = await page.evaluate(() => ({ vis: !document.getElementById('throwBackHint').hidden, body: document.body.classList.contains('throwBack'), key: document.getElementById('throwBackKey').textContent }));
+  check(hint.vis && hint.body && hint.key === 'G', 'Dibindeki düşman bombası: "G · GERİ AT" ipucu');
+  await page.screenshot({ path: join(shots, '20e-throwback.png') });
+  await page.keyboard.down('g');
+  await waitGame(page, 0.2);
+  const held = await page.evaluate(() => ({ held: !!window.__game.weapons.heldNade, list: window.__game.grenades.list.length }));
+  await page.keyboard.up('g');
+  await waitGame(page, 0.1);
+  const back = await page.evaluate(() => window.__game.grenades.list.at(-1));
+  check(held.held && held.list === tb - 1 && back?.owner === 'player' && back.fuse < 4, `Geri atıldı: oyuncunun bombası, kalan fitil ${back?.fuse?.toFixed(2)} sn`);
+
+  // Fizik motoru: Rapier SIMD derlemesi
+  await page.waitForFunction(() => !['idle', 'loading'].includes(window.__game.physics.status), null, { timeout: 60000, polling: 200 }).catch(() => {});
+  const ph = await page.evaluate(() => window.__game.physics.stats());
+  check(ph.ready && /SIMD/.test(ph.engine), `Fizik motoru: ${ph.engine}`);
+  const lastErr = await page.evaluate(() => (window.__game.lastError ? String(window.__game.lastError.stack || window.__game.lastError) : null));
+  check(!lastErr, `Döngüde istisna yok${lastErr ? `: ${lastErr}` : ''}`);
+  await page.close();
+
+  // Telefon: kısa dokunuş bombayı hazırda tutar, ATEŞ yerinde AT ve İPTAL çıkar
+  const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  await seedName(ctx);
+  const ph2 = await ctx.newPage();
+  await ph2.goto(pathToFileURL(join(root, 'dist/index.html')).href);
+  await ph2.waitForFunction(() => window.__game && window.__game.state === 'menu' && document.getElementById('loading').hidden, null, { timeout: 90000 });
+  await ph2.evaluate(() => {
+    window.__game.settings.levelIntro = false;
+    window.__game.startMode('mission', 'normal', 1);
+  });
+  await ph2.waitForFunction(() => window.__game.state === 'playing' && !window.__game.intro.active, null, { timeout: 90000 });
+  await ph2.evaluate(() => (window.__game.cheats.god = true));
+  await waitGame(ph2, 0.4);
+  await ph2.evaluate(() => (window.__game.weapons.state = 'idle'));
+  await ph2.tap('#tbNade');
+  await waitGame(ph2, 0.3);
+  const t = await ph2.evaluate(() => ({
+    st: window.__game.weapons.state,
+    latched: window.__game.weapons.nadeLatched,
+    at: getComputedStyle(document.getElementById('tbThrow')).display,
+    cancel: getComputedStyle(document.getElementById('tbNadeCancel')).display,
+  }));
+  check(t.st === 'cooking' && t.latched && t.at !== 'none' && t.cancel !== 'none', 'Telefon: kısa dokunuş bombayı hazırda tutar (AT ve İPTAL görünür)');
+  await ph2.screenshot({ path: join(shots, '20f-grenade-touch.png') });
+  const n0 = await ph2.evaluate(() => window.__game.weapons.grenades);
+  await ph2.tap('#tbThrow');
+  await waitGame(ph2, 0.15);
+  check((await ph2.evaluate(() => window.__game.weapons.grenades)) === n0 - 1, 'Telefon: AT bombayı attı');
+  await ctx.close();
 }
 
 // ---------------- Yere düşme ve canlandırma (Operasyon Güncellemesi F7) ----------------
@@ -1401,7 +1537,7 @@ console.log('Komut çarkı, işaret ve tuş atama');
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
       localStorage.setItem('demirsafak.progress.v1', JSON.stringify({ unlocked: 6, best: {} }));
     } catch {
       /* depolama yok */
@@ -1722,7 +1858,7 @@ console.log('Telsiz kutusu ve yazılı komut');
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
       localStorage.setItem('demirsafak.progress.v1', JSON.stringify({ unlocked: 6, best: {} }));
     } catch {
       /* depolama yok */
@@ -3362,7 +3498,7 @@ console.log('Teçhizat ve sarf malzemeleri');
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
       localStorage.setItem('demirsafak.progress.v1', JSON.stringify({ unlocked: 6, best: {} }));
     } catch {
       /* depolama yok */
@@ -3639,7 +3775,7 @@ console.log('PWA sürümü (dist/pwa)');
   await seedName(ctx);
   await ctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -3675,7 +3811,8 @@ console.log('PWA sürümü (dist/pwa)');
   check(man.name === 'Demir Şafak' && man.display === 'fullscreen' && man.orientation === 'landscape' && man.lang === 'tr', `Manifest: ${man.name}, ${man.display}, ${man.orientation}`);
   check(man.start === BASE, `Başlangıç adresi sitenin kökü (${man.start})`);
   await page.waitForFunction(() => !['idle', 'loading'].includes(window.__game.physics.status), null, { timeout: 60000, polling: 200 }).catch(() => {});
-  check((await page.evaluate(() => window.__game.physics.status)) === 'ready' && swList.includes('vendor/rapier.js'), 'PWA: fizik motoru yüklendi, çevrimdışı önbellek listesinde (vendor/rapier.js)');
+  const phys = await page.evaluate(() => ({ status: window.__game.physics.status, simd: window.__game.physics.simd }));
+  check(phys.status === 'ready' && phys.simd && swList.includes('vendor/rapier-simd.js') && !swList.includes('vendor/rapier.js'), 'PWA: fizik motoru (Rapier SIMD) yüklendi, çevrimdışı önbellek listesinde (vendor/rapier-simd.js; düz derleme ilk kullanımda)');
   check(man.sizes.length >= 3 && man.sizes.every((s) => s.want === s.got) && man.sizes.some((s) => s.purpose === 'maskable'), `Simgeler doğru boyutta (${man.sizes.map((s) => `${s.got} ${s.purpose}`).join(', ')})`);
 
   // Hizmet çalışanı: açılış bitince kaydolur, tüm oyun dosyalarını önbelleğe alır ve sayfayı devralır
@@ -3775,7 +3912,7 @@ if (run('app')) {
   console.log('Mağaza uygulaması (dist/app)');
   // Capacitor sayfayı https://localhost köküne koyar: burada da kökten sunulur
   const site = join(root, 'dist/app');
-  // Capacitor'ın yerel sunucusu .js'yi JavaScript türüyle verir (fizik motoru vendor/rapier.js modül olarak yüklenir)
+  // Capacitor'ın yerel sunucusu .js'yi JavaScript türüyle verir (fizik motoru vendor/rapier-simd.js modül olarak yüklenir)
   const AMIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.js': 'text/javascript', ...MIME };
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -3793,7 +3930,7 @@ if (run('app')) {
   await seedName(ctx);
   await ctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -3824,7 +3961,7 @@ if (run('app')) {
   });
   check(a.pwa === null && !a.manifest && a.app && a.native, 'Uygulama sürümü: manifest ve hizmet çalışanı yok, geri tuşu bağlı (body.app)');
   await page.waitForFunction(() => !['idle', 'loading'].includes(window.__game.physics.status), null, { timeout: 60000, polling: 200 }).catch(() => {});
-  check((await page.evaluate(() => window.__game.physics.status)) === 'ready', 'Uygulamada fizik motoru yerel dosyadan yüklendi (vendor/rapier.js)');
+  check((await page.evaluate(() => window.__game.physics.status)) === 'ready', 'Uygulamada fizik motoru yerel dosyadan yüklendi (vendor/rapier-simd.js)');
   check(a.font, 'Yazı tipleri uygulamanın içinden yüklendi (fonts/fonts.css)');
   check(outside.length === 0, `Açılışta dışarıya istek yok (${outside.slice(0, 3).join(', ') || 'yok'})`);
   check(/AK-74 Poyraz/.test(a.next) && /D-50 Kartal/.test(a.next) && !/Zenitco|Desert/.test(a.next), `Mağaza sürümünde kurgusal silah adları (${a.next})`);
@@ -3912,7 +4049,7 @@ if (run('profile')) {
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -4046,7 +4183,7 @@ if (run('online')) {
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -4494,7 +4631,7 @@ if (run('netplay')) {
     cards: [...document.querySelectorAll('#mhVoteGrid .mhVoteCard')].map((c) => c.dataset.map),
     left: window.__game.net?.voteLeft || 0,
   }));
-  check(vote0.end && vote0.cards.length === 14 && vote0.cards.includes('municipality') && vote0.cards.includes('railyard') && vote0.left > 5, `Maç sonu oylaması: ${vote0.cards.length} harita kartı, ${Math.round(vote0.left)} sn (maç ${before.map} haritasındaydı)`);
+  check(vote0.end && vote0.cards.length === JSON.parse(readFileSync(join(root, 'src/data/modes.json'), 'utf8')).matchmaking.maps.length && vote0.cards.includes('municipality') && vote0.cards.includes('railyard') && vote0.left > 5, `Maç sonu oylaması: ${vote0.cards.length} harita kartı, ${Math.round(vote0.left)} sn (maç ${before.map} haritasındaydı)`);
   // Kalıcı istatistik: sonuç kartında kazanılan çevrim içi XP ve rütbe (sunucu maç sonunda yazar)
   await until(A, () => !document.getElementById('mhEndXp').hidden, null, 15000).catch(() => {});
   const xpLine = await A.evaluate(() => (document.getElementById('mhEndXp').hidden ? '' : document.getElementById('mhEndXp').textContent));
@@ -4539,7 +4676,7 @@ if (run('netplay')) {
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -4551,7 +4688,7 @@ if (run('netplay')) {
   await online(mp);
   await mp.tap('#btnOnline');
   await mp.tap('.ppMode[data-mode="dm"]');
-  await mp.tap('#btnPartyFind');
+  await mp.tap('.olGo'); // çevrim içi lobi düzeninde eski düğme gizli, büyük MAÇ ARA ona basar
   await until(mp, () => window.__game.state === 'playing' && window.__game.net?.me.alive, null, 120000);
   // Telefonda teçhizat paneli ekrana sığar; tek insan HAZIRIM deyince maç hemen başlar
   await until(mp, () => !document.getElementById('mhPrep').hidden, null, 30000).catch(() => {});
@@ -4708,7 +4845,7 @@ if (run('comp')) {
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }
@@ -4720,7 +4857,7 @@ if (run('comp')) {
   await online(mp);
   await mp.tap('#btnOnline');
   await mp.tap('.ppMode[data-mode="competitive"]');
-  await mp.tap('#btnPartyFind');
+  await mp.tap('.olGo'); // çevrim içi lobi düzeninde eski düğme gizli
   await until(mp, () => window.__game.state === 'playing' && window.__game.net?.welcome.mode === 'competitive', null, 120000);
   // İz: görülen evreler ve menünün durumu (denetim başarısızsa yazılır)
   await mp.evaluate(() => {
@@ -4840,7 +4977,7 @@ if (run('coop')) {
   await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await mctx.addInitScript(() => {
     try {
-      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low' }));
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
     } catch {
       /* depolama yok */
     }

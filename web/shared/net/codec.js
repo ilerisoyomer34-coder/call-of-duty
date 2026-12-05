@@ -221,6 +221,8 @@ export function encodeHello(w, h) {
   w.str(h.secondary || '');
   writeMods(w, h.pmods);
   writeMods(w, h.smods);
+  // Protokol 5: oyuncunun operatörü (src/data/operators.json kimliği; ötekiler onu bu askerle görür)
+  w.str(h.op || '');
   return w.bytes();
 }
 
@@ -387,6 +389,7 @@ export function decodeClient(bytes) {
           secondary: r.str(LIMITS.maxStr),
           pmods: readMods(r),
           smods: readMods(r),
+          op: r.str(LIMITS.maxStr),
         };
       case MSG.C_INPUT: {
         const ackTick = r.u32();
@@ -458,6 +461,7 @@ export function encodeRoster(w, players) {
     w.u16(Math.min(65535, p.score));
     w.u16(Math.min(65535, Math.round(p.ping || 0)));
     w.str(p.party || '');
+    w.str(p.op || '');
   }
   return w.bytes();
 }
@@ -812,7 +816,7 @@ export function decodeServer(bytes) {
         const n = r.u8();
         const players = [];
         for (let i = 0; i < n; i++) {
-          players.push({ slot: r.u8(), id: r.str(), name: r.str(), tag: r.u16(), side: r.u8(), flags: r.u8(), kills: r.u16(), deaths: r.u16(), score: r.u16(), ping: r.u16(), party: r.str() });
+          players.push({ slot: r.u8(), id: r.str(), name: r.str(), tag: r.u16(), side: r.u8(), flags: r.u8(), kills: r.u16(), deaths: r.u16(), score: r.u16(), ping: r.u16(), party: r.str(), op: r.str() });
         }
         return { type, players };
       }

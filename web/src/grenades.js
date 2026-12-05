@@ -170,6 +170,13 @@ export class GrenadeSystem {
     return g;
   }
 
+  // Listeden çıkar (geri atış için yerden alınan bomba)
+  remove(nade) {
+    const i = this.list.indexOf(nade);
+    if (i >= 0) this.list.splice(i, 1);
+    nade.mesh.removeFromParent();
+  }
+
   clear() {
     for (const g of this.list) g.mesh.removeFromParent();
     for (const r of this.rockets) r.mesh.removeFromParent();

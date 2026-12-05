@@ -21,6 +21,7 @@ import { buildSoldier, buildEnemyGun, mergeGroup, bakeStatic, ENEMY_GUN_KIND, EN
 import { lowPolyGun, lodAvailable, simplifyGeometry } from './lod.js';
 import { SOLDIER_ANIM, SOLDIER_LOOKS, SOLDIER_HITBOXES, LOBBY, COMMS_CAM } from './config.js';
 import SQUAD_DATA from './data/squad.json' with { type: 'json' };
+import OPERATOR_DATA from './data/operators.json' with { type: 'json' };
 import SUPPORT_DATA from './data/support.json' with { type: 'json' };
 import { clamp, damp, dampAngle, angleDiff, dirToYaw, lerp, smoothstep, rand, Spring } from './util.js';
 
@@ -540,6 +541,8 @@ export async function preloadSoldier() {
 function usedCharacters() {
   const ids = new Set([LOBBY.model]);
   for (const m of [...SQUAD_DATA.members, ...SUPPORT_DATA.members]) if (m.model) ids.add(m.model);
+  // Seçilebilen operatörler (lobi, tim, çevrim içi oyuncular): seçim değişince model yüklü olsun
+  for (const o of OPERATOR_DATA.operators) if (o.model) ids.add(o.model);
   for (const st of Object.values(COMMS_CAM.studio || {})) if (st.model) ids.add(st.model);
   for (const look of Object.values(SOLDIER_LOOKS)) if (look.model) ids.add(look.model);
   return ids;

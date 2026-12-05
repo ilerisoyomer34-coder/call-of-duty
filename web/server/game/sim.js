@@ -20,6 +20,7 @@ import { lerp } from '../../shared/sim/math.js';
 import { NavGrid } from '../../shared/sim/nav.js';
 import { validLoadout } from '../../shared/sim/loadout.js';
 import { moddedDef, modsFromIndices, modsKey } from '../../shared/sim/mods.js';
+import { validOperator } from '../../shared/sim/operators.js';
 import { createThrow, stepGrenade, blastFactor, smokeBlocksLine, NADE_KIND } from '../../shared/sim/grenade.js';
 import { STREAKS, earnedAt, strikePlan, strikeFactor, streakFromBits } from '../../shared/sim/streaks.js';
 import { quantizeNade } from '../../shared/net/codec.js';
@@ -155,6 +156,7 @@ export class MatchSim {
       side: this.sided ? info.side : SIDE.NONE,
       bot: !!info.bot,
       party: info.party || '',
+      op: validOperator(info.op), // operatör (görünüm; kurallara etkisi yok)
       connected: !info.bot,
       ready: !!info.bot, // insan C_LOADED gönderince doğar
       prepReady: false, // teçhizat panelinde "hazırım" (C_LOADOUT)

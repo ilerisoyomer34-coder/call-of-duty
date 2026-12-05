@@ -71,7 +71,9 @@ export class PhysicsSystem {
     if (this.status !== 'idle') return this.status === 'ready';
     this.status = 'loading';
     try {
-      const mod = await load();
+      // SIMD derlemesi (daha hızlı) tarayıcı destekliyorsa; yoksa aynı sürümün düz derlemesi
+      this.simd = wasmSimd();
+      const mod = await load(this.simd);
       const R = mod?.default?.init ? mod.default : mod;
       await R.init();
       this.R = R;
@@ -469,6 +471,7 @@ export class PhysicsSystem {
     return {
       status: this.status,
       ready: this.ready,
+      engine: this.R ? `Rapier ${this.R.version?.() || ''}${this.simd ? ' SIMD' : ''}`.trim() : '',
       bodies: this.world ? this.world.bodies.len() : 0,
       statics: this.statics.size,
       ragdolls: this.ragdolls.length,
@@ -477,7 +480,18 @@ export class PhysicsSystem {
   }
 }
 
-// Oyunda: derleme her sürüme uygun virtual:rapier'i verir (bağımsız: gömülü, PWA/uygulama: yerel dosya, Artifact: CDN)
-function defaultLoader() {
-  return import('virtual:rapier').then((m) => m.loadRapier());
+// Oyunda: derleme her sürüme uygun virtual:rapier'i verir (bağımsız: gömülü, PWA/uygulama: yerel dosya, Artifact: CDN);
+// simd doğruysa rapier3d-simd-compat
+function defaultLoader(simd) {
+  return import('virtual:rapier').then((m) => m.loadRapier(simd));
+}
+
+// WebAssembly SIMD desteği: v128 döndüren en küçük modül doğrulanabiliyor mu (wasm-feature-detect'in sınaması)
+const SIMD_PROBE = [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11];
+export function wasmSimd() {
+  try {
+    return typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array(SIMD_PROBE));
+  } catch {
+    return false;
+  }
 }
