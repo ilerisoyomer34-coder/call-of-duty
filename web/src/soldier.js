@@ -1324,6 +1324,15 @@ class SkinnedSoldier {
     return this.gun.localToWorld(out.copy(this.gp.muzzle));
   }
 
+  // Yerde yatan (ölü gibi) askerin kalkması: ölüm klibi ve devrilme kaldırılır (canlandırma)
+  clearDeath() {
+    for (const a of [this.deathA?.back, this.deathA?.forward]) a?.setEffectiveWeight(0);
+    this.idle.setEffectiveWeight(1);
+    this.body.position.set(0, 0, 0);
+    this.body.rotation.set(0, 0, 0);
+    this.root.rotation.set(0, this.root.rotation.y, 0, 'YXZ');
+  }
+
   // Gövdenin ortası (dünya): devrilmiş askerin kan gölü buraya yayılır
   bodyCenter(out) {
     return bonePos(this.bones.Spine1, out);

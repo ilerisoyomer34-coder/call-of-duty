@@ -4,6 +4,7 @@ import { validateName } from '../shared/names.js';
 import { LIMITS } from './limits.js';
 import { makeIpOf } from './config.js';
 import { AiError } from './ai.js';
+import { TtsError } from './tts.js';
 import { levelFromXp, rankFor } from '../src/progression.js';
 
 const DEFAULT_SERVER_NAME = 'Demir Şafak sunucusu';
@@ -12,10 +13,11 @@ import { COOP_LEVEL_IDS } from '../shared/sim/coop.js';
 import { partyCap } from './game/rooms.js';
 
 class HttpError extends Error {
-  constructor(status, code) {
+  constructor(status, code, extra = null) {
     super(code);
     this.status = status;
     this.code = code;
+    this.extra = extra; // yanıta eklenen alanlar (ör. yasağın bitişi)
   }
 }
 
@@ -68,12 +70,17 @@ export const REPORT_REASONS = ['name', 'abuse'];
 // Gövdesi büyük olabilen uçlar (yapay zekâ telsizi oyun durumunu ve sohbet belleğini taşır)
 const BODY_LIMITS = { '/api/ai/radio': LIMITS.aiBodyBytes };
 
-export function createApi({ store, hub, parties, limiter, config, log, rooms, matchmaker, ai = null }) {
+export function createApi({ store, hub, parties, limiter, config, log, rooms, matchmaker, ai = null, tts = null }) {
   const ipOf = makeIpOf(config);
   const limit = (key, rule) => {
     if (!limiter.allow(key, rule.max, rule.windowMs)) throw new HttpError(429, 'rate_limited');
   };
   // Geçersiz belirteç IP başına sayılır: belirteç tahmini (kaba kuvvet) sınırdan sonra hiç denenmez
+  // Takım arkadaşı öldürme yasağı süren oyuncu (server/db.js → banOf): 403 + bitiş zamanı (istemci kalan süreyi yazar)
+  const noBan = (id) => {
+    const b = store.banOf(id);
+    if (b) throw new HttpError(403, 'banned', { until: b.until });
+  };
   const auth = (req) => {
     const failKey = `af:${ipOf(req)}`;
     if (limiter.count(failKey, LIMITS.authFail.windowMs) >= LIMITS.authFail.max) throw new HttpError(429, 'rate_limited');
@@ -298,11 +305,13 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
     'POST /api/party/campaign': async (req, body) => {
       const p = auth(req);
       limit(`r:${p.id}`, LIMITS.room);
+      noBan(p.id);
       const level = str(body.level);
       if (!COOP_LEVEL_IDS.includes(level)) throw new HttpError(400, 'bad_level');
       const party = parties.partyOf(p.id);
       if (party && party.leader !== p.id) throw new HttpError(409, 'not_leader');
       const members = (party ? party.members.filter((m) => m === p.id || hub.isOnline(m)) : [p.id]).slice(0, partyCap('campaign'));
+      for (const m of members) noBan(m);
       for (const m of members) matchmaker.cancel(m);
       const room = rooms.create('campaign', 'campaign', null, level);
       room.reserve(members, party ? party.id : '', SIDE.BLUE);
@@ -314,6 +323,9 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
       const p = auth(req);
       limit(`m:${p.id}`, LIMITS.room);
       const mode = str(body.mode) || parties.partyOf(p.id)?.mode || '';
+      // Takım arkadaşı öldürme yasağı: oyuncu ya da takımındaki biri yasaklıysa eşleşmeye girilmez
+      noBan(p.id);
+      for (const m of parties.partyOf(p.id)?.members || []) noBan(m);
       const r = matchmaker.enqueue(p.id, mode);
       if (r.error) throw new HttpError(409, r.error);
       return r;
@@ -321,6 +333,21 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
     'POST /api/match/cancel': async (req) => matchmaker.cancel(auth(req).id),
     // Yapay zekâlı telsiz (server/ai.js): oyuncunun cümlesi + oyun durumu → { speaker, reply, actions }. Her istek
     // sunucu sahibinin API hesabından harcadığı için oyuncu başına dakikalık/günlük ve sunucu geneli sınır var
+    // Trendyol-TTS: telsiz satırının sesi (WAV). Belirteçli, oyuncu ve sunucu başına sınırlı, satır uzunluğu sınırlı
+    'POST /api/tts': async (req, body) => {
+      const p = auth(req);
+      if (!tts?.available) throw new HttpError(503, 'tts_off');
+      limit(`tts:${p.id}`, LIMITS.tts);
+      if (!limiter.allow('tts:*', LIMITS.ttsGlobal.max, LIMITS.ttsGlobal.windowMs)) throw new HttpError(429, 'tts_busy');
+      const text = str(body.text).trim();
+      if (!text || text.length > LIMITS.ttsTextMax) throw new HttpError(400, 'bad_text');
+      try {
+        return { __binary: await tts.speak(str(body.speaker), text), type: 'audio/wav' };
+      } catch (e) {
+        if (e instanceof TtsError) throw new HttpError(e.code === 'bad_speaker' ? 400 : 503, e.code);
+        throw e;
+      }
+    },
     'POST /api/ai/radio': async (req, body) => {
       const p = auth(req);
       if (!ai?.available) throw new HttpError(503, 'ai_off');
@@ -349,6 +376,7 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
       serverId: store.serverId,
       name: config.serverName || DEFAULT_SERVER_NAME,
       ai: !!ai?.available,
+      tts: !!tts?.available,
       key: store.publicKey,
       proof: store.proveIdentity(url.searchParams.get('c')) || '',
     }),
@@ -397,9 +425,20 @@ export function createApi({ store, hub, parties, limiter, config, log, rooms, ma
     if (!fn) return send(404, { error: 'no_route' });
     try {
       const body = req.method === 'POST' || req.method === 'PATCH' ? await readBody(req, BODY_LIMITS[url.pathname]) : {};
-      send(200, await fn(req, body, url));
+      const out = await fn(req, body, url);
+      // İkili cevap (Trendyol-TTS sesi)
+      if (out && out.__binary) {
+        const h = { 'content-type': out.type, 'cache-control': 'private, max-age=86400', ...SECURITY_HEADERS };
+        if (origin && originOk(origin)) {
+          h['access-control-allow-origin'] = origin;
+          h.vary = 'Origin';
+        }
+        res.writeHead(200, h);
+        return res.end(out.__binary);
+      }
+      send(200, out);
     } catch (e) {
-      if (e instanceof HttpError) send(e.status, { error: e.code });
+      if (e instanceof HttpError) send(e.status, { error: e.code, ...(e.extra || {}) });
       else {
         log('api hatası', req.method, logSafe(url.pathname), logSafe(e?.message));
         send(500, { error: 'server' });

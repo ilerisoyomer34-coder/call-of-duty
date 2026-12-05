@@ -2,7 +2,9 @@
 // Oyun ızgarası zemini y = 0 sayar (gezinme ağı da öyle); bu yüzden uçuş güvertesi y = 0'a oturtulur, gövde
 // görünüşte aşağı uzanır, deniz güvertenin altında çizilir. Model üçgenleri 1 m'lik ızgaraya taranır:
 //   güverte hücresi (üst yüzey güverte yüksekliğinde) → yürünür; yüksek hücre (ada, silah, kule) → kutu;
-//   güverteye komşu boş hücre → görünmez korkuluk duvarı (denize düşülmez).
+//   güverteye komşu boş hücre → bel hizasında küpeşte (0,6 m: yürüyerek geçilmez, gezinme ağı engel sayar ki
+//   yapay zekâ denize yürümesin; oyuncu atlayarak aşar ve denize düşer — kullanıcı isteği);
+//   y = 0 zemini yalnız güvertede (floor dikdörtgenleri; dışarısı deniz, düşülür).
 // Çıktı src/maps/<id>Deck.json (Node ve tarayıcı aynı kutuları kurar). Kullanım: node tools/make-deck.mjs kiev [--check]
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -17,7 +19,7 @@ const PROPS = JSON.parse(readFileSync(join(root, 'src/propAssets.json'), 'utf8')
 const info = PROPS[id];
 const CELL = 1;
 const DECK_TOL = 0.75; // güverte sayılan üst yüzey farkı (m)
-const WALL_H = 3; // korkuluk duvarı (görünmez)
+const WALL_H = 0.6; // küpeşte (görünmez; zıplama ~0,77 m aşar, adım 0,45 m aşamaz)
 const MAX_H = 40;
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
@@ -167,6 +169,25 @@ for (const type of ['high', 'wall']) {
     boxes.push([r(x0 + ix + w / 2), r(z0 + iz + h / 2), w, h, type === 'high' ? r(Math.min(MAX_H, ht)) : WALL_H, type === 'wall' ? 1 : 0]);
   }
 }
+// Zemin (y = 0) olan hücreler: yürünen güverte + üstünde kutu olan yüksek hücreler; dikdörtgenlere birleşir
+const isFloor = (i) => walk(i) || (kind[i] === 2 && used[i] === 1);
+const fused = new Uint8Array(W * H);
+const floor = [];
+for (let i = 0; i < W * H; i++) {
+  if (!isFloor(i) || fused[i]) continue;
+  const ix = i % W;
+  const iz = (i / W) | 0;
+  const ok = (j) => isFloor(j) && !fused[j];
+  let w = 1;
+  while (ix + w < W && ok(iz * W + ix + w)) w++;
+  let h = 1;
+  grow: while (iz + h < H) {
+    for (let k = 0; k < w; k++) if (!ok((iz + h) * W + ix + k)) break grow;
+    h++;
+  }
+  for (let dz = 0; dz < h; dz++) for (let k = 0; k < w; k++) fused[(iz + dz) * W + ix + k] = 1;
+  floor.push([x0 + ix, z0 + iz, x0 + ix + w, z0 + iz + h]);
+}
 let wx0 = Infinity;
 let wx1 = -Infinity;
 let wz0 = Infinity;
@@ -184,6 +205,7 @@ const out = {
   walkCells: bestN,
   walkBounds: [wx0, wz0, wx1, wz1],
   boxes,
+  floor,
 };
 const file = join(root, `src/maps/${id}Deck.json`);
 const text = `${JSON.stringify(out)}\n`;
@@ -193,4 +215,4 @@ if (CHECK) {
     process.exit(1);
   }
 } else writeFileSync(file, text);
-console.log(`${id}: güverte ${deckY} m, ${bestN} yürünür hücre, ${boxes.length} kutu (${boxes.filter((b) => b[5]).length} korkuluk), alan ${wx1 - wx0}×${wz1 - wz0} m`);
+console.log(`${id}: güverte ${deckY} m, ${bestN} yürünür hücre, ${boxes.length} kutu (${boxes.filter((b) => b[5]).length} küpeşte), ${floor.length} zemin dikdörtgeni, alan ${wx1 - wx0}×${wz1 - wz0} m`);

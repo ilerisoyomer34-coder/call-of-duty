@@ -11,11 +11,13 @@ import { Hub } from './hub.js';
 import { PartyManager } from './party.js';
 import { RateLimiter } from './ratelimit.js';
 import { LIMITS } from './limits.js';
+import { ONLINE } from '../src/config.js';
 import { createApi, logSafe } from './api.js';
 import { RoomManager, Matchmaker, MM } from './game/rooms.js';
 import { createGameGateway } from './game/gateway.js';
 import { computeBuildHash } from './game/buildhash.js';
 import { createAiRadio } from './ai.js';
+import { createTts } from './tts.js';
 
 export async function startServer(overrides = {}) {
   const config = { ...loadConfig(), ...overrides };
@@ -31,15 +33,29 @@ export async function startServer(overrides = {}) {
   if (config.timeLimitSec) ruleOverrides.timeLimit = config.timeLimitSec;
   if (Object.keys(config.compRounds || {}).length || Object.keys(config.compBomb || {}).length) ruleOverrides.compOverrides = { rounds: config.compRounds || {}, bomb: config.compBomb || {} };
   // Maç sonu: insanların sonucu kalıcı istatistiğe (çevrim içi rütbe, geçmiş: GET /api/stats)
-  const onResults = (list) => {
-    for (const { id, record } of list) store.recordMatch(id, record);
+  // Takım arkadaşı öldürme yasağı (CS2 gibi; ONLINE.friendlyFire): maç sonunda ya da maçtan çıkarken sınırı
+  // aşan oyuncu artan süreyle eşleşmeye giremez; oyuncuya bildirim gider
+  const FF = ONLINE.friendlyFire;
+  const banTeamKiller = (id) => {
+    const b = store.teamkillBan(id, FF.banMinutes);
+    if (!b) return;
+    log('takım arkadaşı öldürme yasağı', logSafe(id), `${b.minutes} dk (${b.strikes}. kez)`);
+    hub.send(id, { t: 'notification', n: store.notify(id, 'teamkill_ban', id, { until: b.until, minutes: b.minutes, strikes: b.strikes }) });
   };
-  const rooms = new RoomManager({ log, secret: config.serverSecret || randomBytes(16).toString('hex'), overrides: ruleOverrides, onResults });
+  const onResults = (list) => {
+    for (const { id, record } of list) {
+      store.recordMatch(id, record);
+      if ((record.teamKills || 0) >= FF.banAt) banTeamKiller(id);
+    }
+  };
+  const rooms = new RoomManager({ log, secret: config.serverSecret || randomBytes(16).toString('hex'), overrides: ruleOverrides, onResults, onTeamKiller: banTeamKiller });
   const matchmaker = new Matchmaker({ rooms, hub, parties, log, searchSec: config.searchSec ?? MM.searchSec });
   const buildHash = config.buildCheck ? computeBuildHash() : '';
   // Yapay zekâlı telsiz: anahtar ortamdan (testler sahte istemci verir: config.aiClient)
   const ai = await createAiRadio({ config, log, client: config.aiClient || null });
-  const api = createApi({ store, hub, parties, limiter, config, log, rooms, matchmaker, ai });
+  // Trendyol-TTS: sanal ortamın python'u verilmişse (Sesleri-Uret yazar) canlı seslendirme
+  const tts = createTts({ config, log });
+  const api = createApi({ store, hub, parties, limiter, config, log, rooms, matchmaker, ai, tts });
   const http = createHttp((req, res) => api.handle(req, res));
   // Yavaş istek saldırısı (başlığı/gövdeyi damla damla gönderip bağlantıları tutmak) zaman aşımıyla kesilir
   http.headersTimeout = LIMITS.headersTimeoutMs;
@@ -167,6 +183,7 @@ export async function startServer(overrides = {}) {
       matchmaker.close();
       rooms.closeAll();
       game.close();
+      tts?.close();
       parties.closeAll();
       hub.closeAll();
       wss.close();

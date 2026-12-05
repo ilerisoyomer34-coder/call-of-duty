@@ -89,6 +89,15 @@ CREATE TABLE IF NOT EXISTS match_history (
   xp INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS match_history_player ON match_history (player_id, id);
+-- Takım arkadaşı öldürme yasağı (dost ateşi, ONLINE.friendlyFire): bir maçta banAt kadar takım arkadaşı öldüren
+-- oyuncu artan süreyle eşleşmeye ve kampanya odasına giremez; strikes kaçıncı yasak olduğunu tutar
+CREATE TABLE IF NOT EXISTS bans (
+  player_id TEXT PRIMARY KEY,
+  until INTEGER NOT NULL,
+  strikes INTEGER NOT NULL DEFAULT 0,
+  reason TEXT NOT NULL DEFAULT 'teamkill',
+  updated INTEGER NOT NULL DEFAULT 0
+);
 -- Sunucunun kendi kalıcı değerleri (serverId: bir kez üretilir, veritabanı yaşadıkça aynı kalır)
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
@@ -160,6 +169,9 @@ export class Store {
       trimHistory: q('DELETE FROM match_history WHERE player_id = ? AND id NOT IN (SELECT id FROM match_history WHERE player_id = ? ORDER BY id DESC LIMIT ?)'),
       delStatsOf: q('DELETE FROM stats WHERE player_id = ?'),
       delHistoryOf: q('DELETE FROM match_history WHERE player_id = ?'),
+      getBan: q('SELECT until, strikes, reason FROM bans WHERE player_id = ?'),
+      putBan: q('INSERT INTO bans (player_id, until, strikes, reason, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(player_id) DO UPDATE SET until = excluded.until, strikes = excluded.strikes, reason = excluded.reason, updated = excluded.updated'),
+      delBanOf: q('DELETE FROM bans WHERE player_id = ?'),
       getMeta: q('SELECT value FROM meta WHERE key = ?'),
       setMeta: q('INSERT INTO meta (key, value) VALUES (?, ?)'),
     };
@@ -369,6 +381,23 @@ export class Store {
     return this.stats(id);
   }
 
+  // Süren maç yasağı ({ until, strikes, reason }) ya da null
+  banOf(id, now = Date.now()) {
+    const b = this.q.getBan.get(id);
+    return b && b.until > now ? { until: b.until, strikes: b.strikes, reason: b.reason } : null;
+  }
+
+  // Takım arkadaşı öldürme yasağı: her yeni yasak bir öncekinden uzun (minutes listesi, sonuncusu tekrar eder).
+  // Süren yasağın üstüne eklenmez, bitişi yenisiyle değişir
+  teamkillBan(id, minutes, now = Date.now()) {
+    if (!this.q.byId.get(id)) return null;
+    const strikes = (this.q.getBan.get(id)?.strikes || 0) + 1;
+    const min = minutes[Math.min(strikes, minutes.length) - 1];
+    const until = now + min * 60000;
+    this.q.putBan.run(id, until, strikes, 'teamkill', now);
+    return { until, strikes, minutes: min };
+  }
+
   // Toplamlar (hiç maç yoksa sıfırlar) ve son maçlar
   stats(id) {
     const s = this.q.getStats.get(id);
@@ -390,6 +419,7 @@ export class Store {
       this.q.delReportsBy.run(id);
       this.q.delStatsOf.run(id);
       this.q.delHistoryOf.run(id);
+      this.q.delBanOf.run(id);
       const r = this.q.delPlayer.run(id);
       this.db.exec('COMMIT');
       return r.changes > 0;

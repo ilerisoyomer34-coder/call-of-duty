@@ -4,8 +4,11 @@
 // Her satırın başında ve sonunda bas-konuş cızırtısı, konuşma boyunca hafif parazit (audio.js → radio kanalı).
 // Oyun sesi kapalıyken de duyulur (kullanıcı isteği: telsiz sesli gelsin); kendi anahtarı ve düzeyi Ayarlar'da.
 // Komutanın kendi sözü okunmaz. Saf yardımcılar (sayable, profileFor, rankVoices) testte denenir.
+// Önce Trendyol-TTS sesi denenir (voiceClips.js): pakette hazır dosya, yoksa bağlı sunucunun canlı seslendirmesi;
+// ikisi de yoksa ya da gelmezse tarayıcının Türkçe sesi.
 import SQUAD from './data/squad.json' with { type: 'json' };
 import { RADIO_VOICE as RV } from './config.js';
+import { speakerKey, clipPath, clipCount, voiceHash } from './voiceClips.js';
 
 export const speechSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 
@@ -85,8 +88,13 @@ export class RadioVoice {
     }
   }
 
+  // Hazır ya da sunucudan gelen insan sesi kullanılabilir mi (Trendyol-TTS)
+  get neural() {
+    return clipCount() > 0 || !!this.game.social?.ttsReady;
+  }
+
   get enabled() {
-    return this.supported && this.game.settings.radioVoice !== false;
+    return (this.supported || this.neural) && this.game.settings.radioVoice !== false;
   }
 
   get speaking() {
@@ -109,11 +117,11 @@ export class RadioVoice {
   // who: ekrandaki konuşan ("Alfa-2 Kaya", "YUVA"); kind: telsiz satırının türü. force: ayar kapalıyken de oku
   // (sesli soruya cevap). urgent: okunanı keser, sıranın başına geçer
   say(who, text, { kind = null, urgent = false, force = false } = {}) {
-    if (!this.supported || kind === 'player') return false;
+    if (kind === 'player' || (!this.supported && !this.neural)) return false;
     if (!this.enabled && !force) return false;
     const line = sayable(text);
     if (!line) return false;
-    const item = { text: line, profile: profileFor(who, kind), urgent: !!urgent, who };
+    const item = { text: line, profile: profileFor(who, kind), urgent: !!urgent, who, speaker: speakerKey(who, kind), speech: false };
     if (urgent) {
       this.queue.unshift(item);
       if (this.current) this.stopCurrent();
@@ -134,6 +142,18 @@ export class RadioVoice {
     const item = this.queue.shift();
     if (!item) {
       this.emit();
+      return;
+    }
+    // Trendyol-TTS: hazır dosya ya da sunucu; gelmezse satır tarayıcı sesine düşer (item.speech)
+    if (!item.speech) {
+      const path = clipPath(item.speaker, item.text);
+      if (path || this.game.social?.ttsReady) {
+        this.playAudio(item, path);
+        return;
+      }
+    }
+    if (!this.supported) {
+      this.next();
       return;
     }
     let u;
@@ -173,14 +193,81 @@ export class RadioVoice {
     this.emit();
   }
 
+  // İnsan sesi (Trendyol-TTS): tamponu yükle/çöz, telsiz süzgeciyle çal; olmazsa tarayıcı sesine düş
+  playAudio(item, path) {
+    const g = this.game;
+    const cur = { who: item.who, endAt: performance.now() + (RV.ttsTimeoutSec + 2) * 1000, clip: null, ctl: null };
+    this.current = cur;
+    g.audio.radioKey?.(true);
+    g.audio.radioHiss?.(true);
+    this.emit();
+    const fail = () => {
+      if (this.current !== cur) return;
+      this.current = null;
+      g.audio.radioHiss?.(false);
+      item.speech = true;
+      this.queue.unshift(item);
+      this.next();
+    };
+    this.loadBuffer(item, path, cur).then((buf) => {
+      if (this.current !== cur) return;
+      if (!buf) return fail();
+      cur.endAt = performance.now() + (buf.duration + 1.5) * 1000;
+      cur.clip = g.audio.playRadioClip(buf, g.settings.radioVolume ?? 1, () => this.finish(cur));
+      if (!cur.clip) fail();
+    }, fail);
+  }
+
+  async loadBuffer(item, path, cur) {
+    const key = `${item.speaker}|${voiceHash(item.text)}`;
+    const cache = (this.buffers ||= new Map());
+    if (cache.has(key)) {
+      const b = cache.get(key);
+      cache.delete(key);
+      cache.set(key, b); // en son kullanılan sona
+      return b;
+    }
+    let bytes;
+    // assets.js yalnız tarayıcıda (Node testleri bu modülü three'siz yükler)
+    if (path) bytes = await (await import('./assets.js')).readBinary(path);
+    else {
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      cur.ctl = ctl;
+      const timer = setTimeout(() => ctl?.abort(), RV.ttsTimeoutSec * 1000);
+      try {
+        bytes = await this.game.social.tts(item.speaker, item.text, ctl?.signal);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    const buf = await this.game.audio.decode(bytes);
+    cache.set(key, buf);
+    while (cache.size > RV.clipCache) cache.delete(cache.keys().next().value);
+    return buf;
+  }
+
+  finish(cur) {
+    if (this.current !== cur) return;
+    this.current = null;
+    this.game.audio.radioKey?.(false);
+    this.game.audio.radioHiss?.(false);
+    this.gapT = RV.gapSec;
+    this.emit();
+  }
+
   stopCurrent() {
     const cur = this.current;
     if (!cur) return;
     this.current = null;
-    try {
-      speechSynthesis.cancel();
-    } catch {
-      /* yok */
+    if (cur.clip || cur.ctl || cur.u === undefined) {
+      cur.clip?.stop();
+      cur.ctl?.abort();
+    } else {
+      try {
+        speechSynthesis.cancel();
+      } catch {
+        /* yok */
+      }
     }
     this.game.audio.radioHiss?.(false);
   }

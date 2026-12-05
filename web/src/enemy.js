@@ -256,6 +256,8 @@ export class Enemy {
     this.dead = true;
     this.aiState = 'dead';
     this.anim.deathT = 0;
+    // Yere yığılma sesi (bedenin yere değdiği ana denk gelsin diye gecikmeli)
+    if (!this.robot) setTimeout(() => g.audio?.bodyFall?.(this.pos), 450);
     this.throwAnim = null; // yarım kalan atış: bomba çıkmaz
     this.hasToken = false;
     if (this.cover) this.cover.taken = null;

@@ -63,3 +63,7 @@ web/dist/index.html
 SourceAssets/Characters/swat_jeandiz/original/
 SourceAssets/Characters/milsuit_danlyvostok/original/
 SourceAssets/Characters/fullgear_danlyvostok/original/
+# Trendyol-TTS (Sesleri-Uret): Python sanal ortamı, konuşmacı örnek sesleri, sunucunun canlı ses önbelleği
+web/tools/tts/.venv/
+web/tools/tts/refs/
+web/server/data/tts-cache/

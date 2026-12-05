@@ -134,6 +134,18 @@ export const ONLINE = {
   chat: { maxLen: 120, perSec: 1, burst: 3, keep: 7, fadeSec: 8, markSec: 4, markMax: 3, markWindowSec: 5, markRange: 150, markDoubleSec: 0.35, markShown: 12 },
   // El bombası ve sis (shared/sim/grenade.js; sunucu yetkili, istemci aynı yörüngeyi çizer). Her doğuşta frag/smoke
   // kadar; atış GRENADE ile aynı his (hız, yukarı itiş, oyuncu hızının payı), pişirme yok (fitil sabit)
+  // Dost ateşi (kullanıcı isteği "CS2'deki gibi kendi oyuncunu vurur ve öldürebilsin", server/game/sim.js): takım
+  // arkadaşı mermiden, bıçaktan ve patlamadan hasar alır (çarpanla). Botların atışı takım arkadaşına işlemez
+  // (yapay zekâ yanlışlıkla arkadaşını vurmasın). Takım arkadaşını öldürmek puan düşürür; bir maçta banAt kadar
+  // takım arkadaşı öldüren oyuncu maç bitince (ya da maçtan çıkınca) artan süreyle maç yasağı alır (server/db.js).
+  friendlyFire: {
+    enabled: true,
+    bulletMult: 0.5, // takım arkadaşına mermi/bıçak hasarı
+    blastMult: 0.5, // el bombası (seri ödülleri takım arkadaşına hiç işlemez)
+    teamKillScore: -100,
+    banAt: 3,
+    banMinutes: [30, 1440, 10080], // 1. yasak 30 dk, 2. 24 saat, 3. ve sonrası 7 gün
+  },
   nades: {
     fragCount: 1, // doğuşta el bombası
     smokeCount: 1, // doğuşta sis bombası
@@ -1241,6 +1253,39 @@ export const GRENADE = {
   cookable: true,
 };
 
+// Mermi delmesi (kullanıcı isteği "attığımız her yerden geçsin o kalitede olsun", CS2'deki gibi;
+// shared/sim/penetration.js, tek oyunculu weapons.js → trace, çevrim içi server/game/sim.js → trace):
+// mermi bir çarpıştırıcıya girince içinden geçeceği kalınlık ölçülür; yüzeyin dayanabileceği kalınlıktan (maxThick,
+// silahın delme gücüyle büyür) inceyse öbür yandan çıkar, hasarı kalınlıkla düşer. Kum, kum torbası ve toprak
+// mermiyi tutar (siper), zemin geçilmez. En çok maxLayers katman.
+export const PENETRATION = {
+  maxLayers: 2,
+  surfaces: {
+    wood: 1.3, // sandık, ahşap kulübe
+    glass: 0.3,
+    metal: 0.16, // sac, kapı, araç gövdesi (konteyner dolu kutu: geçilmez)
+    concrete: 0.3, // ince bölme duvar
+    snow: 1.0,
+  },
+  powerBase: 0.6, // delme gücü = powerBase + powerScale × silahın zırh delmesi (0–1)
+  powerScale: 0.8,
+  minMult: 0.12, // bunun altında kalan mermi durur
+  exitLoss: 0.85, // her çıkışta ek kayıp
+};
+
+// Geri tepme sarsıntısı (kullanıcı isteği "geri tepmelerde sarsılsın"): her atışta kameraya kısa yaylı darbe
+// (yukarı kalkış, yan yatma, geriye itilme) + silahın recoil.shake'i kadar titreşim. Darbe silahın shake değeriyle
+// ölçeklenir (keskin nişancı ve pompalı sert, taramalı hafif); nişanda azalır; Ayarlar → Kamera sarsıntısı kapalıyken %15.
+export const RECOIL_PUNCH = {
+  pitchDeg: 2.2, // shake 1'de kameranın yukarı darbesi (derece)
+  rollDeg: 2.6, // yan yatma (işaret rastgele)
+  back: 0.045, // kameranın geriye itilmesi (m)
+  adsMult: 0.55, // nişanda
+  stiffness: 260,
+  damping: 22,
+  impulse: 30, // darbe hızı çarpanı: bu yayda tepe ≈ genlik × shake
+};
+
 // Nişangâhın üstündeki düşman adı (aimTag.js; adlar data/enemyNames.json)
 export const AIM_TAG = {
   maxDist: 70, // bu uzaklıktan ötedeki askerin adı yazılmaz (m)
@@ -1496,6 +1541,30 @@ export const EXTRACT = {
   nextDelay: 6, // bölüm kartında sonraki bölüme geçiş geri sayımı (s)
 };
 
+// İçine binilen tahliye helikopteri (heliFlight.js; kullanıcı isteği: pilot ya da kapı nişancısı, tercihe bağlı)
+export const HELI = {
+  pitchMin: -1.2,
+  pitchMax: 0.45,
+  clearance: 2.2, // altındaki yüzeyden en az bu kadar yüksek (iniş takımı)
+  ceiling: 90,
+  exitMargin: 25, // harita sınırının bu kadar dışına çıkınca görev biter
+  leaveSec: 9, // yapay zekâ pilotu uzaklaşmaya başladıktan sonra görev biter
+  tiltPerMs: 0.012, // ileri hız başına burun eğimi (rad / m/s)
+  bankPerMs: 0.02,
+  chaseDist: 16, // pilot kamerası: arkadan uzaklık ve yükseklik
+  chaseHeight: 4,
+  // Yapay zekâ pilotu (nişancı koltuğundayken): kalk, dön, uzaklaş
+  auto: { alt: 26, orbitR: 42, orbitSpeed: 13, orbitSec: 28, speed: 16, leaveSpeed: 30, accel: 1.6, turnRate: 0.9 },
+  // Oyuncu pilot: hız komutu (m/s), dönüş hızı (rad/s)
+  pilot: { speed: 24, boost: 1.6, climb: 9, accel: 1.8, turnRate: 1.6 },
+  // Kapı makinelisi (oyuncu): kapı yayı ±arc rad
+  gun: { rpm: 1500, damage: 38, errDeg: 0.8, range: 240, arc: 1.45, shake: 0.08 },
+  // Pilotken kapıdaki Alfa askeri
+  aiGun: { interval: 0.9, burst: 4, damage: 22, errDeg: 1.6, range: 140 },
+  // Pilot roketleri (burun)
+  rockets: { interval: 0.55, shell: { rocketSpeed: 120, damage: 150, splashRadius: 5.5, splashDamage: 200 } },
+};
+
 // Düşman tankı (tank.js). Zırhı mermi delmez; roket 3 isabette, C4 tek başına imha eder
 export const TANK = {
   hp: 1000,
@@ -1665,6 +1734,12 @@ export const RADIO_VOICE = {
     system: { pitch: 1.0, rate: 1.05, slot: 3 },
   },
   hiss: { gain: 0.022, freq: 1900, q: 0.7 }, // konuşma boyunca telsiz paraziti
+  // Trendyol-TTS sesi (voiceClips.js): telsiz bandı, doyma, kazanç; sunucudan canlı seslendirme bekleme sınırı
+  band: [300, 3400],
+  drive: 2.2,
+  clipGain: 0.9,
+  ttsTimeoutSec: 4,
+  clipCache: 48, // çözülmüş ses tamponu (en son kullanılanlar)
   // Eller serbest konuşma kipi (K / KONUŞ): cevap bitince mikrofon yeniden dinler
   talk: { restartSec: 0.35, maxSilent: 6 }, // maxSilent: art arda bu kadar sessiz dinlemeden sonra kip kapanır
 };
@@ -1674,6 +1749,7 @@ export const RADIO_VOICE = {
 export const PHYSICS = {
   gravity: -13, // m/s² — gerçekten biraz güçlü: ceset ve parçalar "süzülmesin"
   step: 1 / 60, // sabit adım (s)
+  solverIterations: 8, // eklem zinciri titremesin (Rapier varsayılanı 4)
   maxSubsteps: 2, // yavaş karede en çok bu kadar adım (fazlası atılır: ceset ve parçalar ağır çekime girer, kare uzamaz)
   ground: { halfSize: 600, depth: 1 }, // y = 0 zemini (çarpışma dünyasındaki düzlemin karşılığı)
   limits: { ragdolls: 6, ragdollsTouch: 3, debris: 20, chunks: 40, chunksTouch: 20 },
@@ -2743,4 +2819,22 @@ export const SURFACES = {
   sandbag: { impact: 'dust', color: 0xa89470, step: 'sand' },
   flesh: { impact: 'blood', color: 0x7a1010, step: 'sand' },
   rock: { impact: 'dust', color: 0x8a7a66, step: 'concrete' },
+  water: { impact: 'dust', color: 0xd9ecf2, step: 'sand' },
+  glass: { impact: 'dust', color: 0xcfe3e8, step: 'concrete' },
+};
+
+// Yankı odaları (audio.js → impulse/setRoom): süre (s), sönüm üssü, tiz sönümü (0 karanlık–1 parlak),
+// ıslak oran, erken yansımalar [s, kazanç]. İç mekân indoor.js'in kutularından
+export const ROOM = {
+  outdoor: { time: 2.2, decay: 3.2, damp: 0.18, wet: 0.32, early: [[0.09, 0.25], [0.21, 0.14], [0.42, 0.08]] },
+  indoor: { time: 0.9, decay: 2.2, damp: 0.42, wet: 0.55, early: [[0.012, 0.5], [0.027, 0.35], [0.045, 0.22]] },
+};
+
+// Gemi güvertesinden denize düşme (maps/carrier.js → buildDeck: World.waterLevel, setFloor)
+export const SEA = {
+  drownAbove: 0.6, // ayak suyun bu kadar üstüne inince boğulur (sıçrama + ölüm)
+  floatBelow: 1.2, // ölü oyuncunun ayağı suyun bu kadar altında durur (bakış su yüzünde)
+  splashBursts: 4,
+  tip: 'Denize düştün. Küpeşteyi atlamak seni gemiden aşağı atar; güvertede kal.',
+  removeBelow: 2, // düşen dost/düşman asker suyun bu kadar altında kaldırılır
 };

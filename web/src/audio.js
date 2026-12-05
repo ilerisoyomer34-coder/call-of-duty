@@ -1,7 +1,7 @@
 // Web Audio ile sentezlenen tüm sesler: silahlar, adımlar, çarpmalar, patlamalar, arayüz, ortam.
 // Harici ses dosyası yok. Ses sınıfı hiyerarşisi: master > sfx / ambient / ui.
 import { clamp, rand } from './util.js';
-import { RADIO_VOICE } from './config.js';
+import { RADIO_VOICE, ROOM } from './config.js';
 
 export class Audio {
   constructor() {
@@ -67,12 +67,55 @@ export class Audio {
     lp.connect(fb);
     fb.connect(d1);
     lp.connect(this.sfx);
+    // Gerçek yankı (evrişim): atış ve patlama kuyrukları açık alanda uzun, seyrek; iç mekânda kısa, yoğun.
+    // Darbe tepkisi kodla üretilir (dosya yok); oda değişince (indoor.js → setRoom) ıslak oran yumuşakça kayar
+    this.reverbOut = ctx.createGain();
+    this.reverbOut.gain.value = ROOM.outdoor.wet;
+    this.reverbOut.connect(this.sfx);
+    this.convolver = ctx.createConvolver();
+    this.convolver.buffer = this.impulse(ROOM.outdoor);
+    this.convolver.connect(this.reverbOut);
+    this.verbIn.connect(this.convolver);
+    this.room = 'outdoor';
     // Paylaşılan beyaz gürültü tamponu
     const len = ctx.sampleRate * 2;
     this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     this.applyVolumes();
+  }
+
+  // Yankı darbe tepkisi: stereo, üstel sönen gürültü; erken yansımalar ve tiz sönümü (hava emilimi)
+  impulse(R) {
+    const ctx = this.ctx;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * R.time));
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        const n = Math.random() * 2 - 1;
+        // Tek kutuplu alçak geçiren: kuyruk ilerledikçe kararır
+        const a = R.damp + (1 - R.damp) * (1 - k);
+        lp = lp + a * (n - lp);
+        d[i] = lp * Math.pow(1 - k, R.decay);
+      }
+      for (const [at, g] of R.early) {
+        const j = Math.floor((at + (ch ? 0.003 : 0)) * ctx.sampleRate);
+        if (j < len) d[j] += g * (ch ? 0.9 : 1);
+      }
+    }
+    return buf;
+  }
+
+  // İç mekân / açık alan (indoor.js her karede söyler; değişince darbe tepkisi yeniden kurulur)
+  setRoom(room) {
+    if (!this.ctx || room === this.room) return;
+    this.room = room;
+    const R = ROOM[room] || ROOM.outdoor;
+    this.convolver.buffer = this.impulse(R);
+    this.reverbOut.gain.setTargetAtTime(R.wet, this.now, 0.15);
   }
 
   // Ses ancak bir dokunuşun/tıklamanın/tuşun içinde başlar: oyun her etkileşimde çağırır (main.js). İlk seferde
@@ -212,6 +255,12 @@ export class Audio {
     const tail = this.noiseBurst(dest, t + 0.01, P.tail * (1 + far), { type: 'lowpass', freq: 700 - far * 300, gain: P.tailGain, attack: 0.02 });
     tail.connect(this.verbIn);
     if (P.mech && !pos) this.noiseBurst(dest, t + 0.03, 0.03, { type: 'bandpass', freq: 3500, q: 4, gain: P.mech });
+    // Oyuncunun kendi atışı: göğse vuran alçak "punch" (yakın mikrofon hissi) ve yankıya güçlü gönderim
+    if (!pos) {
+      this.tone(dest, t, 0.07, { type: 'sine', freq: P.thump * 0.6, freqEnd: 30, gain: P.thumpGain * 0.55, attack: 0.001 });
+      const send = this.noiseBurst(dest, t, 0.05, { type: 'bandpass', freq: 1200, q: 0.8, gain: P.body * 0.5 });
+      send.connect(this.verbIn);
+    }
   }
 
   // Oyuncunun yanından geçen mermi vızıltısı
@@ -220,8 +269,39 @@ export class Audio {
     const t = this.now;
     const dest = this.out(pan);
     dest.gain.value = 0.55;
-    this.noiseBurst(dest, t, 0.14, { type: 'bandpass', freq: 5200, freqEnd: 1200, q: 3, gain: 0.8, attack: 0.01 });
+    // Ses üstü mermi: önce keskin "çat" (şok dalgası), ardından vızıltı
+    this.noiseBurst(dest, t, 0.012, { type: 'highpass', freq: 4500, gain: 1.1, attack: 0.0005 });
+    this.tone(dest, t, 0.02, { type: 'square', freq: 2600, freqEnd: 1800, gain: 0.12, attack: 0.0005 });
+    this.noiseBurst(dest, t + 0.005, 0.14, { type: 'bandpass', freq: 5200, freqEnd: 1200, q: 3, gain: 0.8, attack: 0.01 });
     this.noiseBurst(dest, t, 0.03, { type: 'highpass', freq: 3000, gain: 0.5 });
+  }
+
+  // Suya düşme / suya isabet: çarpma "şap"ı, köpük hışırtısı, kabarcıklar
+  splash(pos, big = 1) {
+    if (!this.ctx) return;
+    const sp = this.spatial(pos, 6, 120);
+    if (sp.gain < 0.02 || !this.voice(1.2)) return;
+    const t = this.now;
+    const dest = this.out(sp.pan);
+    dest.gain.value = sp.gain * 0.8 * big;
+    this.noiseBurst(dest, t, 0.08, { type: 'lowpass', freq: 900, gain: 1, attack: 0.002 });
+    this.tone(dest, t, 0.18, { freq: 120, freqEnd: 50, gain: 0.7 });
+    this.noiseBurst(dest, t + 0.02, 0.9 * big, { type: 'bandpass', freq: 2800, freqEnd: 900, q: 0.7, gain: 0.55, attack: 0.03 });
+    for (let i = 0; i < 6; i++) this.tone(dest, t + 0.15 + Math.random() * 0.6, 0.05, { freq: rand(500, 1400), freqEnd: rand(1500, 2600), gain: 0.08 });
+  }
+
+  // Düşen beden: yumuşak, ağır gümleme + teçhizat şıkırtısı
+  bodyFall(pos) {
+    if (!this.ctx) return;
+    const sp = this.spatial(pos, 3, 35);
+    if (sp.gain < 0.04 || !this.voice(0.5)) return;
+    const t = this.now;
+    const dest = this.out(sp.pan);
+    dest.gain.value = sp.gain * 0.7;
+    this.noiseBurst(dest, t, 0.16, { type: 'lowpass', freq: 260, gain: 0.9, attack: 0.004 });
+    this.tone(dest, t, 0.14, { freq: 85, freqEnd: 45, gain: 0.6 });
+    this.noiseBurst(dest, t + 0.12, 0.1, { type: 'lowpass', freq: 220, gain: 0.5 });
+    this.noiseBurst(dest, t + 0.05, 0.05, { type: 'bandpass', freq: rand(2200, 3200), q: 4, gain: 0.25 });
   }
 
   impact(surface, pos) {
@@ -239,6 +319,15 @@ export class Audio {
       case 'wood':
         this.noiseBurst(dest, t, 0.08, { type: 'bandpass', freq: 600, q: 2, gain: 0.8 });
         this.tone(dest, t, 0.06, { freq: 220, freqEnd: 120, gain: 0.4 });
+        break;
+      case 'glass':
+        // Kırılan cam: tiz çınlamalar + dökülen parçalar
+        this.noiseBurst(dest, t, 0.05, { type: 'highpass', freq: 5000, gain: 0.8 });
+        for (let i = 0; i < 5; i++) this.tone(dest, t + Math.random() * 0.25, 0.12, { type: 'triangle', freq: rand(3200, 6400), gain: 0.12 });
+        break;
+      case 'water':
+        this.noiseBurst(dest, t, 0.18, { type: 'bandpass', freq: 1600, freqEnd: 700, q: 0.8, gain: 0.7, attack: 0.004 });
+        this.tone(dest, t + 0.03, 0.06, { freq: rand(700, 1100), freqEnd: rand(1600, 2200), gain: 0.12 });
         break;
       case 'flesh':
         this.noiseBurst(dest, t, 0.09, { type: 'lowpass', freq: 500, gain: 0.9 });
@@ -521,6 +610,59 @@ export class Audio {
     this.tone(dest, t, 0.05, { type: 'square', freq: 1200, gain: 0.2 });
     this.tone(dest, t + 0.07, 0.05, { type: 'square', freq: 1600, gain: 0.2 });
     this.noiseBurst(dest, t + 0.12, 0.35, { type: 'bandpass', freq: 2200, q: 0.8, gain: 0.12, attack: 0.02 });
+  }
+
+  // Hazır/üretilmiş telsiz sesi (Trendyol-TTS): telsiz bandı süzgeci (300–3400 Hz) ve hafif doyma, ana sesi atlayan
+  // telsiz kanalından. Döner: { duration, stop() }; bitince onEnd
+  playRadioClip(buffer, volume = 1, onEnd = null) {
+    if (!this.ctx || !buffer) return null;
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = RADIO_VOICE.band[0];
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = RADIO_VOICE.band[1];
+    const shaper = ctx.createWaveShaper();
+    if (!this.radioCurve) {
+      const n = 1024;
+      const c = new Float32Array(n);
+      const k = RADIO_VOICE.drive;
+      for (let i = 0; i < n; i++) {
+        const x = (i / (n - 1)) * 2 - 1;
+        c[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+      }
+      this.radioCurve = c;
+    }
+    shaper.curve = this.radioCurve;
+    const g = ctx.createGain();
+    g.gain.value = clamp(volume, 0, 1) * RADIO_VOICE.clipGain;
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(shaper);
+    shaper.connect(g);
+    g.connect(this.radioBus);
+    src.onended = () => onEnd?.();
+    src.start();
+    return {
+      duration: buffer.duration,
+      stop: () => {
+        src.onended = null;
+        try {
+          src.stop();
+        } catch {
+          /* çalmadı */
+        }
+      },
+    };
+  }
+
+  decode(arrayBuffer) {
+    if (!this.ctx) return Promise.reject(new Error('no-audio'));
+    // Safari eski geri çağırmalı imza
+    return new Promise((res, rej) => this.ctx.decodeAudioData(arrayBuffer.slice(0), res, rej));
   }
 
   // Bas-konuş: açılışta kısa çift bip + cızırtı, bırakışta kuyruk cızırtısı (sesli telsiz satırının başı/sonu)

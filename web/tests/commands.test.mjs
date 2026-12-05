@@ -323,3 +323,13 @@ test('saldır hedefsiz verilemez; görev dışında komut yok', () => {
   g.mode = 'range';
   assert.equal(g.commands.issue('FOLLOW', 'all'), null);
 });
+
+test('net onay: "Anlaşıldı" ile başlar, noktalı emirde saat yönü ve mesafe, grupta kişi sayısı', async () => {
+  const { clearAck } = await import('../src/commands.js');
+  const player = { pos: { x: 0, y: 0, z: 0 }, yaw: 0 };
+  const one = clearAck('Gidiyorum!', 'MOVE_TO', { pos: { x: 0, y: 0, z: -30 } }, player, [{}], { callsign: 'Alfa-1' });
+  assert.equal(one, 'Anlaşıldı, gidiyorum; saat 12 yönü, 30 metre.');
+  const grp = clearAck('Pozisyonu tutuyoruz.', 'HOLD', {}, player, [{}, {}, {}], {});
+  assert.equal(grp, 'Anlaşıldı, pozisyonu tutuyoruz; 3 kişiyiz.');
+  assert.match(clearAck('Hedefe odaklanıyorum!', 'ATTACK', { target: { name: 'Frost' } }, player, [{}], {}), /hedef Frost/);
+});

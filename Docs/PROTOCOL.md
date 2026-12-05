@@ -119,7 +119,7 @@ Olaylar:
 | `SHOT` 1 | `u8 slot · u8 weapon (üst bit: susturuculu) · i16 end×3 · u8 hit · u8 surface` | atan dışında herkes |
 | `HIT` 2 | `u8 victim · u8 dmg · u8 flags (1 kafa, 2 öldürdü, 4 korumalı) · i16 point×3` | atan |
 | `DAMAGE` 3 | `u8 attacker · u8 dmg · i16 from.x · i16 from.z` | vurulan |
-| `KILL` 4 | `u8 killer (255 dünya) · u8 victim · u8 weapon (254 bıçak, 253 el bombası, 252 hava saldırısı, 251 topçu) · u8 flags (1 kafa)` | herkes |
+| `KILL` 4 | `u8 killer (255 dünya) · u8 victim · u8 weapon (254 bıçak, 253 el bombası, 252 hava saldırısı, 251 topçu, 250 denize düştü) · u8 flags (1 kafa, 2 takım arkadaşı: `KILL_TEAM`)` | herkes |
 | `SPAWN` 5 | `u8 slot · i16 pos×3 · u16 yaw` | herkes |
 | `MELEE` 6 / `RELOAD` 7 | `u8 slot` | diğerleri |
 | `ROUND` 8 | `u8 code (1 maç başladı, 2 bitti) · u8 value` | herkes |
@@ -161,6 +161,7 @@ Kodlar:
 9. `REPLACED`
 10. `ROOM_CLOSED`
 11. `TIMEOUT`
+12. `BANNED` (takım arkadaşı öldürme yasağı; `detail` bitiş zamanı, ms)
 
 Türkçe metinler `src/net/gameClient.js → NET_ERRORS`.
 

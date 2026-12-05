@@ -152,3 +152,10 @@ test('takip cümlesi önceki muhatabı hatırlar; açık hitap ve çark seçimi 
   assert.deepEqual(parseCommand('Yıldız aynısını yap', context).addressees, ['Alfa-3']);
   assert.equal(parseCommand('şu kayanın arkasına git').addressees, 'all');
 });
+
+test('Bora Timi de muhatap: çağrı kodu, soyadı ve "destek" grubu', () => {
+  assert.deepEqual(parseCommand('bora iki beni takip et').addressees, ['Bora-2']);
+  assert.deepEqual(parseCommand('Aslan pozisyonu koru').addressees, ['Bora-1']);
+  assert.deepEqual(parseCommand('destek timi siper alın').addressees, ['Bora']);
+  assert.equal(parseCommand('destek timi siper alın').commandId, 'TAKE_COVER');
+});

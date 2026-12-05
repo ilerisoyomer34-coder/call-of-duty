@@ -1,0 +1,5 @@
+{
+  "_doc": "Trendyol-TTS ile önceden üretilmiş telsiz sesleri (Sesleri-Uret; tools/tts-manifest.mjs yazar). speakers.<konuşmacı>.<metin özeti> = assets/voice/... dosyası. Boşsa oyun tarayıcının Türkçe sesini kullanır.",
+  "model": "",
+  "speakers": {}
+}

@@ -60,13 +60,16 @@ export function ensureHostEnv(path, { random = () => randomBytes(32).toString('h
     '# # işaretini silip = işaretinden sonra yaz. Anahtar yalnız bu bilgisayarda kalır; oyuncular göremez, kimseyle paylaşma.',
     '# ANTHROPIC_API_KEY=',
     '',
+    '# Trendyol-TTS (isteğe bağlı, NVIDIA ekran kartı gerekir): Sesleri-Uret ilk çalışınca aşağıdaki satırı kendisi yazar.',
+    '# TTS_PYTHON=',
+    '',
   ].join('\n');
   writeFileSync(path, text, { mode: 0o600 });
   return { created: true, env };
 }
 
 // host.env'den oyun sunucusuna geçen yapay zekâ ayarları (anahtar ekrana ya da günlüğe yazılmaz)
-export const AI_ENV_KEYS = ['ANTHROPIC_API_KEY', 'AI_MODEL', 'AI_EFFORT', 'AI_RADIO'];
+export const AI_ENV_KEYS = ['ANTHROPIC_API_KEY', 'AI_MODEL', 'AI_EFFORT', 'AI_RADIO', 'TTS_PYTHON', 'TTS'];
 export function aiEnv(hostEnv, procEnv = {}) {
   const out = {};
   for (const k of AI_ENV_KEYS) {

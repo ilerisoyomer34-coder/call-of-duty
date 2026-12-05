@@ -9,6 +9,7 @@ import SQUAD from './data/squad.json' with { type: 'json' };
 import { EV } from './events.js';
 import { pick } from './util.js';
 import { playerLabel } from './nameScreen.js';
+import { relDir } from './radioContext.js';
 
 export const COMMANDS = CMD.commands;
 export const ORDERS = SQUAD.orders;
@@ -53,7 +54,8 @@ export class CommandSystem {
     const list = this.game.allies.list.filter((a) => !a.down && !a.dead);
     if (!addressees || addressees === 'all') return list;
     const want = new Set(Array.isArray(addressees) ? addressees : [addressees]);
-    return list.filter((a) => want.has(a.callsign));
+    // "Bora" / "destek": iple inip tima katılan Bora Timi'nin hepsi (support.json)
+    return list.filter((a) => want.has(a.callsign) || (want.has('Bora') && a.callsign?.startsWith('Bora-')));
   }
 
   label(addressees, list) {
@@ -287,7 +289,7 @@ export class CommandSystem {
     g.save.update((d) => (d.stats.commandsIssued = (d.stats.commandsIssued || 0) + 1));
     // Onay: tim komutunu önce lider yardımcısı (Alfa-1), tek muhatapta kendisi onaylar
     const first = list.find((a) => a.member.confirmsFirst) || list[0];
-    if (!opts.silent) first.sayLine(pick(def.confirm), true, 'reply');
+    if (!opts.silent) first.sayLine(clearAck(pick(def.confirm), commandId, cmd, g.player, list, first), true, 'reply');
     list.forEach((a, i) => a.setOrder(commandId, cmd, i, list.length));
     return cmd;
   }
@@ -334,4 +336,16 @@ export class CommandSystem {
     // setOrder çağrısının içinden başlatma: eski emir yenisini ezebilir.
     for (const plan of this.plans.values()) if (!plan.waiting) this.advancePlan(plan);
   }
+}
+
+// Net onay (kullanıcı isteği "emirlerimize net ve anlaşılır cevap versin"): kısa onay + kim, nereye, neye.
+// "Anlaşıldı" ile başlar; noktalı emirde saat yönü ve mesafe, saldırıda hedefin adı, grupta kaç kişi
+export function clearAck(line, commandId, cmd, player, list, first) {
+  const base = /^anlaşıldı/i.test(line) ? line : `Anlaşıldı, ${line.charAt(0).toLocaleLowerCase('tr')}${line.slice(1)}`;
+  const parts = [];
+  const where = cmd.pos && player ? relDir(player.pos, player.yaw, cmd.pos) : null;
+  if (where && (commandId === 'MOVE_TO' || commandId === 'SUPPRESS' || commandId === 'CLEAR_AREA' || commandId === 'THROW_GRENADE')) parts.push(`saat ${where.clock} yönü, ${where.m} metre`);
+  if (commandId === 'ATTACK' && cmd.target) parts.push(cmd.target.name ? `hedef ${cmd.target.name}` : 'hedef işaretli');
+  if (list.length > 1) parts.push(`${list.length} kişiyiz`);
+  return parts.length ? `${base.replace(/[.!]$/, '')}; ${parts.join(', ')}.` : base;
 }

@@ -45,6 +45,8 @@ export class IndoorLight {
     const g = this.game;
     const inside = interiorAt(g.camera.position, g.mission?.data?.interiors);
     if (inside) this.box = inside;
+    // Yankı: iç mekânda kısa ve yoğun (audio.js → setRoom; değişince bir kez kurulur)
+    g.audio?.setRoom?.(inside ? 'indoor' : 'outdoor');
     const target = inside ? 1 : 0;
     const before = this.k;
     this.k = snap ? target : approach(this.k, target, target > this.k ? INDOOR.inRate : INDOOR.outRate, dt);

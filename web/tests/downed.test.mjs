@@ -9,11 +9,13 @@ test('kan kaybı her düşüşte kısalır (30 → 20 → 12) ve zorlukla ölçe
   assert.deepEqual([1, 2, 3, 4].map((n) => bleedOutFor(n)), [30, 20, 12, 12]);
   near(bleedOutFor(1, 'easy'), 45);
   near(bleedOutFor(2, 'hard'), 14);
-  near(allyBleedOutFor('normal'), 45);
+  near(allyBleedOutFor('normal'), 20);
+  near(allyBleedOutFor('easy'), 20);
+  near(allyBleedOutFor('hard'), 20);
 });
 
 test('asker ölümü zorluğa göre: Kolay kendi kalkar, Normal/Zor ölebilir', () => {
-  assert.equal(allyCanDie('easy'), false);
+  assert.equal(allyCanDie('easy'), true);
   assert.equal(allyCanDie('normal'), true);
   assert.equal(allyCanDie('hard'), true);
 });

@@ -42,5 +42,9 @@ export const LIMITS = {
   aiGlobal: { max: 60, windowMs: 60_000 }, // bütün sunucuda dakikada
   aiBodyBytes: 16_384, // oyun durumu + sohbet belleği REST gövdesinden büyük
   aiTextMax: 400,
+  // Trendyol-TTS (server/tts.js): oyuncu başına dakikada, bütün sunucuda dakikada, satır uzunluğu
+  tts: { max: 40, windowMs: 60_000 },
+  ttsGlobal: { max: 240, windowMs: 60_000 },
+  ttsTextMax: 280,
   aiContextChars: 9000,
 };

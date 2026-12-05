@@ -11,6 +11,7 @@ import { EV } from './events.js';
 import { CONSUMABLES } from './loadout.js';
 import { canAim } from './sights.js';
 import { penFor } from './armor.js';
+import { traceThrough, multAt } from '../shared/sim/penetration.js';
 import { allyZoneAt, friendlyBulletDamage } from './friendlyFire.js';
 
 export class Weapon {
@@ -52,6 +53,8 @@ const _up = new THREE.Vector3();
 const _muz = new THREE.Vector3();
 const _tmp = new THREE.Vector3();
 const _hit = {};
+const _pen = { dist: 0, mult: 1, layers: [], stop: null };
+const _exitN = new THREE.Vector3();
 const _hit2 = {};
 const _kick = [0, 0];
 
@@ -523,9 +526,21 @@ export class PlayerWeapons {
     let friendly = null;
     for (let p = 0; p < pellets; p++) {
       pelletDir(_fwd, d, spread, this.rng, _d);
-      const res = this.trace(_o, _d, d.range, _muz);
+      const res = this.trace(_o, _d, d.range, _muz, penFor(d.id));
+      // Delinen katmanlar: giriş ve çıkış delikleri (kıvılcım/talaş + ses)
+      if (res.layers) {
+        for (const L of res.layers) {
+          if (L.dist >= res.dist) break;
+          _tmp.copy(_o).addScaledVector(_d, L.dist);
+          _exitN.set(L.normal.x, L.normal.y, L.normal.z);
+          g.effects.impact(_tmp, _exitN, L.surface, pellets > 1 ? 0.4 : 1);
+          _tmp.copy(_o).addScaledVector(_d, L.exit);
+          g.effects.impact(_tmp, _exitN.copy(_d), L.surface, pellets > 1 ? 0.3 : 0.7);
+          if (p === 0) g.audio.impact(L.surface, _tmp);
+        }
+      }
       if (res.enemy) {
-        const dmg = d.damage * this.falloff(res.dist) * (d.zones[res.zone] || 1);
+        const dmg = d.damage * this.falloff(res.dist) * (d.zones[res.zone] || 1) * res.mult;
         const wasAlive = res.enemy.alive;
         const out = res.enemy.takeDamage(dmg, { zone: res.zone, dir: _d, point: res.point, source: 'player', weapon: d.id });
         if (wasAlive) {
@@ -548,7 +563,7 @@ export class PlayerWeapons {
         // isabet işareti yok, asker telsizden uyarır (fire sonunda bir kez)
         friendly = res.ally;
         const zone = allyZoneAt(res.point.y, friendly);
-        const dmg = friendlyBulletDamage(d.damage * this.falloff(res.dist), zone, d.zones);
+        const dmg = friendlyBulletDamage(d.damage * this.falloff(res.dist) * res.mult, zone, d.zones);
         const out = friendly.takeDamage(dmg, P.pos, { zone, pen: penFor(d.id), source: 'player' });
         if (out) g.stats.friendlyDamage += dmg;
         const surf = out?.armorHit ? 'metal' : 'flesh';
@@ -593,6 +608,7 @@ export class PlayerWeapons {
     // Döner makinelide kovan ve bağlantılar silahın altından düşer (göz hizasında kovan uçmaz)
     if (!d.pump && !d.bolt && !d.spin) this.ejectShell(false);
     P.shake(d.recoil.shake);
+    P.recoilPunch(d.recoil.shake);
     g.makeNoise(P.pos, d.noise, 'gunshot');
     g.events.emit('ammo', w);
     g.events.emit('fired', w);
@@ -626,6 +642,7 @@ export class PlayerWeapons {
     g.viewmodel.onFire(w);
     g.audio.gunshot(d.sound);
     P.shake(d.recoil.shake);
+    P.recoilPunch(d.recoil.shake);
     g.makeNoise(P.pos, d.noise, 'gunshot');
     g.events.emit('ammo', w);
     g.events.emit('fired', w);
@@ -652,15 +669,30 @@ export class PlayerWeapons {
   }
 
   // Kameradan ışın; düşman, dünya ve namlu engeli kontrolü.
-  trace(o, d, range, muzzle) {
+  // power: silahın zırh delmesi; verilirse mermi ince siperden geçer (shared/sim/penetration.js), hasar
+  // r.mult ile düşer, geçilen katmanlar r.layers (giriş/çıkış delikleri)
+  trace(o, d, range, muzzle, power = -1) {
     const g = this.game;
-    const r = { point: null, normal: null, surface: 'concrete', dist: range, enemy: null, ally: null, zone: null, collider: null };
-    const wh = g.world.raycast(o, d, range, _hit);
+    const r = { point: null, normal: null, surface: 'concrete', dist: range, enemy: null, ally: null, zone: null, collider: null, mult: 1, layers: null };
+    let wh = null;
+    if (power >= 0) {
+      const t = traceThrough(g.world, o, d, range, power, _pen, _hit);
+      r.layers = t.layers;
+      if (t.stop) {
+        wh = _hit;
+        wh.dist = t.stop.dist;
+        wh.point.copy(o).addScaledVector(d, t.stop.dist);
+        wh.normal.set(t.stop.normal.x, t.stop.normal.y, t.stop.normal.z);
+        wh.surface = t.stop.surface;
+        wh.collider = t.stop.collider;
+      }
+    } else wh = g.world.raycast(o, d, range, _hit);
     let maxD = wh ? wh.dist : range;
     const eh = g.enemies.raycast(o, d, maxD);
     // Dost asker mermiyi durdurur ve yaralanır (dost ateşi; hasar fire()'da)
     const ah = g.allies.raycast(o, d, eh ? eh.dist : maxD);
     if (ah) {
+      r.mult = r.layers ? multAt(_pen, ah.dist) : 1;
       r.ally = ah.ally;
       r.point = ah.point;
       r.dist = ah.dist;
@@ -673,6 +705,7 @@ export class PlayerWeapons {
       r.dist = eh.dist;
       maxD = eh.dist;
     } else if (eh) {
+      r.mult = r.layers ? multAt(_pen, eh.dist) : 1;
       r.enemy = eh.enemy;
       r.zone = eh.zone;
       r.point = eh.point;
@@ -691,7 +724,8 @@ export class PlayerWeapons {
       const len = _tmp.length();
       _tmp.divideScalar(len);
       const block = g.world.raycast(muzzle, _tmp, len - 0.15, _hit2);
-      if (block) {
+      // Delinen katman engel sayılmaz (köşe denetimi yalnız gözle namlu arasındaki duvar için)
+      if (block && !r.layers?.some((L) => L.collider === block.collider)) {
         r.enemy = null;
         r.ally = null;
         r.zone = null;

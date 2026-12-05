@@ -1,11 +1,11 @@
 // Oyuncu karakteri (AShooterCharacter karşılığı): hareket, bakış, geri tepme telafisi,
 // nişan alma, çömelme, eğilme, koşma, ayak sesleri, sağlık/yenilenme, kamera sarsıntısı ve etkileşim.
 import * as THREE from 'three';
-import { MOVEMENT as M, KIT, BALANCE, SIM, ONLINE, SIGHT_VIEW, BLOOD } from './config.js';
+import { MOVEMENT as M, KIT, BALANCE, SIM, ONLINE, SIGHT_VIEW, BLOOD, RECOIL_PUNCH, SEA } from './config.js';
 import { TICK_DT } from '../shared/constants.js';
 import { createPlayerState, resetPlayerState, createInputCmd, stepPlayer, SIM_EV, BTN } from '../shared/sim/movement.js';
 import { updateInputCmd } from './inputCmd.js';
-import { DEG, clamp, damp, lerp, smoothstep, yawToDir } from './util.js';
+import { DEG, clamp, damp, lerp, smoothstep, yawToDir, Spring } from './util.js';
 import { Health } from './health.js';
 import { ArmorLoadout, computeArmorDamage, playerZoneMult, ARMOR_DATA } from './armor.js';
 import { EV } from './events.js';
@@ -17,6 +17,8 @@ const _right = new THREE.Vector3();
 const _wish = new THREE.Vector3();
 const _tmp = new THREE.Vector3();
 const _hit = {};
+const _seaPt = new THREE.Vector3();
+const _seaUp = new THREE.Vector3();
 const MAX_TICKS_PER_FRAME = SIM.maxTicksPerFrame;
 const RENDER_SNAP_DIST = SIM.renderSnapDist;
 
@@ -65,6 +67,10 @@ export class Player {
     this.adsToggle = false;
     this.lean = 0;
     this.trauma = 0;
+    // Geri tepme darbesi (RECOIL_PUNCH): yaylar her atışta itilir, kameraya eklenir
+    this.punchP = new Spring(RECOIL_PUNCH.stiffness, RECOIL_PUNCH.damping);
+    this.punchR = new Spring(RECOIL_PUNCH.stiffness, RECOIL_PUNCH.damping);
+    this.punchZ = new Spring(RECOIL_PUNCH.stiffness, RECOIL_PUNCH.damping);
     this.shakeT = Math.random() * 100;
     this.stepAcc = 0;
     this.stepPhase = 0;
@@ -216,6 +222,16 @@ export class Player {
 
   shake(amount) {
     this.trauma = Math.min(1, this.trauma + amount);
+  }
+
+  // Atışın kameraya darbesi: k silahın recoil.shake'i (0,05 tabanca … 0,55 keskin nişancı)
+  recoilPunch(k) {
+    const R = RECOIL_PUNCH;
+    const m = k * (this.adsT > 0.5 ? R.adsMult : 1) * (this.game.settings.cameraShake ? 1 : 0.15);
+    // Yaya hız verilir: tepe ≈ genlik (impulse, yayın açısal frekansı ve sönümüyle ayarlı), sonra geri döner
+    this.punchP.impulse(R.pitchDeg * DEG * m * R.impulse);
+    this.punchR.impulse((Math.random() < 0.5 ? -1 : 1) * R.rollDeg * DEG * m * R.impulse * (0.5 + Math.random() * 0.5));
+    this.punchZ.impulse(R.back * m * R.impulse);
   }
 
   stopSprint() {
@@ -413,6 +429,19 @@ export class Player {
     this.shakeT += dt;
   }
 
+  // Suya çarpma: sıçrama, ses, doğrudan ölüm (canlandırma yok)
+  fellInSea() {
+    const g = this.game;
+    const p = this.state.pos;
+    _seaPt.set(p.x, g.world.waterLevel + 0.05, p.z);
+    _seaUp.set(0, 1, 0);
+    for (let i = 0; i < SEA.splashBursts; i++) g.effects.impact(_seaPt, _seaUp, 'water', 3);
+    g.audio.splash(_seaPt, 1.4);
+    g.deathCause = 'sea';
+    this.health = 0;
+    this.die();
+  }
+
   die() {
     this.recordTtd();
     // Ölürken elde tutulan bomba düşer (poligonda/doğrudan ölümde de)
@@ -438,8 +467,19 @@ export class Player {
       this.vel.x = damp(this.vel.x, 0, 5, dt);
       this.vel.z = damp(this.vel.z, 0, 5, dt);
       g.world.moveCharacter(this.state, dt, M.stepHeight);
+      // Denize düşen: cesedin bakışı suyun üstünde kalır (sonsuza batmasın)
+      const sea = g.world.waterLevel;
+      if (sea !== undefined && this.state.pos.y < sea - SEA.floatBelow) {
+        this.state.pos.y = sea - SEA.floatBelow;
+        this.state.vel.y = 0;
+      }
       this.syncRender();
       this.trauma = damp(this.trauma, 0, 2, dt);
+      return;
+    }
+    // Güverteden denize düşme (Mavi Vatan; kullanıcı isteği "gemiden aşağı düşülebilsin"): suya değince boğulur
+    if (g.world.waterLevel !== undefined && this.state.pos.y < g.world.waterLevel + SEA.drownAbove) {
+      this.fellInSea();
       return;
     }
     if (this.down) {
@@ -672,6 +712,9 @@ export class Player {
     const sp = s * 1.6 * DEG * (Math.sin(t * 37.1) + Math.sin(t * 23.7 + 1.3) * 0.5);
     const sy = s * 1.6 * DEG * (Math.sin(t * 31.3 + 2.1) + Math.sin(t * 19.1) * 0.5);
     const sr = s * 2.2 * DEG * Math.sin(t * 27.9 + 0.7);
+    const pp = this.punchP.update(dt);
+    const pr = this.punchR.update(dt);
+    const pz = this.punchZ.update(dt);
     // Yürüme sallantısı
     let bobY = 0;
     let bobX = 0;
@@ -693,8 +736,8 @@ export class Player {
       y = lerp(this.camY, rp.y + 0.35, k);
       roll += k * 1.1;
     }
-    camera.position.set(rp.x + _right.x * (leanX + bobX), y, rp.z + _right.z * (leanX + bobX));
-    camera.rotation.set(this.pitch + this.recoil.cp + sp + (this.scopeSwayP || 0), this.yaw + this.recoil.cy + sy + (this.scopeSwayY || 0), roll, 'YXZ');
+    camera.position.set(rp.x + _right.x * (leanX + bobX) - _fwd.x * pz, y, rp.z + _right.z * (leanX + bobX) - _fwd.z * pz);
+    camera.rotation.set(this.pitch + this.recoil.cp + sp + pp + (this.scopeSwayP || 0), this.yaw + this.recoil.cy + sy + (this.scopeSwayY || 0), roll + pr, 'YXZ');
     g.audio.setListener(camera.position.x, camera.position.y, camera.position.z, this.yaw);
   }
 }

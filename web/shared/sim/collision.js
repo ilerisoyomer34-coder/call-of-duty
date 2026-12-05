@@ -4,6 +4,7 @@
 import { clamp } from './math.js';
 
 const CELL = 8;
+const FALL_MAX = 40; // m/s: düşüşte en büyük hız (güverteden denize)
 const cellKey = (ix, iz) => ((ix + 512) << 10) | (iz + 512);
 // Dışa aktarılan çarpışma dosyasının biçim sürümü (shared/maps/*.collision.json)
 export const COLLISION_FORMAT = 1;
@@ -16,6 +17,11 @@ export class CollisionWorld {
     this.roads = []; // {minx,maxx,minz,maxz} — ayak sesi yüzeyi için
     this.bounds = { minx: -80, maxx: 80, minz: -120, maxz: 115 };
     this.floorSurface = undefined;
+    // Zemin y = 0 her yerde değil (gemi güvertesi): [[minx, minz, maxx, maxz], …]; null → her yer zemin.
+    // Dışarıda düşülür (denize). Hızlı sorgu için 1 m'lik bit haritası (setFloor)
+    this.floor = null;
+    this._floorMap = null;
+    this.waterLevel = undefined; // deniz yüzeyi (gemi haritası): altına düşen boğulur
     this._q = [];
     this._v = { x: 0, y: 0, z: 0 };
     this._losHit = {};
@@ -138,7 +144,7 @@ export class CollisionWorld {
     // Zemin düzlemi y=0
     if (d.y < -1e-6 && o.y >= 0) {
       const t = -o.y / d.y;
-      if (t < best) {
+      if (t < best && (!this._floorMap || this.hasFloor(o.x + d.x * t, o.z + d.z * t))) {
         best = t;
         nAxis = 1;
         nSign = 1;
@@ -299,6 +305,35 @@ export class CollisionWorld {
     return false;
   }
 
+  setFloor(rects) {
+    this.floor = rects && rects.length ? rects.map((r) => [...r]) : null;
+    this._floorMap = null;
+    if (!this.floor) return;
+    let x0 = Infinity;
+    let z0 = Infinity;
+    let x1 = -Infinity;
+    let z1 = -Infinity;
+    for (const r of this.floor) (x0 = Math.min(x0, r[0])), (z0 = Math.min(z0, r[1])), (x1 = Math.max(x1, r[2])), (z1 = Math.max(z1, r[3]));
+    x0 = Math.floor(x0);
+    z0 = Math.floor(z0);
+    const w = Math.ceil(x1) - x0;
+    const h = Math.ceil(z1) - z0;
+    const bits = new Uint8Array(w * h);
+    for (const r of this.floor) {
+      for (let z = Math.floor(r[1]) - z0; z < Math.ceil(r[3]) - z0; z++) for (let x = Math.floor(r[0]) - x0; x < Math.ceil(r[2]) - x0; x++) bits[z * w + x] = 1;
+    }
+    this._floorMap = { x0, z0, w, h, bits };
+  }
+
+  // (x, z)'de y = 0 zemini var mı (gemide güverte dışı deniz)
+  hasFloor(x, z) {
+    const F = this._floorMap;
+    if (!F) return true;
+    const ix = Math.floor(x) - F.x0;
+    const iz = Math.floor(z) - F.z0;
+    return ix >= 0 && iz >= 0 && ix < F.w && iz < F.h && F.bits[iz * F.w + ix] === 1;
+  }
+
   groundSurface(x, z) {
     for (const r of this.roads) {
       if (x >= r.minx && x <= r.maxx && z >= r.minz && z <= r.maxz) return 'sand';
@@ -329,7 +364,8 @@ export class CollisionWorld {
 
     // Dikey
     const cands = this.query(p.x - r, p.z - r, p.x + r, p.z + r);
-    let groundY = 0;
+    // Güverte dışında zemin yok: düşülür (hız sınırlı, sonsuza hızlanmasın)
+    let groundY = this.hasFloor(p.x, p.z) ? 0 : -Infinity;
     let groundC = null;
     let ceiling = Infinity;
     const feet = p.y;
@@ -350,7 +386,7 @@ export class CollisionWorld {
         ceiling = c.min.y;
       }
     }
-    st.vel.y -= st.gravity * dt;
+    st.vel.y = Math.max(st.vel.y - st.gravity * dt, -FALL_MAX);
     let ny = feet + st.vel.y * dt;
     if (ny + st.height > ceiling && st.vel.y > 0) {
       ny = ceiling - st.height;
@@ -459,6 +495,8 @@ export class CollisionWorld {
       boxes.push([r(c.min.x), r(c.min.y), r(c.min.z), r(c.max.x), r(c.max.y), r(c.max.z), si]);
     }
     const data = { map, format: COLLISION_FORMAT, units: 'meter', bounds: { ...this.bounds }, floorSurface: this.floorSurface || 'sand', roads: this.roads.map((q) => ({ ...q })), surfaces, boxes };
+    if (this.floor) data.floor = this.floor.map((q) => q.map(r));
+    if (this.waterLevel !== undefined) data.waterLevel = r(this.waterLevel);
     data.hash = collisionHash(data);
     return data;
   }
@@ -469,6 +507,8 @@ export class CollisionWorld {
     w.floorSurface = data.floorSurface;
     w.roads = (data.roads || []).map((q) => ({ ...q }));
     for (const b of data.boxes) w.addCollider(b[0], b[1], b[2], b[3], b[4], b[5], data.surfaces[b[6]]);
+    w.setFloor(data.floor || null);
+    if (data.waterLevel !== undefined) w.waterLevel = data.waterLevel;
     return w;
   }
 }
@@ -476,7 +516,9 @@ export class CollisionWorld {
 // Çarpışma verisinin özeti (FNV-1a, 32 bit): dışa aktarılan dosyanın haritayla güncel olup olmadığını denetlemek için
 export function collisionHash(data) {
   let h = 0x811c9dc5;
-  const s = JSON.stringify([data.bounds, data.floorSurface, data.roads, data.surfaces, data.boxes]);
+  const parts = [data.bounds, data.floorSurface, data.roads, data.surfaces, data.boxes];
+  if (data.floor) parts.push(data.floor, data.waterLevel); // güvertesiz haritaların özeti değişmesin
+  const s = JSON.stringify(parts);
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 0x01000193);

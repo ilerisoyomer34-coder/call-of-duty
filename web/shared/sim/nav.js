@@ -34,6 +34,14 @@ export class NavGrid {
 
   build(ar) {
     for (const c of this.world.colliders) this.stampCollider(c, ar);
+    // Gemi haritası: güverte dışı (deniz) yürünmez
+    if (this.world.floor) {
+      for (let z = 0; z < this.h; z++) {
+        for (let x = 0; x < this.w; x++) {
+          if (!this.world.hasFloor(this.minx + (x + 0.5) * CS, this.minz + (z + 0.5) * CS)) this.blocked[z * this.w + x] = 1;
+        }
+      }
+    }
     // Duvar kenarlarına küçük ek maliyet: düşmanlar duvara sürtünmesin
     const { w, h, blocked, cost } = this;
     for (let z = 1; z < h - 1; z++) {

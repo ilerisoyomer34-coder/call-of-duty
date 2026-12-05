@@ -26,7 +26,7 @@ export const THREE_CDNS = [
 ];
 // three'nin kendi window.__THREE__ değişkeniyle çakışmasın diye ayrı ad
 const THREE_GLOBAL = '__DS_THREE';
-const ASSET_EXT = /\.(glb|jpg|jpeg|png)$/i;
+const ASSET_EXT = /\.(glb|jpg|jpeg|png|ogg)$/i;
 // Fizik motoru Rapier (kullanıcı isteği "fizik motorunu değiştir, en iyisini koy": web için ölçümlerde en hızlı ve
 // eklemleri en kararlı motor Rapier; şimdi onun SIMD derlemesi): tarayıcı WebAssembly SIMD destekliyorsa
 // rapier3d-simd-compat, desteklemiyorsa (iOS 16.3 ve öncesi gibi) aynı sürümün düz derlemesi. Oyunun açılışını
@@ -286,7 +286,8 @@ writeFileSync(join(pwaDir, 'manifest.webmanifest'), JSON.stringify(manifest, nul
 // Yalnız deniz muharebesinde (Mavi Vatan) ve birkaç haritada kullanılan büyük araç/gemi modelleri kurulumda inmez:
 // ilk açıldıklarında hizmet çalışanı önbelleğe alır (yoksa her oyuncuya ~45 MB fazladan iner)
 // Düz (SIMD'siz) fizik derlemesi yalnız SIMD'siz tarayıcıda iner: kurulumda değil ilk kullanımda önbelleğe
-const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb|vendor\/rapier\.js)$/;
+// Telsiz sesleri (assets/voice) de kurulumda inmez: ilk okunuşta önbelleğe
+const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb|vendor\/rapier\.js|assets\/voice\/.*\.ogg)$/;
 const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_SIMD_FILE, RAPIER_FILE, ...listAssets()];
 const pwaFiles = allPwa.filter((f) => !LAZY_ASSET.test(f));
 const pwaLazy = allPwa.filter((f) => LAZY_ASSET.test(f));

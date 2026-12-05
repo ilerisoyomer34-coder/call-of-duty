@@ -55,6 +55,7 @@ export class Room {
     this.maps = o.maps || [];
     this.nextRoom = o.nextRoom || null;
     this.onResults = o.onResults || null;
+    this.onTeamKiller = o.onTeamKiller || null; // maç bitmeden çıkan takım arkadaşı öldürücü (yasak: server/index.js)
     this.vote = null; // { until (ms), votes: oyuncu → harita dizini, winner, next }
     this.sim.balanceBots();
     if (!this.manual) this.schedule();
@@ -322,6 +323,8 @@ export class Room {
     if (remove && conn.slot >= 0) {
       const p = sim.players[conn.slot];
       if (p && p.id === conn.playerId) {
+        // Maçtan kaçmak yasağı önlemez: sınırı aşan takım arkadaşı öldürücü çıkarken de yasak alır
+        if (!this.ended && this.kind !== 'sandbox' && (p.teamKills || 0) >= ONLINE.friendlyFire.banAt) this.onTeamKiller?.(p.id);
         sim.removePlayer(conn.slot);
         this.slotOf.delete(conn.playerId);
         sim.balanceBots();
@@ -387,7 +390,7 @@ export class Room {
       if (!p || p.bot || !p.id) continue;
       const result = sim.sided ? (r.winner === SIDE.NONE ? 'draw' : p.side === r.winner ? 'win' : 'loss') : p.slot === r.winner ? 'win' : 'loss';
       const xp = Math.max(0, Math.round(p.score + ONLINE.xpMatch + (result === 'win' ? ONLINE.xpWin : 0)));
-      out.push({ id: p.id, record: { mode: this.mode, map: this.mapId, result, kills: p.kills, deaths: p.deaths, headshots: p.headshots, score: p.score, bestStreak: p.bestStreak, streaksUsed: p.streaksUsed, xp } });
+      out.push({ id: p.id, record: { mode: this.mode, map: this.mapId, result, kills: p.kills, deaths: p.deaths, headshots: p.headshots, score: p.score, bestStreak: p.bestStreak, streaksUsed: p.streaksUsed, xp, teamKills: p.teamKills || 0 } });
     }
     return out;
   }

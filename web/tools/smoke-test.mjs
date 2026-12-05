@@ -9,7 +9,8 @@ import { spawn } from 'node:child_process';
 import { dirname, join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Denge ölçümünün beklediği çarpan tablodan (değer değişince test eskimesin)
-import { DIFFICULTY as BAL_DIFF } from '../src/config.js';
+import { DIFFICULTY as BAL_DIFF, LEVELS } from '../src/config.js';
+import { COOP_LEVEL_IDS } from '../shared/sim/coop.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = join(root, 'tools/shots');
@@ -335,9 +336,9 @@ console.log('Bağımsız sürüm (dist/index.html)');
   await page.click('#btnPlay');
   await sleep(200);
   check(await page.isVisible('#diffScreen'), 'Seviye ekranı görünüyor');
-  // On sekiz seviye + 5. seviyeden sonra özel operasyon (Belediye Merkezi; campaign.js sırası)
+  // Bütün seviyeler (LEVELS; Belediye özel operasyonu da listede, campaign.js sırası)
   const lvlCount = (await page.$$('#levelList .lvl')).length;
-  check(lvlCount === 19, `${lvlCount} görev listelendi (on sekiz seviye + özel operasyon)`);
+  check(lvlCount === LEVELS.length, `${lvlCount} görev listelendi (bütün seviyeler ve Belediye özel operasyonu)`);
   const cards = await page.evaluate(() => [...document.querySelectorAll('#levelList .lvl .m')].map((m) => m.textContent));
   check(/Kızılkum/.test(cards[0]) && /Liman/.test(cards[2]) && /Belediye Merkezi/.test(cards[5]) && /Gece Rafinerisi/.test(cards[6]), 'Kartlarda harita adları (Kızılkum → Belediye Merkezi → Gece Rafinerisi)');
   check(/Komando/.test(cards[6]) && /5 makineli yuvası/.test(cards[6]) && !/makineli/.test(cards[0]), 'Gece Rafinerisi: komando manga, 5 makineli yuvası; ilk seviyede yuva yok');
@@ -554,16 +555,38 @@ console.log('Bağımsız sürüm (dist/index.html)');
     const h = g.mission.heli.root.position;
     g.player.reset(new g.player.pos.constructor(h.x + 3, 0, h.z + 3), 0);
   });
-  await page.waitForFunction(() => !!window.__game.mission.takeoff || window.__game.state !== 'playing', null, { timeout: 60000 }).catch(() => {});
-  await waitGame(page, 1.2);
+  await page.waitForFunction(() => !!window.__game.mission.flight?.active || window.__game.state !== 'playing', null, { timeout: 60000 }).catch(() => {});
+  // İçine binilen helikopter (heliFlight.js): varsayılan kapı makinelisi, yapay zekâ pilotu kalkar; oyun saati
+  // doğrudan adımlanır (yazılımsal GPU'da gerçek kareler yavaş)
   const cine = await page.evaluate(() => {
     const g = window.__game;
-    const H = g.mission.heli;
-    return { on: !!g.mission.takeoff, camInHeli: g.camera.position.distanceTo(H.root.position) < 7 /* kapının hemen dışı, gövde 11 m */, climb: H.root.position.y, hud: document.getElementById('hud').hidden, safe: g.player.invulnerable };
+    const F = g.mission.flight;
+    const y0 = F.pos.y;
+    for (let i = 0; i < 120; i++) F.update(1 / 30, { isDown: (a) => a === 'fire', pressed: () => false, move: () => ({ x: 0, y: 0 }), consumeLook: () => ({ dx: 0, dy: 0 }), touch: { active: false } });
+    const gun = F.gun.root.getWorldPosition(F.gun.root.position.clone());
+    return { on: F.active, seat: F.seat, cam: g.camera.position.distanceTo(gun), climb: F.pos.y - y0, gunner: F.seat === 'gunner', reticle: getComputedStyle(document.getElementById('heliReticle')).display !== 'none', safe: g.player.invulnerable, noCine: !g.mission.takeoff };
   });
-  check(cine.on && cine.camInHeli && cine.hud && cine.safe, `Helikoptere binildi: kalkış sahnesi, kamera kabinde (yükseklik ${cine.climb.toFixed(1)} m)`);
-  await page.screenshot({ path: join(shots, '05b-takeoff.png') });
-  await page.evaluate(() => (window.__game.mission.takeoff.t = 6));
+  check(cine.on && cine.gunner && cine.cam < 1.5 && cine.climb > 8 && cine.reticle && cine.safe && cine.noCine, `Helikoptere binildi: kapı makinelisinde, yapay zekâ pilotu ${cine.climb.toFixed(1)} m yükseldi, kamera makinelinin arkasında, ara sahne yok`);
+  await page.screenshot({ path: join(shots, '05b-heli-gunner.png') });
+  // X: pilot koltuğu; ileri + yükselişle haritanın dışına uçunca görev biter
+  const pilot = await page.evaluate(() => {
+    const g = window.__game;
+    const F = g.mission.flight;
+    const swap = { isDown: () => false, pressed: (a) => a === 'swapWeapon', move: () => ({ x: 0, y: 0 }), consumeLook: () => ({ dx: 0, dy: 0 }), touch: { active: false } };
+    F.update(1 / 30, swap);
+    const seat = F.seat;
+    const p0 = F.pos.clone();
+    const fly = { isDown: (a) => a === 'jump', pressed: () => false, move: () => ({ x: 0, y: 1 }), consumeLook: () => ({ dx: 0, dy: 0 }), touch: { active: false } };
+    for (let i = 0; i < 30; i++) F.update(1 / 30, fly);
+    return { seat, moved: F.pos.distanceTo(p0), chase: g.camera.position.distanceTo(F.pos) };
+  });
+  check(pilot.seat === 'pilot' && pilot.moved > 3 && pilot.chase > 8, `X ile pilot koltuğu: helikopter uçuyor (${pilot.moved.toFixed(1)} m), kamera arkadan (${pilot.chase.toFixed(1)} m)`);
+  await page.screenshot({ path: join(shots, '05c-heli-pilot.png') });
+  await page.evaluate(() => {
+    const F = window.__game.mission.flight;
+    const fly = { isDown: (a) => a === 'sprint', pressed: () => false, move: () => ({ x: 0, y: 1 }), consumeLook: () => ({ dx: 0, dy: 0 }), touch: { active: false } };
+    for (let i = 0; i < 900 && F.active && window.__game.state === 'playing'; i++) F.update(1 / 15, fly);
+  });
   await page.waitForFunction(() => window.__game.state === 'victory', null, { timeout: 60000 }).catch(() => {});
   check((await state(page)) === 'victory', 'Görev tamamlandı ekranı');
   // Geri sayım gerçek saatle işler: ekran görüntüsü sürerken sonraki bölüme geçmesin diye hemen beklet
@@ -709,9 +732,14 @@ console.log('Seviyeler ve dost manga');
     const h = g.mission.heli.root.position;
     g.player.reset(new g.player.pos.constructor(h.x + 3, 0, h.z), 0);
   });
-  await page.waitForFunction(() => !!window.__game.mission.takeoff, null, { timeout: 60000 }).catch(() => {});
-  check(await page.evaluate(() => !!window.__game.mission.takeoff && window.__game.allies.list.every((a) => !a.model.root.visible)), 'Seviye 1: oyuncu ve manga helikoptere bindi, kalkış başladı');
-  await page.evaluate(() => (window.__game.mission.takeoff.t = 6));
+  await page.waitForFunction(() => !!window.__game.mission.flight?.active, null, { timeout: 60000 }).catch(() => {});
+  check(await page.evaluate(() => !!window.__game.mission.flight?.active && window.__game.allies.list.every((a) => !a.model.root.visible)), 'Seviye 1: oyuncu ve manga helikoptere bindi, helikopter kalkıyor');
+  // Kapı makinelisinde kalınırsa yapay zekâ pilotu döner ve uzaklaşır: görev kendiliğinden biter
+  await page.evaluate(() => {
+    const F = window.__game.mission.flight;
+    const idle = { isDown: () => false, pressed: () => false, move: () => ({ x: 0, y: 0 }), consumeLook: () => ({ dx: 0, dy: 0 }), touch: { active: false } };
+    for (let i = 0; i < 1200 && F.active && window.__game.state === 'playing'; i++) F.update(1 / 15, idle);
+  });
   await page.waitForFunction(() => window.__game.state === 'victory', null, { timeout: 60000 }).catch(() => {});
   const v = await page.evaluate(() => ({ state: window.__game.state, unlocked: window.__game.progress.unlocked, next: !document.getElementById('btnNext').hidden, title: document.getElementById('victoryTitle').textContent, count: !document.getElementById('victoryNext').hidden }));
   check(v.state === 'victory' && v.unlocked === 2 && v.next && v.count, `Seviye 1 bitti, Seviye 2 açıldı, geri sayım başladı (${v.title})`);
@@ -1314,13 +1342,18 @@ console.log('Yere düşme ve canlandırma');
   check(!d6.down && d6.dead, 'Tek seferde 150+ hasar: yere düşmeden ölüm');
   await page.evaluate(() => window.__game.respawn());
   await waitGame(page, 0.2);
-  // 7) Asker yere düşer (Normal: 45 sn kan kaybı); oyuncu E basılı 3 sn kaldırır → Kardeşlik bonusu
+  // 7) Asker yere düşer (her zorlukta 20 sn, ölü gibi yatar); oyuncu E basılı 3 sn kaldırır → Kardeşlik bonusu
   const d7 = await page.evaluate(() => {
     const g = window.__game;
     const P = g.player;
     const a = g.allies.list[0];
     a.takeDamage(9999, null, { zone: 'torso' });
     const bleed = a.bleed?.total;
+    // Ölü gibi yatar: birkaç adımdan sonra kalça yere yakın
+    for (let i = 0; i < 20; i++) g.allies.update(0.05);
+    a.model.root.updateMatrixWorld(true);
+    const hips = a.model.bones?.Hips;
+    const hipY = hips ? hips.getWorldPosition(new P.pos.constructor()).y - a.pos.y : 0;
     P.reset(a.pos.clone().add(new P.pos.constructor(0.4, 0, 0)), 0);
     P.pitch = -1.2;
     const hold = { pressed: (x) => x === 'interact', isDown: (x) => x === 'interact' };
@@ -1336,9 +1369,9 @@ console.log('Yere düşme ve canlandırma');
       g.allies.update(0.05);
     }
     const bro = g.run.mission.bonus.findIndex((b) => b.id === 'brotherhood');
-    return { bleed, up: !a.down, ev: window.__ev.slice(-3), given: g.save.data.stats.revivesGiven, bro: bro >= 0 ? g.run.tracker.state[bro].done : null, ia: !!a.reviveIa, inList: g.mission.interactables.includes(a.reviveIa), tgt: P.interactTarget?.id, it: P.interactT, dbg };
+    return { bleed, hipY, up: !a.down, ev: window.__ev.slice(-3), given: g.save.data.stats.revivesGiven, bro: bro >= 0 ? g.run.tracker.state[bro].done : null, ia: !!a.reviveIa, inList: g.mission.interactables.includes(a.reviveIa), tgt: P.interactTarget?.id, it: P.interactT, dbg };
   });
-  check(d7.bleed === 45 && d7.up && d7.ev.includes('ALLY_REVIVED:player'), `Asker yere düştü (kan kaybı ${d7.bleed} sn), oyuncu E basılı tutup kaldırdı (${JSON.stringify(d7)})`);
+  check(d7.bleed === 20 && d7.hipY < 0.45 && d7.up && d7.ev.includes('ALLY_REVIVED:player'), `Asker yere düştü, ölü gibi yatıyor (kalça ${d7.hipY.toFixed(2)} m, 20 sn içinde kaldırılmalı), oyuncu E basılı tutup kaldırdı (${JSON.stringify(d7)})`);
   check(d7.given >= 1 && d7.bro === true, `Canlandırma istatistiği ve "Kardeşlik" bonusu (${d7.given})`);
   // 8) Asker kan kaybından ölür; kontrol noktasında geri gelir
   const d8 = await page.evaluate(() => {
@@ -1354,19 +1387,19 @@ console.log('Yere düşme ve canlandırma');
     return { dead, ev: window.__ev.includes('ALLY_DIED:Alfa-3'), back: !a.dead && !a.down, by: a.revivedBy?.callsign || a.revivedBy, left: a.bleed?.left, down: a.down };
   });
   check(d8.dead && d8.ev && d8.back, `Asker kan kaybından öldü (ALLY_DIED), kontrol noktasında geri geldi (${JSON.stringify(d8)})`);
-  // 9) Kolay'da asker ölmez: kan kaybı sayacı yok, kendi kalkar
+  // 9) Kolay'da da asker 20 sn'de kaldırılmazsa ölür (kullanıcı isteği)
   const d9 = await page.evaluate(() => {
     const g = window.__game;
     const k = g.difficultyKey;
     g.difficultyKey = 'easy';
     const a = g.allies.list[1];
     a.takeDamage(9999, null, { zone: 'torso' });
-    const r = { down: a.down, bleed: a.bleed };
+    const r = { down: a.down, bleed: a.bleed?.total };
     g.difficultyKey = k;
     a.reviveBy(null);
     return r;
   });
-  check(d9.down && d9.bleed === null, 'Kolay: yere düşen asker kan kaybından ölmez (kendi kalkar)');
+  check(d9.down && d9.bleed === 20, 'Kolay: yere düşen asker de 20 sn içinde kaldırılmalı');
   await page.evaluate(() => {
     const g = window.__game;
     g.player.health.hp = 5;
@@ -1630,7 +1663,7 @@ console.log('Telsiz kutusu ve yazılı komut');
   await waitGame(page, 4);
   const h1 = await page.evaluate(() => ({ ev: window.__ev.find((e) => e.n === 'COMMAND_ISSUED' && e.m === 'text'), open: window.__game.chat.open, lines: window.__game.chat.lines.map((l) => l.el.textContent) }));
   const pi = h1.lines.findIndex((l) => l === '[Deneme → Alfa-2] Kaya beni iyileştir');
-  const ci = h1.lines.findIndex((l, i) => i > pi && /^\[Alfa-2 .*Kaya\] (Geliyorum, dayan!|Medik yolda!|Seni toparlıyorum, kıpırdama!)$/.test(l));
+  const ci = h1.lines.findIndex((l, i) => i > pi && /^\[Alfa-2 .*Kaya\] Anlaşıldı, (geliyorum, dayan!|medik yolda!|seni toparlıyorum, kıpırdama!)$/.test(l));
   check(h1.ev?.id === 'HEAL_PLAYER' && h1.ev.who.join() === 'Alfa-2' && !h1.open, `"Kaya beni iyileştir" → HEAL_PLAYER, Alfa-2 (${JSON.stringify(h1.ev)})`);
   check(pi >= 0 && ci > pi, `Telsiz kutusunda iki satır: komut ve onay (${pi >= 0 ? h1.lines.slice(pi, ci + 1).join(' | ') : h1.lines.slice(-3).join(' | ')})`);
   // Anlaşılmayan cümle: asker sorar, üç öneri çıkar, satır açık kalır; öneriye tıklayınca komut verilir
@@ -4934,7 +4967,7 @@ if (run('coop')) {
     btn: document.getElementById('btnPartyFind').textContent,
     saved: window.__game.settings.coopLevel,
   }));
-  check(pick.levels === 19 && pick.on === '2' && pick.saved === '2' && /Görevi başlat/.test(pick.btn), `Görev seçici: ${pick.levels} görev, seçili ${pick.on}, düğme "${pick.btn}"`);
+  check(pick.levels === COOP_LEVEL_IDS.length && pick.on === '2' && pick.saved === '2' && /Görevi başlat/.test(pick.btn), `Görev seçici: ${pick.levels} görev, seçili ${pick.on}, düğme "${pick.btn}"`);
   await A.screenshot({ path: join(shots, '38-coop-pick.png') });
   await A.evaluate(() => document.getElementById('btnPartyFind').click());
   await until(A, () => window.__game.state === 'playing' && window.__game.net?.welcome.mode === 'campaign', null, 120000);
@@ -5006,7 +5039,7 @@ if (run('coop')) {
     return { shown: !document.getElementById('ppLevels').hidden, n: items.length, fits: b.left >= 0 && b.right <= innerWidth + 1 && items.every((r) => r.width > 100 && r.right <= b.right + 1) };
   });
   await mp.screenshot({ path: join(shots, '38c-coop-mobile-pick.png') });
-  check(mfit.shown && mfit.n === 19 && mfit.fits, `Telefonda görev seçici sığıyor (${mfit.n} görev)`);
+  check(mfit.shown && mfit.n === COOP_LEVEL_IDS.length && mfit.fits, `Telefonda görev seçici sığıyor (${mfit.n} görev)`);
   await mctx.close();
   srv.kill();
 }

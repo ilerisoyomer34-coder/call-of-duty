@@ -236,6 +236,8 @@ export class Ally {
     if (this.health.dead) {
       this.down = true;
       this.downT = this.S.downTime;
+      this.downPoseT = 0;
+      if (this._downAnim) this._downAnim.fallSide = rand(-0.4, 0.4);
       // Kolay'da bir süre sonra kendi kalkar; Normal/Zor'da kan kaybı sayacı dolarsa ölür
       this.bleed = allyCanDie(g.difficultyKey) ? new BleedOut(allyBleedOutFor(g.difficultyKey)) : null;
       if (this.bleed) this.downT = Infinity;
@@ -296,6 +298,8 @@ export class Ally {
     this.bleed = null;
     this.revivedBy = null;
     this.health.hp = this.health.max * ALLY.reviveHp;
+    // Ölüm pozundan kalkar: klip ağırlıkları ve gövde konumu sıfırlanır, sonraki karede normal duruş
+    this.model.clearDeath?.();
     this.say('up', true);
     if (by) g.events.emit(EV.ALLY_REVIVED, { allyId: this.callsign, by });
     if (by === 'player') g.save?.update((d) => (d.stats.revivesGiven = (d.stats.revivesGiven || 0) + 1));
@@ -610,7 +614,11 @@ export class Ally {
       }
       if (this.downT <= 0) this.reviveBy(null);
       g.world.moveCharacter(this.state, dt, 0.45);
-      this.animate(dt, 'relaxed');
+      // Ölü gibi yatar (kullanıcı isteği): ölüm pozu (Blender klibi ya da devrilme), kıpırdamaz; silah elinde kalır
+      this.downPoseT += dt;
+      const A = (this._downAnim ||= { deathT: 0, fallDir: 1, fallSide: 0 });
+      A.deathT = this.downPoseT;
+      this.model.updateDeath?.(dt, A, this.pos, this.yaw);
       return;
     }
     if (g.time - this.lastHurt > ALLY.regenDelay) this.health.heal(ALLY.regenRate * dt);

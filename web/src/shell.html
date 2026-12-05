@@ -172,6 +172,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 #crosshair .l, #crosshair .r { width: 9px; height: 2px; top: -1px; }
 #crosshair .dot { width: 2px; height: 2px; left: -1px; top: -1px; }
 /* Araçta: tank göstergesi alt ortada, nişangâh geniş (top), silah/sarf panelleri gizli */
+#heliReticle, #heliKeys { display: none; }
+body.inHeli #heliReticle { display: block; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid rgba(255,255,255,.75); border-radius: 50%; pointer-events: none; z-index: 3; box-shadow: 0 0 4px rgba(0,0,0,.6); }
+body.inHeli #heliReticle i { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #ff5a3c; border-radius: 50%; }
+body.inHeli #heliKeys { display: block; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 7px 12px; font: 600 12px/1.4 var(--f-ui, sans-serif); color: #e7dcc4; pointer-events: none; z-index: 3; white-space: nowrap; }
 #vehicleHud { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); min-width: 300px; padding: 10px 14px; text-align: left; }
 #vehicleHud .vhName { font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--accent, #e8c46a); }
 #vehicleHud .vhArmor { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 11px; letter-spacing: .1em; }
@@ -184,6 +188,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 #vehicleHud .vhKeys { margin-top: 4px; font-size: 10px; opacity: .65; }
 body.touch #vehicleHud .vhKeys { display: none; }
 body.inVehicle #ammo, body.inVehicle #kit, body.inVehicle #tbItem1, body.inVehicle #tbItem2 { display: none !important; }
+body.inHeli #ammo, body.inHeli #kit, body.inHeli #tbItem1, body.inHeli #tbItem2, body.inHeli #crosshair, body.inHeli #squad, body.inHeli #downed { display: none !important; }
 body.inVehicle #crosshair .t, body.inVehicle #crosshair .b { height: 16px; }
 body.inVehicle #crosshair .l, body.inVehicle #crosshair .r { width: 16px; }
 body.inVehicle #crosshair { --ch: #ffd27a; }
@@ -1238,6 +1243,7 @@ body.touch .ncKeys { display: none; }
 .mhKill b.red { color: var(--red); }
 .mhKill small, .mhRow small { margin-left: 5px; font: 700 9px/1 var(--f-ui); letter-spacing: .08em; padding: 2px 4px; border-radius: 2px; background: rgba(231,220,196,.18); color: var(--sand-dim); vertical-align: 1px; }
 .mhKill .w { color: var(--sand-dim); font-weight: 500; font-size: 12px; }
+.mhKill .w.tk { color: #ff6a55; font-weight: 700; }
 .mhDeath { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 26px; background: rgba(13,16,19,.72); border-top: 2px solid var(--red); }
 .mhDeath b { font: 700 22px/1 var(--f-ui); color: var(--sand); }
 .mhDeath span { font: 500 15px/1 var(--f-ui); color: var(--sand-dim); }
@@ -1693,6 +1699,8 @@ body.touch #squad { display: none; }
     <div id="visor" hidden></div>
     <div id="ammo" class="panel"><div class="w" id="wName"></div><div class="m" id="wMode"></div><div class="n"><span class="mag" id="aMag">30</span><span class="res" id="aRes">/ 150</span></div><div class="g" id="nades"></div><div id="slots"></div><div id="kit" hidden></div></div>
     <div id="reloadHint">R · ŞARJÖR DEĞİŞTİR</div>
+    <div id="heliReticle" aria-hidden="true"><i></i></div>
+    <div id="heliKeys" class="panel"></div>
     <div id="vehicleHud" class="panel" hidden><div class="vhName">TANK</div><div class="vhArmor"><span>ZIRH</span><span class="vhBar"><i></i></span><b>%100</b></div><div class="vhRow"><span class="vhGun ready">TOP HAZIR</span><span class="vhSpeed">0 km/s</span></div><div class="vhKeys">WASD sür · Fare kule · Sol tık top · Sağ tık makineli · E in</div></div>
     <div id="interact" class="panel"><kbd id="interactKey">F</kbd><span id="interactText"></span><span class="p"><i id="interactBar"></i></span></div>
     <div id="feed"></div>
@@ -2048,6 +2056,7 @@ body.touch #squad { display: none; }
           <div class="set"><label for="sBob">Yürürken kafa sallantısı</label><input type="checkbox" class="toggle" id="sBob"></div>
           <div class="set"><label for="sCh">Nişangah rengi</label><select id="sCh"><option value="#ffffff">Beyaz</option><option value="#7dff6a">Yeşil</option><option value="#ffe14d">Sarı</option><option value="#5ee7ff">Camgöbeği</option><option value="#ff5ee1">Pembe</option></select></div>
           <div class="set"><label for="sBlood">Kan efektleri</label><input type="checkbox" class="toggle" id="sBlood"></div>
+          <div class="set"><label for="sHeliSeat">Tahliye helikopteri<small>Bölüm sonunda helikoptere binince hangi koltukta başlarsın; uçuşta X (dokunmatikte SİLAH) koltuk değiştirir</small></label><select id="sHeliSeat"><option value="gunner">Kapı makinelisi</option><option value="pilot">Pilot</option></select></div>
           <div class="set"><label for="sLevelIntro">Bölüm girişi sinematiği<small>Her bölüm hedef bölgesinin genel çekimi, helikopter girişi ve Alfa Timi'nin iple inişiyle açılır; basılı tutunca atlanır</small></label><input type="checkbox" class="toggle" id="sLevelIntro"></div>
           <div class="set"><label for="sCommsCam">Sinematik telsiz görüntüsü<small>Telsizde konuşan asker, karargâh ya da pilot köşede canlı görüntüyle ve altyazıyla görünür</small></label><input type="checkbox" class="toggle" id="sCommsCam"></div>
           <div class="set"><label for="sPhysics">Fizik efektleri<small>Ölen asker gerçekçi yığılır (ragdoll), kovan ve düşen silah seker, patlamada parçalar saçılır</small></label><input type="checkbox" class="toggle" id="sPhysics"></div>

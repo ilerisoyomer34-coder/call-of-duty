@@ -9,7 +9,7 @@
 //   z=-20  [ADA · KOMUTA MERKEZİ: istihbarat]  ← iskele tarafında iki kapı (z=-12, z=+12)
 //   z= 25  park etmiş uçaklar (orta güverte)
 //   z=100  ★ İNİŞ / TAHLİYE (kıç güverte) · başlangıç z=124
-import { V, nest, crate } from './kit.js';
+import { V, nest, crate, stairs } from './kit.js';
 import { buildDeck } from './carrier.js';
 import KIEV from './kievDeck.json' with { type: 'json' };
 
@@ -18,6 +18,13 @@ export const WATER = DRAFT - KIEV.deckY;
 const ISLAND = { x0: 12, x1: 24, z0: -22, z1: 22, h: 4.2 };
 const DOORS = [-12, 12]; // iskele duvarındaki kapıların z'si
 const DOOR_W = 2.4;
+// Merdivenler: [platform yüzü x, z, çıkış yönü, platform yüksekliği]
+const DECK_STAIRS = [
+  [16.5, -81, 'n', 4.17], // pruva füze rampası (sancak)
+  [2, -46, 'n', 3.83], // pruva asansörü yanındaki yapı: bomba yerini gören tepe
+  [18, 47, 'n', 3.44], // orta güverte yapısı
+  [23.5, 47, 'n', 6.19], // sancak kenarındaki yüksek yapı
+];
 
 export function build(W) {
   // Güverte: adanın iç mekânı ve kapı geçitleri oyulur
@@ -60,6 +67,10 @@ export function build(W) {
   crate(W, 14, 18, 1.2);
   crate(W, 14.2, -19, 1.1);
   crate(W, 21, 19, 1.0);
+
+  // Üst katlar (kullanıcı isteği "gemilerin üstü de kullanılsın"): güverte yapılarının ve rampaların tepesine
+  // basamaklar; tepeler gözetleme/keskin nişancı yeri. Yerler araçla bulundu: başka kutuya girmez, tepeye çıkılır
+  for (const [x, z, dir, top] of DECK_STAIRS) stairs(W, x, z, dir, top);
 
   // Güverte siperleri: kıçta sandık ve varil yığınları (helikopter yerleri açık kalır)
   for (const [x, z] of [[-12, 112], [8, 118], [-14, 88], [4, 74], [-6, 52], [-16, 6], [-2, -28], [-14, -40], [2, -62], [-12, -74]]) crate(W, x, z, 1.15);

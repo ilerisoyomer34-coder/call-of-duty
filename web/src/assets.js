@@ -29,7 +29,7 @@ function decodeBase64(b64) {
 }
 
 // path: 'assets/weapons/mar556.glb' gibi → ArrayBuffer
-async function readBinary(path) {
+export async function readBinary(path) {
   const src = GAME_ASSETS.files[path];
   if (!src) throw new Error(`${path} pakette yok`);
   if (GAME_ASSETS.mode === 'embed') return decodeBase64(src);

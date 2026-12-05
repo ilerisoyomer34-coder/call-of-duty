@@ -2,6 +2,7 @@
 // eylemi yapılmış gibi onaylamaz. steps, sırayla uygulanacak emirleri taşır.
 import CMD from './data/commands.tr.json' with { type: 'json' };
 import SQUAD from './data/squad.json' with { type: 'json' };
+import SUPPORT from './data/support.json' with { type: 'json' };
 
 export function normalize(text) {
   return String(text || '').toLocaleLowerCase('tr-TR')
@@ -26,8 +27,9 @@ const NORM = {
 
 // Muhatap sözlüğü: veri (çağrı kodu, rol adları) + timdeki operatörlerin adı ve soyadı. Operatör seçimi
 // (operators.js → applySquad) timi değiştirince yeniden kurulur: "Demir" yerine o yuvadaki askerin soyadı
+// Bora Timi de adıyla çağrılır (kullanıcı isteği "bütün askerlerle konuşabilelim")
 export function setSquadAliases(members) {
-  const people = Object.fromEntries((members || []).map((m) => [m.callsign, [m.name, m.first].filter(Boolean)]));
+  const people = Object.fromEntries([...(members || []), ...SUPPORT.members].map((m) => [m.callsign, [m.name, m.first].filter(Boolean)]));
   NORM.addr = Object.entries(CMD.addressees).flatMap(([who, aliases]) => [...aliases, ...(people[who] || [])].map(fold)
     .filter((alias) => alias && !NUMBER_WORDS.has(alias)).map((alias) => ({ who, alias }))).sort((a, b) => b.alias.length - a.alias.length);
 }

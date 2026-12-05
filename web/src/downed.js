@@ -12,11 +12,12 @@ export function bleedOutFor(downCount, difficulty = 'normal') {
   return arr[Math.min(Math.max(1, downCount) - 1, arr.length - 1)] * (REV.bleedMult[difficulty] ?? 1);
 }
 
-export function allyBleedOutFor(difficulty = 'normal') {
-  return REV.allyBleedOutSec * (REV.bleedMult[difficulty] ?? 1);
+// Dost askerin kaldırılma süresi her zorlukta aynı (kullanıcı isteği "20 sn içinde kaldırılmazlarsa ölsünler")
+export function allyBleedOutFor() {
+  return REV.allyBleedOutSec;
 }
 
-// Kolay'da yere düşen asker kendi kalkar; Normal/Zor'da kaldırılmazsa ölür (kullanıcı kararı)
+// Kaldırılmayan dost asker ölür (revive.json → allyDeathByDifficulty; şimdi her zorlukta)
 export function allyCanDie(difficulty = 'normal') {
   return !!REV.allyDeathByDifficulty[difficulty];
 }

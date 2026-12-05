@@ -120,6 +120,9 @@ export function createGameGateway({ store, rooms, buildHash, log = () => {}, net
         if (!player) return fail(ERR.AUTH_FAILED);
         const room = rooms.get(m.room);
         if (!room) return fail(ERR.ROOM_NOT_FOUND);
+        // Yasaklı oyuncu deneme odası dışında maça giremez (eşleşmeden önce verilmiş oda kodu da olsa)
+        const ban = room.kind !== 'sandbox' ? store.banOf(player.id) : null;
+        if (ban) return fail(ERR.BANNED, String(ban.until));
         const err = room.canJoin(player.id);
         if (err) return fail(err);
         const e2 = room.join(conn, m, player);

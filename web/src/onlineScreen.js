@@ -4,7 +4,7 @@
 import { NET } from './config.js';
 import { EV } from './events.js';
 import { displayName } from '../shared/names.js';
-import { errorText } from './net/social.js';
+import { errorText, banText } from './net/social.js';
 import { rankEmblem } from './lobby.js';
 import ARENAS from './data/arenas.json' with { type: 'json' };
 import { inviteUrl, probeServer, serverInputError } from './net/servers.js';
@@ -633,6 +633,10 @@ export class OnlineScreen {
         break;
       case 'friend_accepted':
         text.append(strong(who), document.createTextNode(' arkadaşlık isteğini kabul etti'));
+        break;
+      case 'teamkill_ban':
+        // Maç sonunda verilen takım arkadaşı öldürme yasağı (sunucu: server/index.js → banTeamKiller)
+        text.append(strong('Maç yasağı'), document.createTextNode(` · ${banText(n.payload?.until || 0)} (${n.payload?.strikes || 1}. kez)`));
         break;
       case 'friend_declined':
         text.append(strong(who), document.createTextNode(' arkadaşlık isteğini reddetti'));

@@ -80,6 +80,10 @@ Oyundaki silah adları kurgusaldır; kaynak model adlarındaki gerçek markalar 
 
 CC BY 4.0: yazar ve lisans belirtilerek ticari dahil her amaçla kullanılabilir, değiştirilebilir; değişiklikler belirtilmelidir. Oyun içinde "Lisanslar" ekranında da listelenir (`web/src/propAssets.json`'dan). Ayrıntı: `SourceAssets/Sketchfab/helicopter_pranav27/asset_info.json`.
 
+### Telsiz sesleri (isteğe bağlı, Docs/TTS_TR.md)
+
+Üretildiyse `web/assets/voice/` dosyaları Trendyol-TTS ile kullanıcının bilgisayarında sentezlenir: model Trendyol/Trendyol-TTS (Hugging Face; model kartı MIT, VoxCPM2 tabanlı: OpenBMB, Apache-2.0). Ses tarifleri ve metinler oyunun kendisine aittir; gerçek bir kişinin sesi klonlanmaz.
+
 ### Prosedürel içerik
 
 AR-7 Vanguard, SMG-9 Akrep, SG-12 Breaker, P-9 Sentinel, PR-10 Tayfun, bazukanın yedek modeli ve roketi, şarjör değiştirmede elde görünen fişekler, düşman silahları, tanklar, uçaksavarlar, harita, dokular ve seslerin tamamı kodla üretilir. Helikopter modeli yüklenemezse kodla üretilen yedek helikopter kullanılır. Asker modeli yüklenemezse oyun kodla üretilen yedek askerlere döner.

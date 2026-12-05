@@ -121,17 +121,24 @@ test('patlama: yakındaki rakip ölür, öldürme atana yazılır (el bombası),
   assert.ok(100 - c.hp <= N.damage * N.selfMult + 1e-6, 'kendi bombası azaltılmış');
 });
 
-test('takım ölüm maçında takım arkadaşı yaralanmaz; siper arkası çok az hasar', () => {
-  const sim = new MatchSim({ world, arena: ARENAS.depo, rules: { ...modeRules('tdm'), warmup: 0, bots: 'none' }, mode: 'tdm', seed: 5 });
-  const a = human(sim, 'a', 0);
-  const m = human(sim, 'm', 0);
-  sim.step();
-  run(sim, 2.5);
-  place(a, 0, 8);
-  place(m, 0, -1);
-  cmd(a, BTN.THROW_FRAG, -0.95);
-  run(sim, N.fuse + 0.3);
-  assert.equal(m.hp, ONLINE.hp, 'takım arkadaşı tam can');
+test('takım ölüm maçında dost ateşi: takım arkadaşı rakibin yarısı kadar yaralanır; siper arkası çok az hasar', () => {
+  // Aynı atışı takım arkadaşına ve rakibe yap, hasarları karşılaştır (ONLINE.friendlyFire.blastMult)
+  const hurt = (side) => {
+    const sim = new MatchSim({ world, arena: ARENAS.depo, rules: { ...modeRules('tdm'), warmup: 0, bots: 'none' }, mode: 'tdm', seed: 5 });
+    const a = human(sim, 'a', 0);
+    const m = human(sim, 'm', side);
+    sim.step();
+    run(sim, 2.5);
+    place(a, 0, 8);
+    place(m, 0, -1);
+    cmd(a, BTN.THROW_FRAG, -0.95);
+    run(sim, N.fuse + 0.3);
+    return ONLINE.hp - (m.alive ? m.hp : 0);
+  };
+  const team = hurt(0);
+  const foe = hurt(1);
+  assert.ok(team > 0, 'takım arkadaşı yaralandı');
+  assert.ok(Math.abs(team - foe * ONLINE.friendlyFire.blastMult) < 1.5, `takım ${team} / rakip ${foe}`);
   assert.ok(blastFactor(2, false) < blastFactor(2, true) * 0.3);
   assert.equal(blastFactor(N.radius + 0.1, true), 0);
 });

@@ -23,7 +23,7 @@ import { VehicleSystem } from './vehicle.js';
 import { PhysicsSystem } from './physics.js';
 import { loadSettings, resolveQuality, saveSettings } from './settings.js';
 import { ProgressionSystem } from './progression.js';
-import { DIFFICULTY, SCORE, LEVELS, MAPS, RENDER, WEAPONS, BALANCE, TREES, LOBBY, ALLY, ROBOT, POST, FRAME, ONLINE, VEHICLE_PROPS } from './config.js';
+import { DIFFICULTY, SCORE, LEVELS, MAPS, RENDER, WEAPONS, BALANCE, TREES, LOBBY, ALLY, ROBOT, POST, FRAME, ONLINE, VEHICLE_PROPS, SEA } from './config.js';
 import { loadVehicle, vehicleReady, buildVehicle } from './vehicleProps.js';
 import { PostFX } from './postfx.js';
 import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from './framePacing.js';
@@ -677,6 +677,7 @@ export class Game {
     this.grenades = new GrenadeSystem(this);
     this.weapons = new PlayerWeapons(this);
     this.vehicles?.clear();
+    this.mission?.flight?.stop();
     this.vehicles = new VehicleSystem(this);
     this.barrels = [];
     this.debris = [];
@@ -1421,7 +1422,7 @@ export class Game {
       else if (I.pressed('chatTeam') || I.pressed('chat')) netChat.openInput(true);
     }
     if (this.console.open || cine) I.consumeLook();
-    const driving = this.vehicles.driving;
+    const driving = this.vehicles.driving || (this.mission.flight?.active ? this.mission.flight : null);
     if (cine) {
       if (driving) this.vehicles.exit(false, true);
       this.player.update(dt, NULL_INPUT);
@@ -1430,6 +1431,10 @@ export class Game {
       else this.mission.takeoffCamera(this.camera);
       const c = this.camera.position;
       this.audio.setListener(c.x, c.y, c.z, this.player.yaw);
+    } else if (this.mission.flight?.active) {
+      // Tahliye helikopterinde: pilot ya da kapı makinelisi (heliFlight.js)
+      if (this.wheel.open) this.wheel.close(false);
+      this.mission.flight.update(dt, canAct ? I : NULL_INPUT);
     } else if (driving) {
       // Araçta: oyuncunun yerine araç sürülür, kamera arkadan (vehicle.js); komut çarkı kapalı
       if (this.wheel.open) this.wheel.close(false);
@@ -1512,7 +1517,8 @@ export class Game {
         this.state = 'dead';
         this.input.exitLock();
         this.clickToPlay.hidden = true;
-        this.menus.showDeath(this.mission.randomTip());
+        this.menus.showDeath(this.deathCause === 'sea' ? SEA.tip : this.mission.randomTip());
+        this.deathCause = null;
       }
     }
     this.renderFrame();
@@ -1538,7 +1544,7 @@ export class Game {
     const r = this.renderer;
     this.followSun(this.player.pos);
     this.drawWorld(this.camera);
-    if (this.mode !== 'menu' && this.player.alive && this.state !== 'victory' && !this.mission?.takeoff && !this.intro.active && !this.vehicles?.driving) this.viewmodel.render(r);
+    if (this.mode !== 'menu' && this.player.alive && this.state !== 'victory' && !this.mission?.takeoff && !this.mission?.flight?.active && !this.intro.active && !this.vehicles?.driving) this.viewmodel.render(r);
     this.comms.render(r);
   }
 }

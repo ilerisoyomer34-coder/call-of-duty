@@ -445,6 +445,43 @@
       "üç",
       "makineli tüfekçi",
       "ağır silahçı"
+    ],
+    "Bora": [
+      "bora",
+      "bora timi",
+      "destek",
+      "destek timi",
+      "destekler"
+    ],
+    "Bora-1": [
+      "bora 1",
+      "bora-1",
+      "bora bir"
+    ],
+    "Bora-2": [
+      "bora 2",
+      "bora-2",
+      "bora iki"
+    ],
+    "Bora-3": [
+      "bora 3",
+      "bora-3",
+      "bora üç"
+    ],
+    "Bora-4": [
+      "bora 4",
+      "bora-4",
+      "bora dört"
+    ],
+    "Bora-5": [
+      "bora 5",
+      "bora-5",
+      "bora beş"
+    ],
+    "Bora-6": [
+      "bora 6",
+      "bora-6",
+      "bora altı"
     ]
   },
   "targetWords": [

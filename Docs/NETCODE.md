@@ -153,7 +153,8 @@ Kural: `shared/` altında DOM, THREE, `Date.now`, `performance.now` ve `Math.ran
     - silah değiştirme süresi.
   - Saçılmayı kendi tohumuyla üretir: `hashSeed(gizli, maç, oyuncu, seq, atış)`.
   - Işını önce dünyaya, sonra rakiplerin geri sarılmış vuruş kutularına atar.
-  - Dost ateşi kapalı; mermi dosttan geçer.
+  - Dost ateşi açık (CS2 gibi; `ONLINE.friendlyFire`): takım arkadaşına mermi ×`bulletMult`, el bombası ×`blastMult`; botlar arkadaşını vurmaz, seri ödülleri dosta işlemez (`sim.canHurt`). Takım arkadaşı öldürmek `teamKillScore` puan düşürür, `KILL` olayında `KILL_TEAM` biti. Maçta `banAt` (3) takım arkadaşı öldüren maç sonunda (ya da maçtan çıkınca) yasaklanır: artan süre `banMinutes` 30 dk → 24 sa → 7 gün (`db.js → teamkillBan`, tablo `bans`). Yasaklı oyuncu maç arayamaz, Kampanya Co-op'u açamaz (`403 banned {until}`), maç odasına bağlanamaz (`ERR.BANNED`); deneme odası açık.
+  - Mermi ince siperden geçer (`shared/sim/penetration.js`, tek oyunculuyla aynı kural; ayarlar `config.js → PENETRATION`).
 - **Gecikme telafisi:**
   - Her tick her oyuncunun pozu `ONLINE.historyTicks` derinliğinde saklanır.
   - Atış komutun `viewTick`'ine (oyuncunun gördüğü sunucu zamanı) aralanarak sarılır.

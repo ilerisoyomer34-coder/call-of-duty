@@ -5,8 +5,8 @@
 // hedef işaretleri coopHud.js'te; skor çubuğu biten aşama / toplamı, sonuç kartı görevin sonucunu gösterir.
 // Veri game.net'ten ve olaylardan (EV.NET_*); adlar sunucudan geldiği için hep textContent.
 import { EV } from '../events.js';
-import { PHASE, SIDE, RF, WEAPON_MELEE, WEAPON_FRAG, WEAPON_AIRSTRIKE, WEAPON_ARTILLERY, SLOT_NONE, VOTE_NONE } from '../../shared/net/protocol.js';
-import { WEAPON_ORDER, WEAPONS, MAPS } from '../config.js';
+import { PHASE, SIDE, RF, WEAPON_MELEE, WEAPON_FRAG, WEAPON_AIRSTRIKE, WEAPON_ARTILLERY, WEAPON_SEA, SLOT_NONE, VOTE_NONE } from '../../shared/net/protocol.js';
+import { WEAPON_ORDER, WEAPONS, MAPS, ONLINE } from '../config.js';
 import { weaponShortName } from '../weaponInfo.js';
 import { PrepScreen } from './prepScreen.js';
 import { CompHud } from './compHud.js';
@@ -65,6 +65,7 @@ export class MatchHud {
   start(net) {
     this.net = net;
     this.active = true;
+    this.teamKills = 0;
     this.pinned = false;
     this.feed = [];
     $('mhFeed').textContent = '';
@@ -130,9 +131,10 @@ export class MatchHud {
       return s;
     };
     const wid = WEAPON_ORDER[k.weapon];
-    const special = { [WEAPON_MELEE]: 'Bıçak', [WEAPON_FRAG]: 'El bombası', [WEAPON_AIRSTRIKE]: 'Hava saldırısı', [WEAPON_ARTILLERY]: 'Topçu' };
+    const special = { [WEAPON_MELEE]: 'Bıçak', [WEAPON_FRAG]: 'El bombası', [WEAPON_AIRSTRIKE]: 'Hava saldırısı', [WEAPON_ARTILLERY]: 'Topçu', [WEAPON_SEA]: 'Denize düştü' };
     const wname = special[k.weapon] || (wid && WEAPONS[wid] ? weaponShortName(wid) : '');
-    if (k.killer && k.killer.slot !== k.victim?.slot) row.append(who(k.killer), el('span', 'w', `${wname}${k.head ? ' ✛' : ''}`), who(k.victim));
+    // Dost ateşiyle öldürme (CS2 gibi): akışta DOST ATEŞİ ibaresi
+    if (k.killer && k.killer.slot !== k.victim?.slot) row.append(who(k.killer), el('span', `w${k.team ? ' tk' : ''}`, k.team ? `${wname} · DOST ATEŞİ` : `${wname}${k.head ? ' ✛' : ''}`), who(k.victim));
     else row.append(who(k.victim), el('span', 'w', 'düştü'));
     $('mhFeed').prepend(row);
     this.feed.push({ row, until: performance.now() + FEED_SEC * 1000 });
@@ -141,7 +143,12 @@ export class MatchHud {
       $('mhKiller').textContent = k.killer && k.killer.slot !== k.victim?.slot ? `${k.killer.name}${k.killer.flags & RF.BOT ? ' (YZ)' : ''} seni vurdu` : 'Öldün';
       $('mhDeath').hidden = false;
     }
-    if (k.mine && !k.me) this.game.events.emit('pickup', k.head ? 'KAFADAN · +125' : 'ÖLDÜRME · +100');
+    if (k.mine && !k.me && k.team) {
+      // Takım arkadaşı: puan düşer; banAt'a yaklaştıkça uyarı (sunucu sayar, burada bilgi)
+      this.teamKills = (this.teamKills || 0) + 1;
+      const left = ONLINE.friendlyFire.banAt - this.teamKills;
+      this.game.events.emit('message', left > 0 ? `TAKIM ARKADAŞINI ÖLDÜRDÜN · ${left} daha olursa maç yasağı` : 'TAKIM ARKADAŞI ÖLDÜRME SINIRI · maç sonunda yasak', 'warn');
+    } else if (k.mine && !k.me) this.game.events.emit('pickup', k.head ? 'KAFADAN · +125' : 'ÖLDÜRME · +100');
     // Rekabetçide ölen raunt sonuna dek izler: kart kısa görünür, sonra izleme şeridi
     if (k.me && this.comp.active) this.deathCardUntil = performance.now() + 2500;
   }

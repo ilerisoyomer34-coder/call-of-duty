@@ -45,6 +45,7 @@ export const ERRORS = {
   no_room: 'Bu kodla açık oda yok',
   busy: 'Sunucu yoğun, yeniden dene',
   bad_reason: 'Geçersiz şikâyet gerekçesi',
+  banned: 'Takım arkadaşlarını öldürdüğün için maç yasağın var',
   ai_off: 'Bu sunucuda yapay zekâ telsizi kapalı',
   ai_busy: 'Yapay zekâ telsizi yoğun',
   ai_limit: 'Yapay zekâ telsizinin günlük hakkı doldu',
@@ -55,7 +56,14 @@ export const ERRORS = {
   server_impostor: 'Güvenlik uyarısı: bu sunucu, bağlı olduğun başka bir sunucunun kimliğini taklit ediyor. Bağlanılmadı.',
   server_unverified: 'Sunucunun kimliği doğrulanamadı (eski sürüm ya da sahte sunucu). Bağlanılmadı.',
 };
-export const errorText = (code) => ERRORS[code] || 'Bir sorun oluştu';
+// Takım arkadaşı öldürme yasağının bitişi (sunucunun 'banned' yanıtından; errorText kalan süreyi yazar)
+let banUntil = 0;
+export const banText = (until) => {
+  const min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+  const left = min >= 1440 ? `${Math.ceil(min / 1440)} gün` : min >= 60 ? `${Math.ceil(min / 60)} saat` : `${min} dakika`;
+  return `Takım arkadaşlarını öldürdüğün için maç yasağın var: ${left} kaldı`;
+};
+export const errorText = (code) => (code === 'banned' && banUntil ? banText(banUntil) : ERRORS[code] || 'Bir sorun oluştu');
 
 export class SocialClient {
   constructor(game) {
@@ -285,7 +293,8 @@ export class SocialClient {
         this.game.save.update((d) => forgetIdentity(d.profile), { now: true });
         queueMicrotask(() => this.start());
       }
-      throw Object.assign(new Error(data.error || 'server'), { code: data.error || 'server' });
+      if (data.error === 'banned') banUntil = Number(data.until) || 0;
+      throw Object.assign(new Error(data.error || 'server'), { code: data.error || 'server', until: data.until });
     }
     return data;
   }
@@ -435,6 +444,23 @@ export class SocialClient {
   // Yapay zekâlı telsiz (server/ai.js): bağlı sunucu açtıysa ({ ai: true } /api/health) ve hesap hazırsa
   get aiReady() {
     return this.status === 'online' && !!this.info?.ai && !!this.profile.token;
+  }
+
+  // Trendyol-TTS (server/tts.js): sunucu sahibinin bilgisayarında GPU'lu seslendirme açıksa ({ tts: true })
+  get ttsReady() {
+    return this.status === 'online' && !!this.info?.tts && !!this.profile.token;
+  }
+
+  // Telsiz satırının sesi (WAV/OGG baytları); hata kodlu istisna fırlatır
+  async tts(speaker, text, signal) {
+    const res = await fetch(`${this.serverUrl}/api/tts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${this.profile.token}` },
+      body: JSON.stringify({ speaker, text }),
+      signal,
+    });
+    if (!res.ok) throw Object.assign(new Error('tts'), { code: `tts_${res.status}` });
+    return res.arrayBuffer();
   }
 
   aiRadio(body, signal) {

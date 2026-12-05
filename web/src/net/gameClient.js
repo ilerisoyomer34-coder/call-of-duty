@@ -14,9 +14,10 @@
 //     hareketi sıfırlanır: tahmin, sunucunun saydığı "yerinde durma"yla aynı komutu işler.
 //   - Kampanya Co-op'u (this.coop): seviye karşılamadan, aşama NEV.COOP'tan (→ EV.NET_COOP), hedefte E ilerlemesi
 //     anlık görüntüden; hedefin dibinde E basılıyken hareket aynı biçimde durur (shared/sim/coop.js → holdTarget).
+import { banText } from './social.js';
 import { currentChoice } from '../operators.js';
 import { PROTOCOL_VERSION, TICK_DT, TICK_RATE } from '../../shared/constants.js';
-import { MSG, ERR, NEV, PHASE, SIDE, HIT_KIND, SURFACES, SLOT_NONE, VOTE_NONE, WEAPON_SUPPRESSED, WEAPON_NONE } from '../../shared/net/protocol.js';
+import { MSG, ERR, NEV, PHASE, SIDE, HIT_KIND, SURFACES, SLOT_NONE, VOTE_NONE, WEAPON_SUPPRESSED, WEAPON_NONE, KILL_TEAM } from '../../shared/net/protocol.js';
 import { modsToIndices } from '../../shared/sim/mods.js';
 import { BUY_ITEMS, BOMB, ACT, ROUND_STATE, actionFor } from '../../shared/sim/competitive.js';
 import { streakBits } from '../../shared/sim/streaks.js';
@@ -49,6 +50,7 @@ export const NET_ERRORS = {
   [ERR.REPLACED]: { title: 'Başka yerden bağlandın', text: 'Aynı hesapla başka bir sekmeden maça girildi.' },
   [ERR.ROOM_CLOSED]: { title: 'Oda kapandı', text: 'Maç sona erdi.' },
   [ERR.TIMEOUT]: { title: 'Bağlantı zaman aşımı', text: 'Sunucu yanıt vermedi.' },
+  [ERR.BANNED]: { title: 'Maç yasağı', text: 'Takım arkadaşlarını öldürdüğün için bir süre maça giremezsin.' },
   lost: { title: 'Bağlantı koptu', text: 'Sunucuyla bağlantı kesildi.' },
   network: { title: 'Sunucuya ulaşılamadı', text: 'İnternet bağlantını ve sunucu adresini denetle.' },
   noserver: { title: 'Sunucu yok', text: 'Çevrim içi sunucu ayarlı değil.' },
@@ -191,6 +193,8 @@ export class GameClient {
 
   errorOf(code, detail = '') {
     const e = NET_ERRORS[code] || NET_ERRORS.lost;
+    // Yasakta kalan süre (ayrıntı: bitiş zamanı, ms)
+    if (code === ERR.BANNED && Number(detail) > 0) return { code, detail, ...e, text: `${banText(Number(detail))}.` };
     return { code, detail, ...e };
   }
 
@@ -414,7 +418,7 @@ export class GameClient {
       case NEV.KILL: {
         const killer = this.rosterOf(e.killer);
         const victim = this.rosterOf(e.victim);
-        g.events.emit(EV.NET_KILL, { killer, victim, weapon: e.weapon, head: !!(e.flags & 1), mine: e.killer === this.slot, me: e.victim === this.slot });
+        g.events.emit(EV.NET_KILL, { killer, victim, weapon: e.weapon, head: !!(e.flags & 1), team: !!(e.flags & KILL_TEAM), mine: e.killer === this.slot, me: e.victim === this.slot });
         if (e.victim === this.slot) this.killedBy = killer;
         else this.remotes.onKilled(e.victim, e.killer === this.slot ? g.player.pos : this.remotes.posOf(e.killer), { weapon: e.weapon, head: !!(e.flags & 1) });
         break;

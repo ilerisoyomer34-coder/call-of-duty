@@ -1,7 +1,7 @@
 // Üstünde oynanan gemi güvertesi (deniz muharebesi haritaları fleet.js, flagship.js için ortak).
 // Oyun ızgarası zemini y = 0 sayar (gezinme ağı, yapay zekâ), bu yüzden uçuş güvertesi y = 0'dadır: gemi modeli
 // güverte yüksekliği kadar aşağıda, deniz suyun yüksekliğinde. Güverte kutuları modelden çıkarıldı
-// (tools/make-deck.mjs → <id>Deck.json): ada, silahlar, park etmiş uçaklar kutu; kenarlar görünmez korkuluk.
+// (tools/make-deck.mjs → <id>Deck.json): ada, silahlar, park etmiş uçaklar kutu; kenarlar bel hizasında küpeşte (atlanırsa denize düşülür).
 
 import { NAVAL } from '../config.js';
 
@@ -24,6 +24,9 @@ export function buildDeck(W, deck, model, draft, carve = []) {
   const water = draft - deck.deckY;
   W.bounds = { minx: wx0 - 12, maxx: wx1 + 12, minz: wz0 - 12, maxz: wz1 + 12 };
   W.floorSurface = 'concrete';
+  // y = 0 zemini yalnız güvertede: dışarısı deniz, küpeşteyi atlayan düşer (mission → denize düşme)
+  W.setFloor(deck.floor);
+  W.waterLevel = water;
   W.block(0, water - 0.02, 0, 5000, 0.02, 5000, 'water', 'sand', { collide: false, skipBottom: true });
   // Oynanan gemi: hazır model (yalnız görünüm; gölge düşürür ki ada güverteye gölge salsın, finalde batar)
   W.addBackdrop?.(model, 0, water, 0, 0, { shadow: true, shadowAbove: NAVAL.deckShadowAbove, key: 'deck' });

@@ -58,7 +58,7 @@ export function stepGrenade(g, world, dt) {
     }
   }
   // Zemin (y = 0)
-  if (g.pos.y < 0.05) {
+  if (g.pos.y < 0.05 && world.hasFloor(g.pos.x, g.pos.z)) {
     g.pos.y = 0.05;
     if (v.y < 0) v.y *= -0.3;
     v.x *= 0.7;

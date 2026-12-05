@@ -490,3 +490,31 @@ export function nestRing(W, cx, cz, yaw, h = 1.0) {
   put(-2.0, 0.3, 2.2, Math.PI / 2 - 0.35);
   put(2.0, 0.3, 2.2, -Math.PI / 2 + 0.35);
 }
+
+// Merdiven (kullanıcı isteği "gemilerin üstü de tam kullanılsın"): güverteden yüksek bir platforma basamaklar.
+// (x, z): basamakların platform yüzüne değdiği kenarın ortası; dir: çıkış yönü ('n' -z, 's' +z, 'e' +x, 'w' -x);
+// top: platform yüksekliği. Her basamak yerden yükselen dolu kutu (oyuncunun adım yüksekliği 0,45 m'nin altında
+// kalır); yan korkuluk yalnız görünüm. Gezinme ağı yüksek basamakları engel sayar: yapay zekâ çıkmaz, oyuncu çıkar.
+export function stairs(W, x, z, dir, top, { width = 1.6, run = 0.34, rise = 0.3 } = {}) {
+  const n = Math.max(2, Math.ceil(top / rise));
+  const [ax, az] = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[dir];
+  const along = ax !== 0;
+  for (let i = 1; i <= n; i++) {
+    const back = (n - i + 0.5) * run; // platform yüzünden geriye
+    const cx = x - ax * back;
+    const cz = z - az * back;
+    W.block(cx, 0, cz, along ? run : width, (top * i) / n, along ? width : run, 'metalDark', 'metal');
+  }
+  // Korkuluk: iki yanda eğik çubuk dizisi (yalnız görünüm)
+  const len = n * run;
+  for (const s of [-1, 1]) {
+    for (let k = 0; k <= 4; k++) {
+      const t = k / 4;
+      const back = len * (1 - t);
+      const cx = x - ax * back + (along ? 0 : s * width * 0.5);
+      const cz = z - az * back + (along ? s * width * 0.5 : 0);
+      W.block(cx, top * t, cz, 0.06, 1, 0.06, 'metal', 'metal', { collide: false });
+    }
+  }
+  return { foot: { x: x - ax * (len + 0.6), z: z - az * (len + 0.6) }, n };
+}

@@ -171,3 +171,25 @@ test('hızlı maç: takım aynı tarafta, ikinci oyuncu aynı maça (karışık)
   gb.ws.close();
   for (const s of [sa, sb, sc]) s.ws.close();
 });
+
+test('takım arkadaşı öldürme yasağı: yasaklı oyuncu maç arayamaz (kalan süre), oda bağlantısı reddedilir, deneme odası açık', async () => {
+  const p = await mk('Yasakli');
+  const b = srv.store.teamkillBan(p.id, [30]);
+  const q = await call('POST', '/api/match/queue', { mode: 'tdm' }, p.token);
+  assert.equal(q.status, 403);
+  assert.equal(q.body.error, 'banned');
+  assert.equal(q.body.until, b.until);
+  assert.equal((await call('POST', '/api/party/campaign', { level: '1' }, p.token)).body.error, 'banned');
+  // Maç odasına doğrudan bağlanma da reddedilir
+  const room = srv.rooms.create('match', 'tdm');
+  room.reserve([p.id], '', 0);
+  const g = game({ token: p.token, room: room.code });
+  await g.opened;
+  const err = await g.wait((m) => m.type === MSG.S_ERROR);
+  assert.equal(err.code, ERR.BANNED);
+  assert.equal(Number(err.detail), b.until);
+  g.ws.close();
+  // Deneme odası yasaktan etkilenmez
+  const sb = await call('POST', '/api/party/sandbox', {}, p.token);
+  assert.ok(sb.body.match);
+});

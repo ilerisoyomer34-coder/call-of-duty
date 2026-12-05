@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { buildMission, buildRange } from './level.js';
 import { nestRing } from './maps/kit.js';
 import { ARENA_BUILDERS, MAP_BUILDERS } from './maps/index.js';
+import { HeliFlight } from './heliFlight.js';
 import { buildAAGun, buildFuelPump, buildPowerUnit, buildBarrel, buildLaptop, buildAmmoCrate, buildPouch, buildC4, buildHelicopter, hasHelicopterProp, buildWeapon, mat, bakeStatic } from './models.js';
 import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT, NAVAL } from './config.js';
 import { HeavyNest } from './hmg.js';
@@ -1263,7 +1264,8 @@ export class Mission {
 
   updateHeli(dt) {
     const H = this.heli;
-    if (!H) return;
+    // Uçuşta helikopteri heliFlight sürer
+    if (!H || this.flight?.active) return;
     const g = this.game;
     H.t += dt;
     const lz = H.lz;
@@ -1301,6 +1303,18 @@ export class Mission {
     this.takeoff = { t: 0, base: H.root.position.clone(), fx: -Math.sin(H.yaw), fz: -Math.cos(H.yaw), side };
     this.objIdx = this.objectives.length;
     g.addScore(SCORE.objective, 'TAHLİYE');
+    // Deniz finali dışında helikopter oyuncunundur: pilot ya da kapı nişancısı (heliFlight.js); ara sahne yok
+    if (!this.data.naval?.finale) {
+      this.takeoff = null;
+      g.player.invulnerable = true;
+      for (const a of g.allies.list) a.model.root.visible = false;
+      this.radioQueue.length = 0;
+      this.radio('PİLOT', g.settings.heliSeat === 'pilot' ? 'Kumanda sende komutan, ben kapıya geçiyorum!' : 'Herkes içeride! Kapı makinelisi senin, kalkıyoruz!', 0);
+      this.radio('YUVA', this.level.outro, 6);
+      (this.flight ||= new HeliFlight(g, this)).start(H, g.settings.heliSeat);
+      g.events.emit('boarded');
+      return;
+    }
     g.audio.radio();
     g.player.invulnerable = true;
     for (const a of g.allies.list) a.model.root.visible = false;
@@ -1362,6 +1376,7 @@ export class Mission {
   finish() {
     if (this.complete) return;
     this.complete = true;
+    this.flight?.stop();
     this.game.onMissionComplete();
   }
 

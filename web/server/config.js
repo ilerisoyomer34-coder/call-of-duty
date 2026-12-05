@@ -70,6 +70,14 @@ export function loadConfig(env = process.env) {
       timeoutMs: 20_000,
       maxTokens: 2048, // düşünme payı da buna dahil; telsiz cevabı kısa
     },
+    // Trendyol-TTS canlı seslendirme (server/tts.js): TTS_PYTHON = sanal ortamın python'u (Sesleri-Uret kurar).
+    // Model GPU ister; yoksa kapalı kalır, oyun hazır sesleri ya da tarayıcı sesini kullanır
+    tts: {
+      python: (env.TTS_PYTHON || '').trim(),
+      enabled: env.TTS !== '0' && !!(env.TTS_PYTHON || '').trim(),
+      cacheDir: env.TTS_CACHE || join(here, 'data', 'tts-cache'),
+      timeoutMs: 30_000,
+    },
   };
 }
 

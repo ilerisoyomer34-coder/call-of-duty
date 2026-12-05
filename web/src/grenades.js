@@ -257,7 +257,7 @@ export class GrenadeSystem {
       }
       g.mesh.rotation.x += g.spin.x * dt;
       g.mesh.rotation.y += g.spin.y * dt;
-      if (g.pos.y < 0.05) {
+      if (g.pos.y < 0.05 && this.game.world.hasFloor(g.pos.x, g.pos.z)) {
         g.pos.y = 0.05;
         if (g.vel.y < 0) g.vel.y *= -0.3;
         g.vel.x *= 0.7;

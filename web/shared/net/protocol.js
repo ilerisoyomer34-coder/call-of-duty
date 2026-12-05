@@ -48,7 +48,11 @@ export const ERR = {
   REPLACED: 9, // aynı oyuncu başka sekmeden bağlandı
   ROOM_CLOSED: 10,
   TIMEOUT: 11,
+  BANNED: 12, // takım arkadaşı öldürme yasağı süresi dolmadı (ayrıntı: bitiş zamanı, ms)
 };
+
+// NEV.KILL flags: bit 0 kafa vuruşu, bit 1 takım arkadaşı öldürme (dost ateşi)
+export const KILL_TEAM = 2;
 
 // Anlık görüntüdeki olay türleri (S_SNAPSHOT içinde, tick'e bağlı)
 export const NEV = {
@@ -109,6 +113,7 @@ export const WEAPON_MELEE = 254;
 export const WEAPON_FRAG = 253; // öldürme akışında el bombası
 export const WEAPON_AIRSTRIKE = 252; // seri ödülü: hava saldırısı
 export const WEAPON_ARTILLERY = 251; // seri ödülü: topçu
+export const WEAPON_SEA = 250; // gemiden denize düştü (öldüren yok)
 // SHOT olayında silah dizininin üst biti: susturuculu atış (dizin < 128)
 export const WEAPON_SUPPRESSED = 0x80;
 export const WEAPON_NONE = 255;

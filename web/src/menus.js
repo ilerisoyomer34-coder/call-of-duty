@@ -471,6 +471,7 @@ export class Menus {
     chk('sPhysics', S.physics);
     chk('sCommsCam', S.commsCam);
     chk('sLevelIntro', S.levelIntro !== false);
+    $('sHeliSeat').value = S.heliSeat === 'pilot' ? 'pilot' : 'gunner';
     chk('sChatFilter', S.chatFilter !== false);
     chk('sDmgNum', S.damageNumbers);
     chk('sRealNames', S.realNames);
@@ -543,6 +544,7 @@ export class Menus {
     S.physics = $('sPhysics').checked;
     S.commsCam = $('sCommsCam').checked;
     S.levelIntro = $('sLevelIntro').checked;
+    S.heliSeat = $('sHeliSeat').value;
     S.chatFilter = $('sChatFilter').checked;
     S.damageNumbers = $('sDmgNum').checked;
     S.realNames = $('sRealNames').checked;

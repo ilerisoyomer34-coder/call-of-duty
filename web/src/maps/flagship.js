@@ -10,7 +10,7 @@
 //   z=-45..20  ADA (sancak)
 //   z= 10  ★ SAVUNMA / İNİŞ BÖLGESİ (orta güverte)
 //   z= 64  başlangıç (kıç güverte)
-import { V, crate } from './kit.js';
+import { V, crate, stairs } from './kit.js';
 import { buildDeck } from './carrier.js';
 import HORNET from './hornetDeck.json' with { type: 'json' };
 
@@ -19,6 +19,9 @@ export const WATER = DRAFT - HORNET.deckY;
 
 export function build(W) {
   buildDeck(W, HORNET, 'hornet', DRAFT);
+  // Üst kat (kullanıcı isteği "gemilerin üstü de kullanılsın"): adanın önündeki yapının tepesine basamaklar;
+  // savunmada pruvayı ve orta güverteyi gören tepe
+  stairs(W, 12, -48, 's', 3.43);
   // Güvertede siper: mühimmat sandıkları, yakıt varilleri, kum torbalı mevziler (nöbetçilerin yeri)
   for (const [x, z] of [[-14, 52], [-2, 44], [-15, 26], [-4, 22], [-16, -6], [0, -12], [-12, -28], [2, -34], [-8, -46], [-16, 70], [2, 72]]) crate(W, x, z, 1.15);
   for (const [x, z, rot] of [[-15, 38, 0], [-15, 0, 0], [-15, -32, 0], [-2, -52, Math.PI / 2], [4, 34, 0]]) W.block(x, 0, z, 3.2, 1.0, 0.8, 'sandbag', 'sandbag', { rotY: rot });

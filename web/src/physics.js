@@ -97,10 +97,17 @@ export class PhysicsSystem {
     if (!cw || this.status !== 'ready' || !this.enabled) return;
     const R = this.R;
     this.world = new R.World({ x: 0, y: P.gravity, z: 0 });
+    // Eklem zinciri (ragdoll) titremesin: çözücü yinelemesi (Rapier varsayılanı 4)
+    this.world.numSolverIterations = P.solverIterations;
     this.world.timestep = P.step;
     this.gen++;
     const G = P.ground;
-    this.world.createCollider(R.ColliderDesc.cuboid(G.halfSize, G.depth / 2, G.halfSize).setTranslation(0, -G.depth / 2, 0).setFriction(0.9).setCollisionGroups(WORLD_GROUPS));
+    // Zemin: güverteli haritada yalnız güverte dikdörtgenleri (ceset denizin üstünde havada kalmasın)
+    if (cw.floor) {
+      for (const [x0, z0, x1, z1] of cw.floor) {
+        this.world.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, G.depth / 2, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, -G.depth / 2, (z0 + z1) / 2).setFriction(0.9).setCollisionGroups(WORLD_GROUPS));
+      }
+    } else this.world.createCollider(R.ColliderDesc.cuboid(G.halfSize, G.depth / 2, G.halfSize).setTranslation(0, -G.depth / 2, 0).setFriction(0.9).setCollisionGroups(WORLD_GROUPS));
     for (const c of cw.colliders) this.addStatic(c);
   }
 
@@ -229,6 +236,8 @@ export class PhysicsSystem {
           .setLinvel(v.x, v.y || 0, v.z)
           .setLinearDamping(RG.linearDamping)
           .setAngularDamping(RG.angularDamping)
+          // Hızlı itilen kol/baş ince duvarın içinden geçmesin (kullanıcı isteği "cisimlerin içinden geçmesin")
+          .setCcdEnabled(true)
           .setCanSleep(true)
       );
       const collider = (desc) =>

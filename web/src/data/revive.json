@@ -1,9 +1,9 @@
 {
-  "_doc": "Yere düşme ve canlandırma (Operasyon Güncellemesi §7). Süreler saniye. bleedMult zorluğa göre kan kaybı çarpanı; allyDeathByDifficulty: Kolay'da yere düşen asker kendi kalkar, Normal/Zor'da kaldırılmazsa ölür.",
+  "_doc": "Yere düşme ve canlandırma (Operasyon Güncellemesi §7). Süreler saniye. bleedMult zorluğa göre oyuncunun kan kaybı çarpanı. Dost asker (kullanıcı isteği 5 Aralık 2026): yere düşünce ölü gibi yatar (ölüm pozu, kıpırdamaz), her zorlukta allyBleedOutSec içinde kaldırılmazsa ölür.",
   "bleedOutSec": [30, 20, 12],
-  "allyBleedOutSec": 45,
+  "allyBleedOutSec": 20,
   "bleedMult": { "easy": 1.5, "normal": 1.0, "hard": 0.7 },
-  "allyDeathByDifficulty": { "easy": false, "normal": true, "hard": true },
+  "allyDeathByDifficulty": { "easy": true, "normal": true, "hard": true },
   "allyRespawnAtCheckpoint": true,
   "crawlSpeed": 0.8,
   "downedCanUsePistol": false,

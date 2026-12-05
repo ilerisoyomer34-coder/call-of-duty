@@ -24,8 +24,9 @@ import { validOperator } from '../../shared/sim/operators.js';
 import { createThrow, stepGrenade, blastFactor, smokeBlocksLine, NADE_KIND } from '../../shared/sim/grenade.js';
 import { STREAKS, earnedAt, strikePlan, strikeFactor, streakFromBits } from '../../shared/sim/streaks.js';
 import { quantizeNade } from '../../shared/net/codec.js';
-import { NEV, HIT_KIND, SURFACES, PHASE, SIDE, PF, WEAPON_MELEE, WEAPON_NONE, SLOT_NONE, WEAPON_SUPPRESSED, WEAPON_FRAG, WEAPON_AIRSTRIKE, WEAPON_ARTILLERY, BLAST_STRIKE } from '../../shared/net/protocol.js';
-import { WEAPONS, WEAPON_ORDER, MOVEMENT as M, ONLINE } from '../../src/config.js';
+import { traceThrough, multAt, weaponPower } from '../../shared/sim/penetration.js';
+import { NEV, HIT_KIND, SURFACES, PHASE, SIDE, PF, WEAPON_MELEE, WEAPON_NONE, SLOT_NONE, WEAPON_SUPPRESSED, WEAPON_FRAG, WEAPON_AIRSTRIKE, WEAPON_ARTILLERY, WEAPON_SEA, BLAST_STRIKE, KILL_TEAM } from '../../shared/net/protocol.js';
+import { WEAPONS, WEAPON_ORDER, MOVEMENT as M, ONLINE, SEA } from '../../src/config.js';
 import BOTS from '../../src/data/bots.json' with { type: 'json' };
 import { BotBrain } from './bot.js';
 import { CompRules } from './comp.js';
@@ -181,6 +182,7 @@ export class MatchSim {
       throwReadyT: 0,
       lastShotTick: -100,
       kills: 0,
+      teamKills: 0, // dost ateşiyle öldürülen takım arkadaşı (ONLINE.friendlyFire.banAt → maç yasağı)
       deaths: 0,
       score: 0,
       headshots: 0,
@@ -451,6 +453,9 @@ export class MatchSim {
     else if (this.coop) this.coop.onCmd(p, cmd, !frozen && (cmd.buttons & BTN.USE) !== 0);
     applyCmdMods(p.state.mods, cmd.buttons, a.weapons[cmd.slot]?.d || w.d);
     stepPlayer(p.state, cmd, this.world, TICK_DT);
+    // Gemi haritası: küpeşteyi atlayıp suya düşen ölür (öldüren yok)
+    const sea = this.world.waterLevel;
+    if (sea !== undefined && p.alive && p.state.pos.y < sea + SEA.drownAbove) this.kill(p, null, WEAPON_SEA, false);
   }
 
   startReload(p, w) {
@@ -511,10 +516,10 @@ export class MatchSim {
     let first = null;
     for (let k = 0; k < d.pellets; k++) {
       pelletDir(this._fwd, d, spread, this.shotRng, this._dir);
-      const r = this.trace(p, eye, this._dir, d.range, rewind);
+      const r = this.trace(p, eye, this._dir, d.range, rewind, (w.power ??= weaponPower(d.id)));
       if (k === 0) first = { end: { ...r.point }, hit: r.victim ? HIT_KIND.FLESH : r.surface ? HIT_KIND.WORLD : HIT_KIND.NONE, surface: Math.max(0, SURFACES.indexOf(r.victim ? 'flesh' : r.surface || 'concrete')) };
       if (r.victim) {
-        const dmg = d.damage * falloff(d, r.dist) * (d.zones[r.zone] || 1);
+        const dmg = d.damage * falloff(d, r.dist) * (d.zones[r.zone] || 1) * r.mult;
         hits = hits || new Map();
         const h = hits.get(r.victim) || { dmg: 0, head: false, point: { ...r.point } };
         h.dmg += dmg;
@@ -531,14 +536,20 @@ export class MatchSim {
   }
 
   // Işın: dünya, sonra rakiplerin (geri sarılmış) vuruş kutuları
-  trace(shooter, o, dir, range, rewind) {
+  // power: silahın delme gücü (verilirse mermi ince siperden geçer, hasar out.mult ile düşer; tek oyunculuyla aynı kural)
+  trace(shooter, o, dir, range, rewind, power = -1) {
     const out = this._trace;
-    const wh = this.world.raycast(o, dir, range, this._wh);
+    let wh = null;
+    let pen = null;
+    if (power >= 0) {
+      pen = traceThrough(this.world, o, dir, range, power, (this._pen ||= { dist: 0, mult: 1, layers: [], stop: null }), this._wh);
+      wh = pen.stop;
+    } else wh = this.world.raycast(o, dir, range, this._wh);
     let best = wh ? wh.dist : range;
     let victim = null;
     let zone = null;
     for (const q of this.players) {
-      if (!q || q === shooter || !q.alive || this.friendly(q, shooter)) continue;
+      if (!q || q === shooter || !q.alive || !this.canHurt(shooter, q)) continue;
       const pose = this.poseAt(q, rewind);
       if (!pose) continue;
       // Kaba eleme: ışının oyuncu eksenine en yakın noktası 1,5 m'den uzaksa kutulara bakma
@@ -560,6 +571,7 @@ export class MatchSim {
       }
     }
     out.dist = best;
+    out.mult = victim && pen ? multAt(pen, best) : 1;
     out.victim = victim;
     out.zone = zone;
     out.surface = victim ? 'flesh' : wh && wh.dist <= best + 1e-6 ? wh.surface : null;
@@ -571,6 +583,12 @@ export class MatchSim {
 
   friendly(a, b) {
     return this.sided && a.side === b.side;
+  }
+
+  // Hasar verebilir mi: rakibe her zaman; takım arkadaşına dost ateşi açıkken (botlar arkadaşını vurmaz)
+  canHurt(attacker, victim) {
+    if (!this.friendly(attacker, victim)) return true;
+    return ONLINE.friendlyFire.enabled && !attacker.bot;
   }
 
   // Gecikme telafisi: oyuncunun gördüğü sunucu zamanına (tick, kesirli) geri sarılmış poz. rewind null → şimdi
@@ -638,7 +656,7 @@ export class MatchSim {
     let bestD = Infinity;
     const chest = { x: 0, y: 0, z: 0 };
     for (const q of this.players) {
-      if (!q || q === p || !q.alive || this.friendly(q, p)) continue;
+      if (!q || q === p || !q.alive || !this.canHurt(p, q)) continue;
       const pose = this.poseAt(q, p.bot ? null : cmd.viewTick);
       if (!pose) continue;
       chest.x = pose.pos.x;
@@ -662,6 +680,11 @@ export class MatchSim {
   // attacker null olabilir (bombayı atan oyundan ayrıldı); from: hasarın geldiği yer (patlamada bombanın yeri)
   damage(victim, attacker, amount, weapon, head, point, from = null) {
     if (!victim.alive || this.frozen) return;
+    // Dost ateşi: takım arkadaşına azaltılmış hasar (patlama ayrı çarpanla)
+    if (attacker && attacker !== victim && this.friendly(attacker, victim)) {
+      const FF = ONLINE.friendlyFire;
+      amount *= weapon === WEAPON_FRAG ? FF.blastMult : FF.bulletMult;
+    }
     const prot = this.tick < victim.protectUntil;
     const dealt = prot ? 0 : Math.min(victim.hp, amount);
     const killed = !prot && victim.hp - amount <= 0;
@@ -724,7 +747,7 @@ export class MatchSim {
     const head = { x: 0, y: 0, z: 0 };
     for (const q of this.players) {
       if (!q || !q.alive) continue;
-      if (owner && q !== owner && this.friendly(q, owner)) continue;
+      if (owner && q !== owner && !this.canHurt(owner, q)) continue;
       const st = q.state;
       chest.x = head.x = st.pos.x;
       chest.z = head.z = st.pos.z;
@@ -784,6 +807,7 @@ export class MatchSim {
     const chest = { x: 0, y: 0, z: 0 };
     for (const q of this.players) {
       if (!q || !q.alive) continue;
+      // Seri ödülleri takım arkadaşına işlemez (CoD'daki gibi; dost ateşi yalnız mermi, bıçak ve el bombası)
       if (owner && q !== owner && this.friendly(q, owner)) continue;
       const st = q.state;
       chest.x = st.pos.x;
@@ -809,7 +833,12 @@ export class MatchSim {
     victim.deaths++;
     victim.respawnAt = this.comp ? Infinity : this.tick + SEC(this.rules.respawn);
     victim.streak = 0;
-    if (killer && killer !== victim) {
+    const teamKill = !!killer && killer !== victim && this.friendly(killer, victim);
+    if (teamKill) {
+      // Takım arkadaşı öldürmek: puan düşer, seri ve skor yok; maç sonunda banAt'a ulaşan yasak alır
+      killer.teamKills++;
+      killer.score += ONLINE.friendlyFire.teamKillScore;
+    } else if (killer && killer !== victim) {
       killer.kills++;
       killer.score += 100 + (head ? 25 : 0);
       if (head) killer.headshots++;
@@ -828,7 +857,7 @@ export class MatchSim {
       // Rekabetçide skor raunttur (comp.endRound), Co-op'ta aşama
       if (this.sided && !this.comp && !this.coop) this.scores[killer.side]++;
     }
-    this.emit({ k: NEV.KILL, killer: killer ? killer.slot : SLOT_NONE, victim: victim.slot, weapon, flags: head ? 1 : 0 });
+    this.emit({ k: NEV.KILL, killer: killer ? killer.slot : SLOT_NONE, victim: victim.slot, weapon, flags: (head ? 1 : 0) | (teamKill ? KILL_TEAM : 0) });
     if (this.comp) return this.comp.onKill(victim, killer, weapon);
     if (this.coop) return this.coop.onKill(victim);
     const lim = this.rules.scoreLimit;
