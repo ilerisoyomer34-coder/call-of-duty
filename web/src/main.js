@@ -45,6 +45,7 @@ import { CommandSystem, SHORTCUTS } from './commands.js';
 import { CommandWheel } from './commandWheel.js';
 import { PingSystem } from './ping.js';
 import { GrenadeAim } from './grenadeAim.js';
+import { AimNameTag } from './aimTag.js';
 import { RadioChat, VoiceCommand } from './radioChat.js';
 import { RadioVoice } from './radioVoice.js';
 import { releaseStudio } from './weaponIcons.js';
@@ -257,6 +258,7 @@ export class Game {
     this.commands = new CommandSystem(this);
     this.wheel = new CommandWheel(this);
     this.ping = new PingSystem(this);
+    this.aimTag = new AimNameTag(this); // nişangâhtaki düşmanın adı
     this.nadeAim = new GrenadeAim(this); // CODM tarzı bomba nişanı: yay, düşeceği yer, fitil, İPTAL/AT/GERİ AT
     // Telsiz kutusu (sol alt; Enter ile yazılı komut) ve isteğe bağlı sesli komut (N). Yapay zekâ (game.ai):
     // Artifact'ta izleyicinin Claude hesabı, başka yerde yapay zekâsı açık sunucu; yoksa yerel telsiz
@@ -709,6 +711,7 @@ export class Game {
   // Menü arka planı: haritanın üzerinde yavaş kamera turu
   async showMenu() {
     this.nadeAim?.hide();
+    this.aimTag?.show('');
     this.state = 'menu';
     this.radioVoice?.cancel();
     this.comms?.hide();
@@ -965,6 +968,7 @@ export class Game {
     // Açık komut çarkı ve telsiz satırı duraklatma ekranında asılı kalmasın; dönen namlunun sesi kesilsin
     this.wheel.close(false);
     this.nadeAim.hide();
+    this.aimTag.show('');
     this.audio.minigun(0, false);
     this.chat.closeChat();
     // Telsiz duraklatma ekranında konuşmasın; konuşma kipi dinlemeyi bırakır (sürdürünce yeniden dinler)
@@ -1191,7 +1195,9 @@ export class Game {
       this.stats.kills++;
       const head = info.zone === 'head';
       if (head) this.stats.headshots++;
-      if (info.weapon !== 'melee') this.addScore(SCORE.kill + (head ? SCORE.headshot : 0), head ? 'KAFA VURUŞU' : 'ETKİSİZ', head);
+      // Öldürme yazısında askerin oyun adı: "+100  KAFA VURUŞU · FROST"
+      const who = enemy.name ? ` · ${enemy.name.toLocaleUpperCase('en-US')}` : '';
+      if (info.weapon !== 'melee') this.addScore(SCORE.kill + (head ? SCORE.headshot : 0), (head ? 'KAFA VURUŞU' : 'ETKİSİZ') + who, head);
     }
     if (enemy.robot) {
       if (info.source === 'player') this.addScore(ROBOT.score, 'ROBOT İMHA EDİLDİ');
@@ -1209,6 +1215,7 @@ export class Game {
       underSuppression: !!this.squadSuppressing?.(enemy),
       killer: byPlayer ? 'player' : info.source === 'ally' ? info.attacker?.callsign || 'ally' : info.source,
       enemyType: enemy.type,
+      enemyName: enemy.name || '',
       inVehicle: byPlayer && !!this.vehicles?.driving,
     });
   }
@@ -1469,6 +1476,7 @@ export class Game {
     const armed = canAct && !driving && !this.kit.using && !wheelOpen && !netHold;
     this.weapons.update(dt, armed ? I : NULL_INPUT, armed);
     this.nadeAim.update();
+    this.aimTag.update(dt);
     this.enemies.update(dt);
     this.allies.update(dt);
     this.grenades.update(dt);

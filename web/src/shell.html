@@ -348,6 +348,9 @@ body.touch #throwBackHint { display: none !important; }
 #message.warn { color: var(--red); }
 #message.checkpoint { color: var(--amber); }
 @keyframes msg { 0% { opacity: 0; transform: translate(-50%, 8px); } 10% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* Nişangâhtaki düşmanın adı (aimTag.js) */
+#aimName { position: absolute; left: 50%; top: calc(50% - 44px); transform: translateX(-50%); font: 700 13px/1 var(--f-ui); letter-spacing: .14em; color: #ff5a45; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; }
+#aimName[hidden] { display: none; }
 #feed { position: absolute; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; }
 #feed div { font: 700 16px/1 var(--f-ui); letter-spacing: .12em; color: var(--sand); text-shadow: 0 1px 3px #000; animation: feed 1.8s ease-out forwards; white-space: nowrap; }
 #feed div.head { color: var(--amber); }
@@ -1693,6 +1696,7 @@ body.touch #squad { display: none; }
     <div id="vehicleHud" class="panel" hidden><div class="vhName">TANK</div><div class="vhArmor"><span>ZIRH</span><span class="vhBar"><i></i></span><b>%100</b></div><div class="vhRow"><span class="vhGun ready">TOP HAZIR</span><span class="vhSpeed">0 km/s</span></div><div class="vhKeys">WASD sür · Fare kule · Sol tık top · Sağ tık makineli · E in</div></div>
     <div id="interact" class="panel"><kbd id="interactKey">F</kbd><span id="interactText"></span><span class="p"><i id="interactBar"></i></span></div>
     <div id="feed"></div>
+    <div id="aimName" hidden></div>
     <div id="radio"></div>
     <!-- Sinematik konuşma görüntüsü (commsCam.js): 3B çekim .ccView kutusuna WebGL ile basılır, yazılar DOM'da -->
     <div id="commsCam" hidden aria-live="polite">

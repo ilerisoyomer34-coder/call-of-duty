@@ -10,6 +10,7 @@ import { createRobot } from './robot.js';
 import { Health } from './health.js';
 import { rollEnemyArmor, computeArmorDamage, penFor, enemyPen, playerZoneAt } from './armor.js';
 import { EV } from './events.js';
+import { EnemyNamer } from './enemyNames.js';
 import { bodySamples, anyVisible, occlusionStep, occlusionInterval } from './occlusion.js';
 import { DEG, clamp, damp, dampAngle, angleDiff, dirToYaw, rand, randomInCone, pick, lerp, rayCylinder } from './util.js';
 
@@ -1279,7 +1280,7 @@ export class Enemy {
   throwGrenade(target) {
     if (this.throwAnim) return;
     this.throwAnim = { t: 0, target: target.clone(), released: false };
-    this.game.events.emit('radio', `${this.T.name}: El bombası!`, 'enemy', true);
+    this.game.events.emit('radio', `${this.name || this.T.name}: El bombası!`, 'enemy', true);
   }
 
   updateThrow(dt) {
@@ -1397,6 +1398,8 @@ export class EnemyManager {
     this.grenadeGlobalT = 0;
     this.tokenT = 0;
     this.armor = []; // mevzi kalkanı ve silah gövdesi: mermiyi durdurur
+    this.namer = new EnemyNamer(); // askerlerin oyun adları (data/enemyNames.json)
+    this.nameSeed = 0;
     // Duvar arkası gizlemesi (Enemy.updateOcclusion): görüş hattı çarpışma dünyasında
     this.occlusionOn = true;
     this.losFn = (a, b) => this.game.world.lineOfSight(a, b);
@@ -1404,6 +1407,8 @@ export class EnemyManager {
 
   spawn(spec) {
     const e = new Enemy(this.game, spec);
+    // Oyun adı (enemyNames.js): robota ve poligon mankenine ad yok
+    e.name = e.robot || e.dummy ? '' : this.namer.next();
     this.list.push(e);
     return e;
   }
@@ -1416,6 +1421,8 @@ export class EnemyManager {
     }
     this.list = [];
     this.armor = [];
+    // Yeni görevde adlar yeniden karışır (aynı görevde tekrar yok)
+    this.namer.reset(++this.nameSeed * 2654435761);
   }
 
   get alive() {

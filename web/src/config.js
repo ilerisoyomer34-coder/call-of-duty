@@ -1241,6 +1241,13 @@ export const GRENADE = {
   cookable: true,
 };
 
+// Nişangâhın üstündeki düşman adı (aimTag.js; adlar data/enemyNames.json)
+export const AIM_TAG = {
+  maxDist: 70, // bu uzaklıktan ötedeki askerin adı yazılmaz (m)
+  interval: 0.1, // ışın aralığı (sn)
+  holdSec: 0.35, // nişan kayınca ad bu kadar kalır
+};
+
 // CODM tarzı atış (kullanıcı isteği "bomba atarken Call of Duty Mobile'daki gibi"; src/grenadeAim.js):
 // basılı tut = pim çekilir, fitil işler, yörünge yayı ve düşeceği yer görünür; bırak = at. Telefonda kısa dokunuş
 // bombayı hazırda tutar (CODM'nin "büyük bomba simgesi"): ATEŞ yerinde AT çıkar, İPTAL bombayı geri koyar.

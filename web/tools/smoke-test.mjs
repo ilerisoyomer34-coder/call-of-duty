@@ -1108,6 +1108,17 @@ console.log('Operatörler ve bomba atışı (CODM)');
   check(squad.startsWith('Alfa-1 Sezer'), `Görevde tim seçilen operatörlerle: ${squad}`);
   await page.evaluate(() => window.__game.chat.submit?.('Sezer beni takip et', 'text'));
 
+  // Düşman adları: her askerde ayrı İngilizce oyun adı, öldürme yazısında ad
+  const names = await page.evaluate(() => {
+    const g = window.__game;
+    const list = g.enemies.list.filter((e) => !e.robot && !e.dummy).map((e) => e.name);
+    const e = g.enemies.list.find((x) => x.name);
+    g.onEnemyKilled(e, { source: 'player', zone: 'head', weapon: 'ak74' });
+    return { list, feed: document.getElementById('feed').lastElementChild?.textContent || '', name: e.name };
+  });
+  check(names.list.length > 3 && new Set(names.list).size === names.list.length && names.list.every((n) => /^[A-Z][a-z]+(-\d+)?$/.test(n)) && names.feed.includes(names.name.toUpperCase()),
+    `Düşman adları: ${names.list.length} asker, hepsi farklı (${names.list.slice(0, 4).join(', ')}…), öldürme yazısı "${names.feed}"`);
+
   // Basılı tut: pim çekilir, yay + düşeceği yer + fitil halkası; bırakınca atılır
   await page.evaluate(() => (window.__game.weapons.state = 'idle'));
   await page.keyboard.down('g');
