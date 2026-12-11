@@ -6,6 +6,7 @@ import { readFileSync, mkdirSync, existsSync, statSync, mkdtempSync, rmSync } fr
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { dirname, join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Denge ölçümünün beklediği çarpan tablodan (değer değişince test eskimesin)
@@ -46,10 +47,11 @@ function check(cond, msg) {
 // Paketin beklediği tarayıcı sürümü kurulu değilse ortamın hazır Chromium'u (bulut ortamında /opt/pw-browsers/chromium;
 // CHROMIUM_PATH ile başkası verilebilir)
 const fallbackChromium = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
-const browser = await chromium.launch({
-  executablePath: !existsSync(chromium.executablePath()) && existsSync(fallbackChromium) ? fallbackChromium : undefined,
-  // WebRtcHideLocalIpsWithMdns: sunucusuz odada iki sayfa yerel adresle buluşsun (mDNS adı kapta çözülmez)
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'],
+const BROWSER_PATH = !existsSync(chromium.executablePath()) && existsSync(fallbackChromium) ? fallbackChromium : undefined;
+const BROWSER_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
+let browser = await chromium.launch({
+  executablePath: BROWSER_PATH,
+  args: BROWSER_ARGS,
 });
 
 // Elle kurulan bağlamlarda oyuncu adı (ad ekranı akışları tıkamasın)
@@ -5063,6 +5065,15 @@ if (run('p2p')) {
   process.on('exit', () => sig.close());
   const q = `?sinyal=${encodeURIComponent(`http://127.0.0.1:${PORT}/p2p`)}`;
   const until = (pg, fn, arg, ms = 60000) => pg.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+  // Chromium yerel IP'yi WebRTC'de mDNS adıyla gizler; kapta bu ad çözülmez, iki sayfa buluşamaz. Bayrak ayrı
+  // tarayıcıda: Chromium tek --disable-features değeri alır (sonuncusu geçer), Playwright'ın kendi listesiyle
+  // birleştirilir. Öbür bölümlerin tarayıcısı değişmesin (liste ezilince PWA'nın çevrimdışı yeniden yüklemesi bozuldu)
+  const req = createRequire(import.meta.url);
+  const pwSwitches = req(join(dirname(req.resolve('playwright-core/package.json')), 'lib/server/chromium/chromiumSwitches.js'));
+  const pwDisabled = pwSwitches.chromiumSwitches(false).find((a) => a.startsWith('--disable-features=')) || '--disable-features=';
+  const p2pBrowser = await chromium.launch({ executablePath: BROWSER_PATH, args: [...BROWSER_ARGS, `${pwDisabled},WebRtcHideLocalIpsWithMdns`] });
+  const mainBrowser = browser;
+  browser = p2pBrowser;
   const A = await openPage('p2p-A', 'low', { name: 'Ayla', query: q });
   const B = await openPage('p2p-B', 'low', { name: 'Barış', query: q });
   // Sunucu adresi yok: panel sunucusuz odayı yönetir (arkadaş sekmeleri gizli, "Kendi sunucun" kapalı kutuda)
@@ -5198,6 +5209,8 @@ if (run('p2p')) {
   await mp.evaluate(() => window.__game.p2p.leave());
   await mctx.close();
   sig.close();
+  browser = mainBrowser;
+  await p2pBrowser.close();
 }
 
 if (run('determinism')) {
