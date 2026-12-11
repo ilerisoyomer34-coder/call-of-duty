@@ -74,6 +74,21 @@ Kullanıcı önce ad, sonra arkadaş sistemi, sonra birlikte oynama ve karışı
 | Gerçek oyuncu IP'si | `CLIENT_IP_HEADER=cf-connecting-ip` | `X-Forwarded-For`'un ilk değeri istemcice sahtelenebilir; IP başı sınırlar Cloudflare'in yazdığı başlıkla güvenilir |
 | Sürüm eşleşmesi | Başlatıcı 10 dk'da bir `git fetch`; geride ve maç yoksa `pull --ff-only` + sunucuyu yeniden başlatma | Derleme özeti denetimi (`BUILD_MISMATCH`) Pages'teki oyunla sunucuyu aynı sürümde ister |
 
+## Sunucusuz oda (11 Aralık 2026, kullanıcı isteği: "çevrim içinde sunucuyu kaldır, oda kurulsun, kod çıksın, arkadaşına atınca beraber oynayalım")
+
+| Konu | Karar | Neden |
+|---|---|---|
+| Maçı kim yönetir | Oda kuranın tarayıcısı: sunucunun `Room`/`MatchSim` kodu aynen ana iş parçacığında (`src/net/p2pHost.js`), harita çarpışma dünyası tarayıcıda kurulur | Sunucuyla aynı kural, botlar, gecikme telafisi; iki ayrı oyun mantığı yok. Oda sahibinin oyunu açık ve önde kalmalı (arka planda zamanlayıcı kısılır) |
+| Bağlantı | WebRTC veri kanalı (PeerJS 1.5.5, MIT), güvenilir/sıralı; maç trafiği sunucudaki `/game` ikili protokolünün aynısı | İstemci kodu (tahmin, uzlaştırma, ağ grafiği) hiç değişmedi; yalnız taşıma (`PeerTransport`) |
+| Birbirini bulma | PeerJS'in ücretsiz ortak sinyal sunucusu `0.peerjs.com` (yalnız el sıkışma), TURN `*.turn.peerjs.com` | Kullanıcı "sunucuyu kaldır" dedi: bakımı bizde olan hiçbir şey yok. Kod `demirsafak-oda-` önekiyle PeerJS kimliği. Yerel deneme/test `?sinyal=` (yalnız yerel sayfada) |
+| Oda kodu | 6 rakam (telefonda kolay), alınmışsa yenisi; davet bağlantısı `?oda=` | Sunucudaki oda kodu deneyimiyle aynı |
+| Kimlik | Cihazda bir kez üretilen rastgele kimlik + 4 haneli etiket (`profile.p2pId/p2pTag`); hesap yok | Sunucu yokken arkadaş listesi, profil, kalıcı rütbe tutulamaz: bunlar "Kendi sunucun (isteğe bağlı)" altında kalır |
+| Takımlar | Oda sahibi seçer: "Birlikte · YZ'ye karşı" (varsayılan) ya da "Karşı karşıya"; eksik yerleri botlar | Sunucudaki eşleştirme kuyruğu yok; odadakiler tek maçta |
+| Güven | Katılan güvenilmez: lobi iletisi boyut/sıklık/biçim denetimi, ad kuralları, maç bağlantısı sunucunun kapısından (`server/game/connection.js`, sunucu da aynısını kullanır). Oda sahibi maçın hakemi (hile yapabilir) | Arkadaş arasında oyun; rekabet istatistiği tutulmaz |
+| Kopma | 2 sn'de bir canlılık sinyali, 20 sn sessizlikte kopmuş sayılır; sayfa kapanırken (`pagehide`) düzgün çıkış | WebRTC kapanışı çoğu zaman haber vermez, ICE ~30 sn sonra düşer |
+| Sunucu | Kaldırılmadı, isteğe bağlı: sunucuya bağlıyken eski akış (arkadaşlar, eşleşme, profil); bağlı değilken Çevrim içi ekranı odayı yönetir | Ev sunucusu kuran kullanıcı kaybetmesin |
+| Gizlilik | Odadakiler birbirinin IP adresini görebilir; gizlilik politikasına ve mağaza veri formuna yazıldı | WebRTC doğası; TURN yalnız doğrudan bağlantı kurulamazsa |
+
 ## Oyun bağlantısı ve maç (S4–S6, kullanıcı isteği: "çevrim içiyi tamamla")
 
 | Belge | Uygulanan | Neden |

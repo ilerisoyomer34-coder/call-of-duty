@@ -26,7 +26,7 @@
 <body>
 <main>
   <h1>Demir Şafak</h1>
-  <p class="dim">Gizlilik Politikası · Privacy Policy — son güncelleme / last updated: 15 Ekim 2026</p>
+  <p class="dim">Gizlilik Politikası · Privacy Policy — son güncelleme / last updated: 11 Aralık 2026</p>
   <nav><a href="#tr">Türkçe</a><a href="#en">English</a></nav>
 
   <section id="tr" lang="tr">
@@ -34,12 +34,16 @@
     <ul>
       <li>Oyunda <b>reklam, analiz ya da izleme aracı yok</b>; gerçek parayla satın alma yok.</li>
       <li>Tek oyunculu ilerlemen yalnız <b>cihazında</b> tutulur.</li>
+      <li>Odayla (kodla) oynarsan bağlantı arkadaşlarının cihazlarıyla doğrudan kurulur: odadakiler IP adresini görebilir.</li>
       <li>Çevrim içi oynarsan, bağlandığın oyun sunucusu oyuncu adını, etiketini ve arkadaş listeni tutar. Bu hesabı oyunun içinden istediğin an silebilirsin.</li>
       <li>Kişisel bilgini satmayız, kimseyle paylaşmayız.</li>
     </ul>
 
     <h2>Cihazında tutulanlar</h2>
     <p>Oyun kaydı cihazın yerel depolamasında durur: oyuncu adı, ilerleme, oyun içi kredi, teçhizat, günlük görevler ve ayarlar. Bu bilgi bize gönderilmez. Uygulamayı kaldırınca (tarayıcıda site verilerini silince) silinir.</p>
+
+    <h2>Odayla oynarsan (sunucusuz)</h2>
+    <p>Çevrim içi ekranında <b>Oda kur</b> deyince 6 haneli bir kod çıkar; arkadaşın bu kodla ya da davet bağlantısıyla katılır. Maçı oda kuranın cihazı yönetir, oyuncular birbirine WebRTC ile doğrudan bağlanır (trafik şifrelidir). Cihazların birbirini bulması için PeerJS'in ortak sinyal sunucusu (0.peerjs.com) kullanılır; doğrudan bağlantı kurulamazsa trafik şifreli olarak PeerJS'in aktarıcısından (turn.peerjs.com) geçer. Bu sunucular bağlantı için IP adresini ve rastgele oda kimliğini görür, oyun içeriğini göremez. Odadaki oyuncular oyuncu adını ve IP adresini görebilir: kodu yalnız tanıdığın kişilerle paylaş. Odada hiçbir bilgi kalıcı olarak tutulmaz; oda kapanınca biter.</p>
 
     <h2>Çevrim içi oynarsan</h2>
     <p>Çevrim içi bölüm isteğe bağlıdır ve bir oyun sunucusuna bağlanınca çalışır. Sunucular davet bağlantısıyla eklenir; bazıları oyuncuların kendi bilgisayarlarında çalışır. Sunucuda şunlar tutulur:</p>
@@ -70,12 +74,16 @@
     <ul>
       <li>The game has <b>no ads, analytics or tracking</b>, and no real-money purchases.</li>
       <li>Your single-player progress is stored <b>only on your device</b>.</li>
+      <li>If you play in a room (with a code), you connect directly to your friends' devices: people in the room can see your IP address.</li>
       <li>If you play online, the game server you connect to stores your player name, tag and friend list. You can delete that account from inside the game at any time.</li>
       <li>We do not sell or share your personal information.</li>
     </ul>
 
     <h2>Stored on your device</h2>
     <p>The save lives in your device's local storage: player name, progress, in-game credits, loadout, daily challenges and settings. It is never sent to us. Uninstalling the app (or clearing site data in a browser) removes it.</p>
+
+    <h2>If you play in a room (no server)</h2>
+    <p>Tapping <b>Create room</b> on the Online screen shows a 6-digit code; your friend joins with the code or the invite link. The room creator's device runs the match and players connect to each other directly over WebRTC (traffic is encrypted). To find each other, devices use PeerJS's public signaling server (0.peerjs.com); if a direct connection is not possible, encrypted traffic is relayed through PeerJS's relay (turn.peerjs.com). These servers see your IP address and a random room ID for the connection, not the game content. Players in the room can see your player name and IP address: share the code only with people you know. Nothing is stored permanently; the room ends when it closes.</p>
 
     <h2>If you play online</h2>
     <p>Online play is optional and works once you connect to a game server. Servers are added with an invite link; some run on players' own computers. A server stores:</p>

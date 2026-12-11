@@ -56,6 +56,31 @@ export const NET = {
   toastMax: 3,
 };
 
+// Sunucusuz oda (kullanıcı isteği "sunucuyu kaldır, oda kurulsun, kod çıksın, arkadaşına atınca beraber
+// oynayalım"; src/net/p2p.js, p2pHost.js): odayı kuranın tarayıcısı maçı yönetir (sunucudaki oda kodunun aynısı
+// onda çalışır), arkadaşlar WebRTC ile doğrudan ona bağlanır. Birbirini bulmak için PeerJS'in ücretsiz ortak sinyal
+// sunucusu kullanılır (yalnız bağlantı kurulurken; oyun trafiği ondan geçmez). NAT'ı aşamayan ağlarda PeerJS'in
+// ücretsiz TURN aktarıcısı devreye girer (peerjs kütüphanesinin varsayılan iceServers'ı).
+export const P2P = {
+  prefix: 'demirsafak-oda-', // ortak sinyal sunucusunda kimlik öneki: başka uygulamaların kimlikleriyle çakışmasın
+  codeDigits: 6, // oda kodu (rakam): telefonda kolay yazılsın
+  codeTries: 5, // kod alınmışsa bu kadar yeni kod denenir
+  signal: { host: '0.peerjs.com', port: 443, secure: true, path: '/', key: 'peerjs' },
+  openTimeoutMs: 15000, // sinyal sunucusuna bağlanma (oda kurma / katılma)
+  joinTimeoutMs: 20000, // oda sahibine doğrudan bağlantı (ağ geçişi TURN'e düşerse uzar)
+  connectMs: 20000, // maç bağlantısı: veri kanalı + karşılama
+  maxMembers: 10, // odadaki en çok kişi (Rekabetçi 5v5)
+  lobbyMsgPerSec: 20, // oda sahibine gelen oda iletisi sınırı (fazlası bağlantıyı düşürür)
+  lobbyMaxBytes: 2048,
+  invite: 'oda', // davet bağlantısı: NET.gameUrl?oda=<kod>
+  reconnectSec: 3, // sinyal sunucusundan kopan oda sahibi bu aralıkla yeniden bağlanır (süren maç etkilenmez)
+  // Canlılık: oda sahibi ve katılan bu aralıkla 'ping' yollar; idleSec boyunca karşıdan hiçbir şey gelmezse
+  // (sayfa kapandı, telefonun ağı gitti) bağlantı kopmuş sayılır. WebRTC kapanışı çoğu zaman haber vermez,
+  // ICE kendi başına ancak ~30 sn sonra düşer. Yükleme ekranında ana iş parçacığı birkaç saniye tutulabilir: pay geniş
+  pingSec: 2,
+  idleSec: 20,
+};
+
 // Yapay zekâlı telsiz (radioChat.js → aiRadio.js; metinler data/aiRadio.tr.json, sunucu server/ai.js). İki yol:
 // claude.ai Artifact'ında 'sample' (izleyicinin kendi Claude hesabı), başka yerde yapay zekâsı açık sunucu.
 export const AI_RADIO = {

@@ -1,6 +1,7 @@
 // Çevrim içi ekranı: tam ekran lobi düzeni. Solda mod kartları, ortada operatör ve takım yuvaları,
 // sağda arkadaşlar/sunucu paneli, sağ altta büyük MAÇ ARA. Oyunun kendi öğeleri (id'leriyle) taşınır,
-// mantık değişmez; yalnız düzen ve görünüm.
+// mantık değişmez; yalnız düzen ve görünüm. Sunucusuz odada (#onlineScreen.p2p, net/p2p.js) yuvalar odadakiler,
+// boş yuva oda kurar ya da davet bağlantısını paylaşır, Arkadaşlar/Profil sekmeleri gizli (sunucu ister).
 
 const MODES_OFFLINE = [
   { id: "tdm", name: "Takım Ölüm Maçı", players: "4v4", desc: "40 öldürme ya da 8 dakika" },
@@ -123,12 +124,13 @@ export function installOnlineLobby(g) {
     const f = $("btnPartyFind");
     go.textContent = online ? (f?.textContent || "MAÇ ARA").toLocaleUpperCase("tr-TR") : "BAĞLAN";
     go.disabled = online ? !!f?.disabled : false;
-    left.querySelector("#olModeHint").textContent = online ? "Takım lideri seçer" : "Önizleme · sunucu gerekli";
+    const p2p = scr.classList.contains("p2p");
+    left.querySelector("#olModeHint").textContent = !online ? "Önizleme · sunucu gerekli" : p2p ? (g.p2p?.role === "guest" ? "Oda sahibi seçer" : "Sen seçersin") : "Takım lideri seçer";
     // takım yuvaları
     const rows = online ? [...($("ppMembers")?.children || [])] : [];
     const members = rows.map((r) => {
       const n = r.querySelector("b, .nm, strong")?.textContent || r.textContent.split("\n")[0];
-      return { name: (n || "").trim().slice(0, 18), lead: /Lider/.test(r.textContent), me: /\bsen\b/.test(r.textContent) };
+      return { name: (n || "").trim().slice(0, 18), lead: /Lider|Oda sahibi/.test(r.textContent), me: /\bsen\b/.test(r.textContent) };
     });
     if (!members.length) members.push({ name: me, me: true, lead: true });
     const slots = [];
@@ -137,13 +139,15 @@ export function installOnlineLobby(g) {
       slots.push(
         m
           ? `<div class="olSlot ${m.me ? "me" : ""}"><i class="olRank">${m.lead ? "★" : i + 1}</i><b>${escapeHtml(m.name)}</b><small>${m.me ? "SEN" : m.lead ? "LİDER" : "HAZIR"}</small></div>`
-          : `<button type="button" class="olSlot empty" data-invite><i>+</i><b>DAVET ET</b><small>Arkadaşını ekle</small></button>`
+          : `<button type="button" class="olSlot empty" data-invite><i>+</i><b>DAVET ET</b><small>${p2p ? (g.p2p?.party ? "Bağlantıyı paylaş" : "Oda kur") : "Arkadaşını ekle"}</small></button>`
       );
     }
     // takım arkadaşları solda, sen operatörün önünde
     squad.innerHTML = `<div class="olSide l">${slots[1]}${slots[2]}${slots[3]}</div><div class="olCenter">${slots[0]}</div>`;
     squad.querySelectorAll("[data-invite]").forEach((b) =>
       b.addEventListener("click", () => {
+        // Sunucusuz oda: oda yoksa kurulur, varsa davet bağlantısı paylaşılır
+        if (scr.classList.contains("p2p")) return g.online?.inviteFromSlot?.();
         setTab("friends");
         sheet.querySelector('.onTab[data-tab="search"]')?.click();
         setTimeout(() => $("onSearchInput")?.focus(), 50);

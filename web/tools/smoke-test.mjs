@@ -30,7 +30,7 @@ const MIME = { '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image
 const errors = [];
 const SMOKE_NAME = 'Deneme';
 // SMOKE_ONLY=levels,maps gibi: yalnızca adı verilen bölümler koşar (hızlı yerel deneme için).
-// Bölümler: visual, save, store, mission, levels, missions, squad, grenade, downed, commands, radio, balance, interact, maps, range, armor, loadout, artifact, mobile, pwa, app, profile, online, netplay, comp, coop, determinism
+// Bölümler: visual, save, store, mission, levels, missions, squad, grenade, downed, commands, radio, balance, interact, maps, physics, range, armor, loadout, artifact, mobile, pwa, app, profile, online, netplay, comp, coop, p2p, determinism
 const only = process.env.SMOKE_ONLY;
 const run = (name) => !only || only.split(',').includes(name);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +48,8 @@ function check(cond, msg) {
 const fallbackChromium = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({
   executablePath: !existsSync(chromium.executablePath()) && existsSync(fallbackChromium) ? fallbackChromium : undefined,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+  // WebRtcHideLocalIpsWithMdns: sunucusuz odada iki sayfa yerel adresle buluşsun (mDNS adı kapta çözülmez)
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'],
 });
 
 // Elle kurulan bağlamlarda oyuncu adı (ad ekranı akışları tıkamasın)
@@ -4249,11 +4250,17 @@ if (run('online')) {
   await mp.screenshot({ path: join(shots, '33-online-mobile.png') });
   check(!fit.overflow && fit.btnOk, 'Telefonda çevrim içi ekranı yatay taşmadı, düğmeler dokunmaya uygun');
   await mctx.close();
-  // Sunucu adresi yokken: bağlantı alanına yönlendirir
+  // Sunucu adresi yokken: hata yok, sunucusuz oda paneli; kendi sunucunun alanı kapalı ayrıntıda
   const N = await openPage('online-none');
   await N.click('#btnOnline');
-  const none = await N.evaluate(() => ({ off: !document.getElementById('onOff').hidden, text: document.getElementById('onOffTitle').textContent, status: window.__game.social.status, field: !!document.getElementById('onServerInput') }));
-  check(none.off && /Sunucu seçilmedi/.test(none.text) && none.status === 'off' && none.field, `Sunucu adresi yokken: "${none.text}", bağlantı alanı var`);
+  const none = await N.evaluate(() => ({
+    off: !document.getElementById('onOff').hidden,
+    status: window.__game.social.status,
+    create: !document.getElementById('btnRoomCreate').hidden && !document.getElementById('partyPanel').hidden,
+    box: document.getElementById('onServerBox').open,
+    field: !!document.getElementById('onServerInput'),
+  }));
+  check(!none.off && none.status === 'off' && none.create && !none.box && none.field, `Sunucu adresi yokken: hata yok, "Oda kur" açık, sunucu alanı kapalı ayrıntıda`);
   await N.close();
   srv.kill();
 
@@ -5045,6 +5052,154 @@ if (run('coop')) {
 }
 
 // ---------------- Determinizm: aynı girdi kaydı Node'da ve Chromium'da (belge §5.2/7) ----------------
+// ---------------- Sunucusuz oda (WebRTC, net/p2p.js) ----------------
+if (run('p2p')) {
+  console.log('Sunucusuz oda: kodla katılma, davet bağlantısı, maç oda sahibinin cihazında');
+  // Ortak sinyal sunucusu (0.peerjs.com) yerine yerel PeerServer: test ağa çıkmaz. Sayfa ?sinyal= ile ona bağlanır
+  // (yalnız yerel sayfada geçerli: net/p2p.js → signalOptions)
+  const { PeerServer } = await import('peer');
+  const PORT = 8796;
+  const sig = await new Promise((resolve) => PeerServer({ port: PORT, host: '127.0.0.1', path: '/p2p' }, resolve));
+  process.on('exit', () => sig.close());
+  const q = `?sinyal=${encodeURIComponent(`http://127.0.0.1:${PORT}/p2p`)}`;
+  const until = (pg, fn, arg, ms = 60000) => pg.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+  const A = await openPage('p2p-A', 'low', { name: 'Ayla', query: q });
+  const B = await openPage('p2p-B', 'low', { name: 'Barış', query: q });
+  // Sunucu adresi yok: panel sunucusuz odayı yönetir (arkadaş sekmeleri gizli, "Kendi sunucun" kapalı kutuda)
+  await A.evaluate(() => document.getElementById('btnOnline').click());
+  await until(A, () => !document.getElementById('partyPanel').hidden);
+  const idle = await A.evaluate(() => ({
+    p2p: document.getElementById('onlineScreen').classList.contains('p2p'),
+    title: document.getElementById('ppTitle').textContent,
+    create: !document.getElementById('btnRoomCreate').hidden,
+    tabs: getComputedStyle(document.querySelector('.onTabs')).display,
+    server: document.getElementById('onServerBox').open,
+    find: document.getElementById('btnPartyFind').textContent,
+  }));
+  check(idle.p2p && idle.title === 'Oyna' && idle.create && idle.tabs === 'none' && !idle.server && /Maçı başlat/.test(idle.find), `Sunucusuz panel: "${idle.title}", Oda kur, "${idle.find}", arkadaş sekmeleri gizli`);
+  await A.evaluate(() => document.getElementById('btnRoomCreate').click());
+  const code = await until(A, () => /^\d{3} \d{3}$/.test(document.getElementById('ppCode').textContent) && document.getElementById('ppCode').textContent, null, 30000).then((h) => h.jsonValue(), () => '');
+  const link = await A.evaluate(() => ({ shown: !document.getElementById('btnCodeLink').hidden, id: window.__game.p2p.peer?.id }));
+  check(!!code && link.shown && link.id === `demirsafak-oda-${code.replace(' ', '')}`, `Oda kuruldu, kod ${code || '?'} (eş kimliği ${link.id})`);
+  await A.screenshot({ path: join(shots, '39-p2p-room.png') });
+  // B: Çevrim içi → kodu yaz (boşluklu) → Katıl
+  await B.evaluate(() => document.getElementById('btnOnline').click());
+  await until(B, () => !document.getElementById('partyPanel').hidden);
+  await B.fill('#ppJoinInput', code);
+  await B.evaluate(() => document.querySelector('#ppJoinForm button[type="submit"]').click());
+  const joined = await Promise.all([A, B].map((pg) => until(pg, () => window.__game.p2p.party?.members.length === 2, null, 60000).then(() => true, () => false)));
+  const lobby = await B.evaluate(() => ({
+    rows: [...document.querySelectorAll('#ppMembers .onRow')].map((r) => r.textContent),
+    title: document.getElementById('ppTitle').textContent,
+    find: document.getElementById('btnPartyFind').disabled,
+    leave: document.getElementById('btnPartyLeave').textContent,
+  }));
+  check(joined.every(Boolean) && lobby.rows.length === 2 && lobby.rows.some((r) => /Ayla/.test(r) && /Oda sahibi/.test(r)) && lobby.title === 'Oda' && lobby.find && lobby.leave === 'Odadan çık',
+    `B kodla girdi: ${lobby.rows.map((r) => r.replace(/\s+/g, ' ').trim()).join(' | ')}`);
+  // Oda sahibi modu ve takımları seçer, katılana yansır
+  await A.evaluate(() => document.querySelector('.ppMode[data-mode="tdm"]').click());
+  await A.evaluate(() => document.querySelector('#ppTeams [data-teams="versus"]').click());
+  const seen = await until(B, () => window.__game.p2p.mode === 'tdm' && window.__game.p2p.teams === 'versus', null, 30000).then(() => true, () => false);
+  check(seen, 'Oda sahibi "Takım Ölüm Maçı · Karşı karşıya" seçti, katılanın ekranına geldi');
+  await A.evaluate(() => document.querySelector('#ppTeams [data-teams="together"]').click());
+  // Davet bağlantısı (?oda=…): üçüncü oyuncu açılışta kendiliğinden katılır; çıkınca odadan düşer
+  const C = await openPage('p2p-C', 'low', { name: 'Cem', query: `${q}&oda=${code.replace(' ', '')}` });
+  const cIn = await until(A, () => window.__game.p2p.party?.members.length === 3, null, 60000).then(() => true, () => false);
+  const cUrl = await C.evaluate(() => location.search);
+  check(cIn && !/oda=/.test(cUrl), `Davet bağlantısıyla gelen katıldı (3 kişi), adres çubuğundan kod silindi`);
+  await C.close();
+  const cOut = await until(A, () => window.__game.p2p.party?.members.length === 2, null, 30000).then(() => true, () => false);
+  check(cOut, 'Sayfasını kapatan oyuncu odadan düştü (2 kişi)');
+  // Deneme odası: oda sahibinin cihazında döner, katılan WebRTC veri kanalıyla bağlanır
+  await A.evaluate(() => document.getElementById('btnSandbox').click());
+  await Promise.all([A, B].map((pg) => until(pg, () => window.__game.state === 'playing' && window.__game.net?.me.alive, null, 120000)));
+  const rooms = await Promise.all([A, B].map((pg) => pg.evaluate(() => ({ room: window.__game.net.welcome.room, mode: window.__game.net.welcome.mode, p2p: !!window.__game.net.match.p2p, n: window.__game.net.roster.length, names: window.__game.net.roster.map((p) => p.name) }))));
+  check(rooms[0].room === rooms[1].room && rooms.every((r) => r.p2p && r.mode === 'sandbox' && r.n === 2 && r.names.includes('Ayla') && r.names.includes('Barış')),
+    `Deneme odası ${rooms[0].room} oda sahibinde: ${rooms[1].names.join(' + ')}`);
+  // A yürür; B'nin ekranında A'nın modeli aynı yere gelir (anlık görüntüler veri kanalından)
+  const aStart = await A.evaluate(() => window.__game.player.pos.toArray());
+  await A.keyboard.down('KeyW');
+  await until(A, (p0) => Math.hypot(window.__game.player.pos.x - p0[0], window.__game.player.pos.z - p0[2]) > 2, aStart, 120000).catch(() => {});
+  await A.keyboard.up('KeyW');
+  await sleep(2500);
+  const aNow = await A.evaluate(() => ({ pos: window.__game.player.pos.toArray(), slot: window.__game.net.slot }));
+  const follow = await until(B, ([slot, p]) => {
+    const r = window.__game.net.remotes.map.get(slot);
+    return r && r.hasPose && Math.hypot(r.pos.x - p[0], r.pos.z - p[2]) < 0.3 ? Math.hypot(r.pos.x - p[0], r.pos.z - p[2]) : false;
+  }, [aNow.slot, aNow.pos], 30000).then((h) => h.jsonValue(), () => null);
+  check(follow !== null && Math.hypot(aNow.pos[0] - aStart[0], aNow.pos[2] - aStart[2]) > 2,
+    `B, oda sahibinin yürüyüşünü gördü: ${Math.hypot(aNow.pos[0] - aStart[0], aNow.pos[2] - aStart[2]).toFixed(1)} m, fark ${follow === null ? '?' : (follow * 100).toFixed(1)} cm`);
+  // B de yürür: komutları veri kanalından oda sahibine gider, tahmin uzlaşır
+  const bStart = await B.evaluate(() => window.__game.player.pos.toArray());
+  await B.keyboard.down('KeyW');
+  await until(B, (p0) => Math.hypot(window.__game.player.pos.x - p0[0], window.__game.player.pos.z - p0[2]) > 2, bStart, 120000).catch(() => {});
+  await B.keyboard.up('KeyW');
+  await sleep(2500);
+  const bNow = await B.evaluate(() => ({ pos: window.__game.player.pos.toArray(), slot: window.__game.net.slot, err: window.__game.net.stats.predErr }));
+  const followB = await until(A, ([slot, p]) => {
+    const r = window.__game.net.remotes.map.get(slot);
+    return r && r.hasPose && Math.hypot(r.pos.x - p[0], r.pos.z - p[2]) < 0.3;
+  }, [bNow.slot, bNow.pos], 30000).then(() => true, () => false);
+  check(followB && bNow.err < 0.01, `Oda sahibi katılanın yürüyüşünü gördü; katılanda tahmin farkı ${(bNow.err * 100).toFixed(2)} cm`);
+  await B.screenshot({ path: join(shots, '39b-p2p-guest.png') });
+  // Oda sahibi odayı kapatır: katılan maçtan düşer, uyarıyla menüye döner
+  await A.evaluate(() => {
+    window.__game.leaveOnline();
+    window.__game.p2p.leave();
+  });
+  const gone = await until(B, () => !window.__game.p2p.role && window.__game.state !== 'playing', null, 60000).then(() => true, () => false);
+  const bState = await B.evaluate(() => ({ st: window.__game.state, err: document.getElementById('ldErr').hidden ? '' : document.getElementById('ldErr').textContent }));
+  check(gone, `Oda kapanınca katılan maçtan çıktı (${bState.st}${bState.err ? `: "${bState.err.replace(/\s+/g, ' ').trim().slice(0, 60)}"` : ''})`);
+  // Bağlantı kopması bilerek oluşur: yükleme ekranının konsola yazdığı satır beklenen
+  for (let i = errors.length - 1; i >= 0; i--) if (/\[p2p-B\] console: \[DemirSafak\]/.test(errors[i])) errors.splice(i, 1);
+  // Yanlış kod: Türkçe hata
+  await until(B, () => window.__game.state === 'menu' || !document.getElementById('ldErr').hidden, null, 30000).catch(() => {});
+  if (await B.evaluate(() => window.__game.state !== 'menu')) await B.evaluate(() => document.getElementById('ldMenu').click());
+  await until(B, () => window.__game.state === 'menu', null, 30000).catch(() => {});
+  const bad = await B.evaluate(async () => window.__game.p2p.joinRoom('000000'));
+  check(bad.error === 'not_found', `Olmayan oda kodu: ${bad.error}`);
+  await A.close();
+  await B.close();
+  // Telefon: oda kodu tek satır ve ekrana sığar, düğmeler kesilmez, odadayken kod giriş kutusu yok
+  const mctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await seedName(mctx, 'Lale');
+  await mctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
+  await mctx.addInitScript(() => {
+    try {
+      localStorage.setItem('demirsafak.settings.v1', JSON.stringify({ quality: 'low', levelIntro: false }));
+    } catch {
+      /* depolama yok */
+    }
+  });
+  const mp = await mctx.newPage();
+  mp.on('pageerror', (e) => errors.push(`[p2p-mobile] pageerror: ${e.message}`));
+  await mp.goto(pathToFileURL(join(root, 'dist/index.html')).href + q);
+  await mp.waitForFunction(() => window.__game && window.__game.state === 'menu' && document.getElementById('loading').hidden, null, { timeout: 90000 });
+  await mp.tap('#btnOnline');
+  await until(mp, () => !document.getElementById('partyPanel').hidden);
+  await mp.evaluate(() => document.getElementById('btnRoomCreate').click());
+  await until(mp, () => /^\d{3} \d{3}$/.test(document.getElementById('ppCode').textContent), null, 30000).catch(() => {});
+  await sleep(500);
+  const mfit = await mp.evaluate(() => {
+    const code = document.getElementById('ppCode').getBoundingClientRect();
+    const box = document.getElementById('ppCodeBox').getBoundingClientRect();
+    const btns = ['btnCodeCopy', 'btnCodeLink'].map((id) => document.getElementById(id).getBoundingClientRect());
+    const lh = parseFloat(getComputedStyle(document.getElementById('ppCode')).lineHeight) || 30;
+    return {
+      oneLine: code.height < lh * 1.5,
+      inBox: btns.every((r) => r.width > 40 && r.left >= box.left - 1 && r.right <= box.right + 1) && code.right <= box.right + 1,
+      onScreen: box.left >= 0 && box.right <= innerWidth + 1,
+      join: document.getElementById('ppJoinForm').offsetParent !== null,
+      state: document.querySelector('#onlineScreen .olMeState')?.textContent || document.getElementById('onState').textContent,
+    };
+  });
+  await mp.screenshot({ path: join(shots, '39c-p2p-mobile.png') });
+  check(mfit.oneLine && mfit.inBox && mfit.onScreen && !mfit.join && /^oda \d{3} \d{3}$/.test(mfit.state), `Telefonda oda kodu sığıyor, düğmeler kutuda, durum "${mfit.state}"${mfit.oneLine && mfit.inBox && mfit.onScreen && !mfit.join ? '' : ` ${JSON.stringify(mfit)}`}`);
+  await mp.evaluate(() => window.__game.p2p.leave());
+  await mctx.close();
+  sig.close();
+}
+
 if (run('determinism')) {
   console.log('Paylaşılan simülasyon: Node ↔ Chromium determinizmi');
   const { build } = await import('esbuild');

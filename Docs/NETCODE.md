@@ -291,6 +291,21 @@ Arenalar (`data/arenas.json`):
   - Doğuş ve bot noktaları `tools/make-arenas.mjs` ile haritanın çarpışma dünyasından üretilir: boş zemin, başlangıçla aynı yürünebilir bölge, iki taraf 80 m arayla.
   - Harita değişince `export-collision` ve `make-arenas` çalıştırılır; `tests/arenas.test.mjs` eskiyse düşer, her haritada botların doğup dolaştığını da dener.
 
+## Sunucusuz oda (WebRTC)
+
+Ayrıntılı kararlar `Docs/DECISIONS.md` "Sunucusuz oda". Ayarlar `config.js → P2P`.
+
+- `web/server/game/modes.js`: mod yardımcıları (`modeRules`, `partyCap`, `humanCap`, `isCampaign`, `CODE_ALPHABET`); `rooms.js` bunları yeniden dışa aktarır. `room.js` Node'a özgü bir şey içe aktarmaz (genel `performance`): tarayıcıda da çalışır.
+- `web/server/game/connection.js` → `attachGameConnection({ transport, writer, rooms, buildHash, playerOf, banOf })`: sunucunun maç kapısı (hello süresi, sıklık sınırları, bozuk ileti sayacı, sürüm/derleme denetimi, oda bulma ve katılma). `gateway.js` (WebSocket) ve oda sahibi (veri kanalı) aynısını kullanır.
+- `web/src/net/p2pHost.js`: `HostRooms` (tarayıcıdaki `RoomManager`: harita dünyası `ARENA_BUILDERS`/`buildMission` ile, oda bitince sıradaki maç), `HostGateway` (`attach` veri kanalı, `local` oda sahibinin kendi bağlantısı bellek içi `memoryPair`), `assignSides(rules, ids, teams)`.
+- `web/src/net/p2p.js` → `P2PRooms` (`game.p2p`):
+  - Oda sahibi: PeerJS kimliği `P2P.prefix + kod`. Gelen bağlantı türü `metadata.kind`: `lobby` (JSON: `hello` → `lobby` üye listesi/mod/takım/süren maç, `start`, `refuse`, `kick`, `closed`, `ping`) ve `game` (ham ikili, yalnız odaya girmiş eşten; her maç için yeni).
+  - Katılan: rastgele kimlikle sinyal sunucusuna bağlanır, `hello` (protokol + derleme özeti, kimlik, ad); `start` gelince `game.onMatchFound({ ...match, p2p: true })`, `gameClient.connect` taşımayı `p2p.openTransport` ile alır (`PeerTransport`: WsTransport arayüzü, `net_fakelag` benzetimi dahil).
+  - Maç sürerken gelen yer varsa maça çağrılır (`sendStartTo`). Odada kimse yokken "Maçı başlat" botlara karşı (ağsız).
+  - Canlılık `P2P.pingSec`/`idleSec`; `pagehide` → `closeNow`.
+- Arayüz `onlineScreen.js`: `viaP2P` (odadaysa ya da sunucuya bağlı değilse) panel odayı yönetir (`renderP2P`), arkadaş sekmeleri gizli, "Kendi sunucun" kapalı ayrıntıda (sunucu seçilmişse açık).
+- Testler: `tests/p2p.test.mjs` (sahte PeerJS ağı: akış, kötü niyetli eş, canlılık), duman `p2p` (yerel PeerServer, `peer` geliştirme paketi; iki sayfa gerçek WebRTC: kodla katılma, davet bağlantısı, kopma, deneme odasında iki yönlü hareket, oda kapanınca katılanın çıkması, telefon düzeni).
+
 ## Testler
 
 - Birim:

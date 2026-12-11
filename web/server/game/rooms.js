@@ -7,25 +7,12 @@ import { readFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { CollisionWorld } from '../../shared/sim/collision.js';
 import { SIDE } from '../../shared/net/protocol.js';
-import MODES from '../../src/data/modes.json' with { type: 'json' };
 import ARENAS from '../../src/data/arenas.json' with { type: 'json' };
 import { COOP_LEVELS } from '../../shared/sim/coop.js';
 import { Room } from './room.js';
+import { CODE_ALPHABET, MM, isCampaign, modeRules, partyCap } from './modes.js';
 
-export const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-export const MM = MODES.matchmaking;
-
-// Kampanya Co-op'u gibi seviye seçilerek başlatılan modlar eşleştirme kuyruğuna girmez (modes.json → campaign)
-export const isCampaign = (id) => !!MODES.modes.find((m) => m.id === id)?.campaign;
-
-export const modeRules = (id) => (id === 'sandbox' ? MODES.sandbox.rules : MODES.modes.find((m) => m.id === id && m.available)?.rules || null);
-
-// Bir takımın sığabileceği en büyük boyut (taraf başına insan yeri)
-export function partyCap(mode) {
-  const r = modeRules(mode);
-  if (!r) return 0;
-  return r.sides === 2 ? Math.max(...r.humanSides.map((s) => r.perSide[s])) : r.max;
-}
+export { CODE_ALPHABET, MM, isCampaign, modeRules, partyCap };
 
 export class RoomManager {
   constructor({ log = () => {}, secret = 'dev', now, overrides = {}, onResults = null, onTeamKiller = null } = {}) {

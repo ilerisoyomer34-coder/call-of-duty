@@ -33,6 +33,7 @@ export const EV = Object.freeze({
   FRIENDS_CHANGED: 'FRIENDS_CHANGED', // { friends, incoming, outgoing }
   NOTIFICATION: 'NOTIFICATION', // { id, kind, from, payload }
   PARTY_CHANGED: 'PARTY_CHANGED', // { party | null }
+  P2P_CHANGED: 'P2P_CHANGED', // sunucusuz oda (net/p2p.js): party görünümü | null (durum game.p2p.state)
   // Çevrim içi maç (S4–S6)
   QUEUE_CHANGED: 'QUEUE_CHANGED', // { queue: { mode, since } | null }
   MATCH_FOUND: 'MATCH_FOUND', // { room, kind: 'sandbox'|'match', mode, map, side, by? }

@@ -27,7 +27,7 @@ import { CHAT_FLAG, sanitizeChat } from '../../shared/net/chat.js';
 import { ClockSync } from '../../shared/net/clock.js';
 import { createPlayerState, stepPlayer, applyCmdMods, BTN } from '../../shared/sim/movement.js';
 import { lerp } from '../../shared/sim/math.js';
-import { ONLINE, WEAPONS, WEAPON_ORDER, MOVEMENT } from '../config.js';
+import { ONLINE, WEAPONS, WEAPON_ORDER, MOVEMENT, P2P } from '../config.js';
 import { EV } from '../events.js';
 import NETSIM from '../data/netsim.json' with { type: 'json' };
 import ARENAS from '../data/arenas.json' with { type: 'json' };
@@ -54,10 +54,16 @@ export const NET_ERRORS = {
   lost: { title: 'Bağlantı koptu', text: 'Sunucuyla bağlantı kesildi.' },
   network: { title: 'Sunucuya ulaşılamadı', text: 'İnternet bağlantını ve sunucu adresini denetle.' },
   noserver: { title: 'Sunucu yok', text: 'Çevrim içi sunucu ayarlı değil.' },
+  // Sunucusuz oda (net/p2p.js): maçı oda sahibinin cihazı yönetir
+  p2p_gone: { title: 'Oda kapandı', text: 'Oda sahibi odayı kapattı ya da bağlantın koptu. Çevrim içi ekranından yeniden katıl.' },
+  p2p_lost: { title: 'Bağlantı koptu', text: 'Oda sahibiyle bağlantı kesildi (oyunu kapatmış ya da interneti kopmuş olabilir).' },
+  p2p_network: { title: 'Oda sahibine bağlanılamadı', text: 'Ağınız doğrudan bağlantıya izin vermiyor olabilir; Çevrim içi ekranından yeniden dene.' },
 };
 
 const HIST = 256;
 const CONNECT_MS = 8000;
+// Sunucusuz odada sunucuya özgü hataların karşılığı (bağlantı kurulamadı / koptu / zaman aşımı)
+const P2P_ERR = { network: 'p2p_network', lost: 'p2p_lost', [ERR.TIMEOUT]: 'p2p_network', noserver: 'p2p_gone' };
 
 function stateRec() {
   return { px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, crouchT: 0, adsT: 0, sprintOut: 0, grounded: true, crouched: false, sprinting: false };
@@ -148,22 +154,29 @@ export class GameClient {
   }
 
   // Karşılama gelince çözülen söz; hata olursa { code, title, text }
+  // Sunucusuz odada (match.p2p) taşıma oda sahibine veri kanalı ya da oda sahibinin kendi bellek içi ucu
   connect() {
     return new Promise((resolve, reject) => {
-      const url = this.url();
-      if (!url) return reject(this.errorOf('noserver'));
+      const p2p = !!this.match.p2p;
       let t;
-      try {
-        t = new WsTransport(url);
-      } catch {
-        return reject(this.errorOf('network'));
+      if (p2p) {
+        t = this.game.p2p?.openTransport(this.match);
+        if (!t) return reject(this.errorOf('noserver'));
+      } else {
+        const url = this.url();
+        if (!url) return reject(this.errorOf('noserver'));
+        try {
+          t = new WsTransport(url);
+        } catch {
+          return reject(this.errorOf('network'));
+        }
       }
       this.transport = t;
       this.applyNetsimFromUrl();
       const timer = setTimeout(() => {
         t.close();
         reject(this.errorOf(ERR.TIMEOUT));
-      }, CONNECT_MS);
+      }, p2p ? P2P.connectMs : CONNECT_MS);
       this.pumpTimer = setInterval(() => t.pump(), 4);
       t.onopen = () => {
         // Teçhizat: son çevrim içi seçimi (maç öncesi paneli), yoksa tek oyunculu teçhizat; sunucu doğrular
@@ -192,6 +205,7 @@ export class GameClient {
   }
 
   errorOf(code, detail = '') {
+    if (this.match?.p2p && P2P_ERR[code]) code = P2P_ERR[code];
     const e = NET_ERRORS[code] || NET_ERRORS.lost;
     // Yasakta kalan süre (ayrıntı: bitiş zamanı, ms)
     if (code === ERR.BANNED && Number(detail) > 0) return { code, detail, ...e, text: `${banText(Number(detail))}.` };

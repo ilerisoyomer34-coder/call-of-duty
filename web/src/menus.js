@@ -31,6 +31,7 @@ const LIBRARY_CREDITS = [
   ['Fizik motoru', 'Rapier (@dimforge/rapier3d-simd-compat SIMD derlemesi; SIMD desteklemeyen tarayıcıda @dimforge/rapier3d-compat), Dimforge — Apache License 2.0. https://rapier.rs'],
   ['Grafik', 'three.js — MIT lisansı. https://threejs.org'],
   ['Model sadeleştirme', 'meshoptimizer, Arseny Kapoulkine — MIT lisansı. https://github.com/zeux/meshoptimizer'],
+  ['Sunucusuz oda (WebRTC)', 'PeerJS — MIT lisansı. https://peerjs.com · içindekiler: webrtc-adapter (BSD 3-Clause), @msgpack/msgpack (ISC), eventemitter3, peerjs-js-binarypack, sdp (MIT). Odaların buluşması PeerJS\'in ortak sinyal sunucusuyla (0.peerjs.com)'],
 ];
 
 const CREDIT_CHANGES = {

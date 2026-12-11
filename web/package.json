@@ -21,11 +21,13 @@
     "@gltf-transform/functions": "4.5.0",
     "esbuild": "0.28.2",
     "meshoptimizer": "^0.22.0",
+    "peer": "1.0.2",
     "playwright": "1.56.1",
     "three": "0.170.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",
+    "peerjs": "1.5.5",
     "ws": "8.23.1"
   }
 }

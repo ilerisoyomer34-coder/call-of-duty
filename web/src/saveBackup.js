@@ -15,7 +15,7 @@ export const BACKUP_SETTINGS = Object.freeze([
   'muted', 'masterVolume', 'sfxVolume', 'ambientVolume', 'cameraShake', 'headBob', 'crosshairColor', 'blood',
   'damageNumbers', 'showFps', 'realNames', 'wheelSlowMo', 'chatSlowMo', 'radioVoice', 'radioVolume', 'commsCam', 'levelIntro', 'heliSeat', 'chatFilter',
   'physics', 'voiceCommands', 'buttonIcons', 'rerollBonuses', 'bindings', 'onlineLoadout', 'onlineClasses', 'onlineClass',
-  'coopLevel', 'operator', 'squadOps',
+  'coopLevel', 'onlineTeams', 'operator', 'squadOps',
 ]);
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);

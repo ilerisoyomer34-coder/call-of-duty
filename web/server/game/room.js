@@ -6,7 +6,7 @@
 // Maç içi iletişim (M8): sohbet ve telsiz kalıbı bağlantı başına jeton kovasından geçer (fazlası sessizce atılır),
 // metin temizlenir, alıcılar shared/net/chat.js → chatVisible kuralıyla seçilir (takım kanalı, Rekabetçide ölülerin
 // "herkese"si yalnız ölülere); takım işareti gözden görüş hattıyla doğrulanıp yalnız takıma gider.
-import { performance } from 'node:perf_hooks';
+// performance: Node'da da genel nesne; içe aktarılmaz ki oda tarayıcıda (sunucusuz oda, src/net/p2pHost.js) çalışsın
 import { TICK_RATE, PROTOCOL_VERSION, SNAPSHOT_RATE } from '../../shared/constants.js';
 import { MSG, ERR, RF, PHASE, SIDE, VOTE_NONE, CHAT_FLAG, MARK_KIND } from '../../shared/net/protocol.js';
 import { Writer, encodeWelcome, encodeRoster, encodePong, encodeError, encodeMatchEnd, encodeSnapshot, encodeVoteState, encodeNext, encodeChatLine, encodeMarkOut } from '../../shared/net/codec.js';

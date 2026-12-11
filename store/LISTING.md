@@ -43,7 +43,8 @@ RÜTBE AL
 
 ÇEVRİM İÇİ
 • Arkadaşlarınla takım kur; Takım Ölüm Maçı, Ölüm Maçı ve yapay zekâya karşı Co-op oyna.
-• Çevrim içi oyun, arkadaşının paylaştığı sunucu bağlantısıyla açılır.
+• Oda kur, 6 haneli kodu arkadaşına gönder, beraber oyna: sunucu gerekmez, maç senin cihazında döner.
+• Kendi sunucunla arkadaş listesi, eşleşme ve kalıcı rütbe (isteğe bağlı).
 
 • Reklam yok. Gerçek parayla satın alma yok. Kampanya internetsiz oynanır.
 • Dokunmatik denetimler; klavye ve fare de desteklenir.
@@ -121,9 +122,9 @@ Anketlere dürüst yanıt ver. Oyunda gerçekçi askerî şiddet var; kan efekti
 | --- | --- |
 | Veri toplanıyor mu? | Evet, yalnız çevrim içi bölüm kullanılırsa: **oyuncu adı** ve **hesap kimliği** (sunucunun verdiği), **arkadaş listesi** (uygulama içi etkileşim). |
 | Amaç | Yalnız uygulama işlevi (çevrim içi oyun) |
-| Üçüncü tarafla paylaşım | Hayır |
+| Üçüncü tarafla paylaşım | Hayır. Odayla (kodla) oynarken cihazlar WebRTC ile doğrudan bağlanır; birbirini bulmak için PeerJS'in ortak sinyal sunucusu IP adresini ve rastgele oda kimliğini görür (veri saklanmaz, oyun içeriği şifreli). Odadakiler birbirinin IP adresini görebilir (gizlilik politikasında yazar) |
 | İzleme / reklam | Hayır |
-| Aktarımda şifreleme | Evet (https) |
+| Aktarımda şifreleme | Evet (https; oda bağlantısı WebRTC DTLS) |
 | Silme | Evet, uygulama içinden (Ayarlar → Çevrim içi hesap → Hesabı sil) |
 | Yedekleme | Android otomatik yedeği kapalı; ilerleme yalnız cihazda (ikinci, kimliksiz kurtarma kopyası da cihazda) |
 | Konum, kişiler, fotoğraf, sağlık, ödeme | Hayır |

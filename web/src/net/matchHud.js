@@ -92,7 +92,8 @@ export class MatchHud {
     // Maç başındaki çevrim içi istatistik: sonda kazanılan XP ve terfi bunun farkıyla (sunucu maç sonunda yazar)
     this.statsBefore = null;
     $('mhEndXp').hidden = true;
-    if (!sandbox) this.game.social.stats().then((s) => (this.statsBefore = s), () => {});
+    // Sunucusuz odada kalıcı çevrim içi istatistik yok (sunucu tutar); görev XP'si yine yerelde işlenir
+    if (!sandbox && !net.match?.p2p) this.game.social.stats().then((s) => (this.statsBefore = s), () => {});
   }
 
   // Maç öncesi teçhizat paneli ya da Rekabetçi satın alma menüsü açık (imleç serbest, Esc onu kapatır)

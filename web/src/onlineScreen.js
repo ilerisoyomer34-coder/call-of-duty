@@ -1,10 +1,14 @@
 // Çevrim içi ekranı (çok oyunculu S2–S3): arkadaşlar, oyuncu arama, istekler, takım paneli ve oyunun her yerinde
 // görünen bildirim kartları (arkadaşlık isteği, kabul, takım daveti). Veri social.js'ten, olaylarla gelir.
-// Kullanıcı metni hep textContent ile yazılır (adlar sunucudan gelir, HTML olarak yorumlanmaz).
+// Sunucuya bağlı değilken (varsayılan) takım paneli sunucusuz odayı yönetir (net/p2p.js): Oda kur → 6 haneli kod,
+// arkadaş kodu yazınca ya da davet bağlantısına tıklayınca katılır, maçı oda sahibi başlatır. Arkadaş listesi,
+// arama, istekler ve profil yalnız sunucuyla (kendi sunucun, isteğe bağlı) görünür.
+// Kullanıcı metni hep textContent ile yazılır (adlar sunucudan ya da eşten gelir, HTML olarak yorumlanmaz).
 import { NET } from './config.js';
 import { EV } from './events.js';
 import { displayName } from '../shared/names.js';
 import { errorText, banText } from './net/social.js';
+import { p2pErrorText, parseRoomCode, inviteLink } from './net/p2p.js';
 import { rankEmblem } from './lobby.js';
 import ARENAS from './data/arenas.json' with { type: 'json' };
 import { inviteUrl, probeServer, serverInputError } from './net/servers.js';
@@ -75,6 +79,8 @@ export class OnlineScreen {
       this.connectServer();
     });
     $('btnSrvCopy').addEventListener('click', () => this.copyInvite());
+    // Kullanıcı "Kendi sunucun" ayrıntısını kendisi açıp kapattıysa kendiliğinden açıp kapatılmaz
+    $('onServerSum').addEventListener('click', () => (this.serverBoxTouched = true));
     $('onServerInput').addEventListener('input', () => {
       if (!this.serverError) return;
       this.serverError = '';
@@ -82,25 +88,39 @@ export class OnlineScreen {
     });
     // Ekran açıkken bağlı sunucunun oyuncu sayısı tazelenir
     setInterval(() => this.refreshInfo(), NET.infoRefreshSec * 1000);
-    $('btnPartyLeave').addEventListener('click', () => this.act(() => this.social.leaveParty(), 'Takımdan ayrıldın'));
+    $('btnPartyLeave').addEventListener('click', () => {
+      if (this.viaP2P) this.actP2P(() => this.game.p2p.leave(), 'Odadan çıktın');
+      else this.act(() => this.social.leaveParty(), 'Takımdan ayrıldın');
+    });
     // Maç ara / iptal: takımda lider arar (üyeler iptal edebilir); takımsız oyuncu kendi seçtiği modla
     $('btnPartyFind').addEventListener('click', () => {
       const S = this.social;
-      if (S.queue) this.act(() => S.cancelQueue(), 'Arama iptal edildi');
+      // Sunucusuz oda: oda sahibi maçı ya da seçili görevi hemen başlatır (oda kurulmadan da: botlara karşı)
+      if (this.viaP2P) this.actP2P(() => this.game.p2p.startMatch(this.currentMode()));
+      else if (S.queue) this.act(() => S.cancelQueue(), 'Arama iptal edildi');
       // Kampanya kuyruğa girmez: lider seçtiği seviyeyi takımla hemen açar
       else if (isCampaignMode(this.currentMode())) this.act(() => S.startCampaign(this.coopLevel()));
       else this.act(() => S.queueMatch(this.currentMode()));
     });
-    $('btnSandbox').addEventListener('click', () => this.act(() => this.social.openSandbox()));
-    $('btnRoomCreate').addEventListener('click', () => this.act(() => this.social.openRoom(), 'Oda açıldı: kodu arkadaşına gönder'));
+    $('btnSandbox').addEventListener('click', () => {
+      if (this.viaP2P) this.actP2P(() => this.game.p2p.startMatch('sandbox'));
+      else this.act(() => this.social.openSandbox());
+    });
+    $('btnRoomCreate').addEventListener('click', () => {
+      if (this.viaP2P) this.actP2P(() => this.game.p2p.openRoom(), 'Oda kuruldu: kodu ya da bağlantıyı arkadaşına gönder');
+      else this.act(() => this.social.openRoom(), 'Oda açıldı: kodu arkadaşına gönder');
+    });
     $('ppJoinForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = $('ppJoinInput');
+      if (this.viaP2P) return this.joinCode(inp.value);
       const code = inp.value.replace(/\D/g, '');
       if (code.length !== 6) return this.msg(errorText('bad_code'), 'bad');
       this.act(() => this.social.joinRoom(code), 'Odaya girdin').then(() => (inp.value = ''));
     });
     $('btnCodeCopy').addEventListener('click', () => this.copyCode());
+    $('btnCodeLink').addEventListener('click', () => this.copyCode(true));
+    for (const b of document.querySelectorAll('#ppTeams [data-teams]')) b.addEventListener('click', () => this.actP2P(() => this.game.p2p.setTeams(b.dataset.teams)));
     const ev = game.events;
     ev.on(EV.QUEUE_CHANGED, () => this.renderParty());
     ev.on(EV.SOCIAL_STATUS, (e) => {
@@ -110,6 +130,7 @@ export class OnlineScreen {
     });
     ev.on(EV.FRIENDS_CHANGED, () => this.render());
     ev.on(EV.PARTY_CHANGED, (e) => this.onParty(e?.party));
+    ev.on(EV.P2P_CHANGED, () => this.render());
     ev.on(EV.PROFILE_CHANGED, () => this.renderHead());
     ev.on(EV.NOTIFICATION, (n) => {
       if (n) this.toast(n);
@@ -222,6 +243,29 @@ export class OnlineScreen {
     }
   }
 
+  // Sunucusuz oda eylemi: sonuç { ok } ya da { error } (kod → p2pErrorText)
+  async actP2P(fn, okText) {
+    const r = await fn();
+    if (r?.error) this.msg(p2pErrorText(r.error), 'bad');
+    else if (okText) this.msg(okText, 'good');
+    return r;
+  }
+
+  // Kodla (ya da yapıştırılan davet bağlantısıyla) odaya katıl
+  async joinCode(raw) {
+    const code = parseRoomCode(raw);
+    if (!code) return this.msg(p2pErrorText('bad_code'), 'bad');
+    $('ppJoinInput').value = '';
+    this.msg('Odaya bağlanılıyor…');
+    const r = await this.actP2P(() => this.game.p2p.joinRoom(code), 'Odaya girdin: maçı oda sahibi başlatır');
+    if (r?.error) $('ppJoinInput').value = code;
+  }
+
+  // Takım paneli sunucusuz odayı mı yönetiyor: odadaysa hep, değilse sunucuya bağlı olmadıkça
+  get viaP2P() {
+    return !!this.game.p2p?.role || this.social.status !== 'online';
+  }
+
   // Oyuncu satırının eylemleri: "⋯" basılınca yerlerini bildir/engelle şeridi alır (App Store 1.2: kullanıcı
   // içeriği olan uygulamada şikâyet ve engelleme). Şikâyet sunucu sahibine gider, engellenen seni bulamaz
   withMod(p, acts) {
@@ -256,6 +300,12 @@ export class OnlineScreen {
   }
 
   render() {
+    const p2p = this.viaP2P;
+    $('onlineScreen').classList.toggle('p2p', p2p);
+    $('onTitle').textContent = p2p ? 'Oda kur, arkadaşınla oyna' : 'Arkadaşlar ve takım';
+    // Kendi sunucun: sunucu seçilmişse (bağlı, bağlanıyor ya da ulaşılamıyor) açık; seçilmemişse kapalı ayrıntı
+    const box = $('onServerBox');
+    if (!this.serverBoxTouched) box.open = this.social.status !== 'off' || !!this.serverError;
     this.renderHead();
     this.renderFriends();
     this.renderRequests();
@@ -325,12 +375,23 @@ export class OnlineScreen {
   renderHead() {
     const S = this.social;
     this.renderServer();
-    $('onMeName').textContent = S.me() || 'Adsız';
     const st = S.status;
-    $('onDot').className = `dot ${st === 'online' ? 'online' : st}`;
-    $('onState').textContent = st === 'online' ? 'çevrim içi' : st === 'connecting' ? 'bağlanıyor…' : st === 'error' ? 'bağlantı yok' : 'çevrim dışı';
+    if (this.viaP2P && st !== 'online') {
+      // Sunucusuz: sunucu durumu yerine oda durumu ("çevrim dışı" yanıltıcı; oda kurmak için sunucu gerekmez)
+      const P = this.game.p2p;
+      const code = P.party?.code;
+      $('onMeName').textContent = P.me() || 'Adsız';
+      $('onDot').className = `dot ${P.party ? 'online' : P.busy ? 'connecting' : 'menu'}`;
+      $('onState').textContent = P.party ? (P.role === 'host' ? `oda ${code.slice(0, 3)} ${code.slice(3)}` : 'odada') : P.busy ? 'bağlanıyor…' : 'hazır';
+    } else {
+      $('onMeName').textContent = S.me() || 'Adsız';
+      $('onDot').className = `dot ${st === 'online' ? 'online' : st}`;
+      $('onState').textContent = st === 'online' ? 'çevrim içi' : st === 'connecting' ? 'bağlanıyor…' : st === 'error' ? 'bağlantı yok' : 'çevrim dışı';
+    }
     const off = $('onOff');
-    off.hidden = st === 'online';
+    // Sunucu seçilmemişse (sunucusuz oda) bu hata değil: yalnız ad eksikse uyarı. Seçilmiş sunucuya
+    // ulaşılamıyorsa söylenir (oda yine kurulabilir)
+    off.hidden = st === 'online' || (st === 'off' && S.reason !== 'noname');
     let title = '';
     let text = '';
     let retry = false;
@@ -350,7 +411,7 @@ export class OnlineScreen {
     $('onOffText').textContent = text;
     $('btnOnRetry').hidden = !retry;
     const sub = $('btnOnlineSub');
-    if (sub) sub.textContent = st === 'online' ? `${S.lists.friends.filter((f) => f.status !== 'offline').length} arkadaş çevrim içi` : 'Arkadaşlar, istekler ve takım';
+    if (sub) sub.textContent = st === 'online' ? `${S.lists.friends.filter((f) => f.status !== 'offline').length} arkadaş çevrim içi` : 'Oda kur, kodla arkadaşınla oyna';
   }
 
   renderBadges() {
@@ -474,6 +535,7 @@ export class OnlineScreen {
   // Takımda mod liderin seçimi; takımsızken oyuncunun kendi seçimi (ayar)
   currentMode() {
     const S = this.social;
+    if (this.viaP2P) return this.game.p2p.mode;
     if (S.party) return S.party.mode;
     const m = this.game.settings.onlineMode;
     return MODES.modes.some((x) => x.id === m && x.available) ? m : MODES.modes.find((x) => x.available)?.id || MODES.modes[0].id;
@@ -481,6 +543,7 @@ export class OnlineScreen {
 
   // Kampanya Co-op'unun seviyesi (liderin seçimi, ayar)
   coopLevel() {
+    if (this.viaP2P) return this.game.p2p.level;
     const id = String(this.game.settings.coopLevel || '');
     return COOP_LEVELS[id] ? id : COOP_LEVEL_IDS[0];
   }
@@ -499,6 +562,7 @@ export class OnlineScreen {
       b.append(el('b', '', id), document.createTextNode(L.name), el('small', '', `${L.stages.length} aşama`));
       b.disabled = !leader;
       b.addEventListener('click', () => {
+        if (this.viaP2P) return this.actP2P(() => this.game.p2p.setLevel(id));
         this.game.settings.coopLevel = id;
         saveSettings(this.game.settings);
         this.renderParty();
@@ -515,6 +579,9 @@ export class OnlineScreen {
 
   // Oyun paneli: çevrim içiyken hep görünür. Takımdaysa üyeler, modu lider seçer; takımsızken tek başına
   renderParty() {
+    if (this.viaP2P) return this.renderP2P();
+    $('ppTeams').hidden = true;
+    $('btnCodeLink').hidden = true;
     const S = this.social;
     const online = S.status === 'online';
     $('partyPanel').hidden = !online;
@@ -579,7 +646,9 @@ export class OnlineScreen {
     $('ppJoinForm').hidden = !!p && p.members.length > 1;
   }
 
-  async copyCode() {
+  // link: davet bağlantısı (sunucusuz oda; tıklayan oyunu açıp doğrudan katılır)
+  async copyCode(link = false) {
+    if (this.viaP2P) return this.shareP2P(link);
     const code = this.social.party?.code;
     if (!code) return;
     const text = `Demir Şafak odama gel! Çevrim içi → Oda kodu: ${code}`;
@@ -595,6 +664,111 @@ export class OnlineScreen {
       /* paylaşım iptal ya da pano izni yok */
     }
     this.msg(ok ? 'Oda kodu kopyalandı; arkadaşına gönder.' : `Oda kodu: ${code}`, ok ? 'good' : '');
+  }
+
+  // Lobideki boş "DAVET ET" yuvası (cine/onlineLobby.js): oda yoksa kur, varsa bağlantıyı paylaş
+  async inviteFromSlot() {
+    const P = this.game.p2p;
+    if (P.busy) return;
+    if (!P.party) {
+      const r = await this.actP2P(() => P.openRoom(), 'Oda kuruldu: kodu ya da bağlantıyı arkadaşına gönder');
+      if (r?.error) return;
+    }
+    if (P.party) this.shareP2P(true);
+  }
+
+  async shareP2P(link) {
+    const code = this.game.p2p.party?.code;
+    if (!code) return;
+    const url = inviteLink(code);
+    const text = `Demir Şafak odama gel! Oda kodu: ${code.slice(0, 3)} ${code.slice(3)}`;
+    try {
+      if (navigator.share && this.game.isTouch) {
+        await navigator.share(link ? { text, url } : { text: `${text} · Çevrim içi → Katıl` });
+        return;
+      }
+      await navigator.clipboard.writeText(link ? `${text}\n${url}` : code);
+      this.msg(link ? 'Davet bağlantısı kopyalandı; arkadaşına gönder. Tıklayınca oyun açılıp odana katılır.' : 'Oda kodu kopyalandı; arkadaşına gönder.', 'good');
+    } catch {
+      this.msg(link ? `Davet bağlantısı: ${url}` : `Oda kodu: ${code}`);
+    }
+  }
+
+  // Sunucusuz oda paneli: odasızken Oda kur / kodla Katıl / botlara karşı başlat; odadayken kod, üyeler, mod
+  renderP2P() {
+    const P = this.game.p2p;
+    const p = P.party;
+    const leader = P.isLeader;
+    const busy = P.busy;
+    $('partyPanel').hidden = false;
+    const modeId = this.currentMode();
+    const mode = MODES.modes.find((m) => m.id === modeId);
+    const camp = !!mode?.campaign;
+    $('ppTitle').textContent = p ? (P.role === 'host' ? 'Odan' : 'Oda') : 'Oyna';
+    $('ppCount').textContent = p ? `${p.members.length} kişi · ${modeName(modeId)}` : busy ? '' : 'Oda kur, kodu arkadaşına gönder';
+    // Üyeler
+    const box = $('ppMembers');
+    box.textContent = '';
+    if (p) {
+      for (const m of p.members) {
+        const acts = [];
+        if (m.host) acts.push(el('span', 'st', '★ Oda sahibi'));
+        if (P.role === 'host' && !m.host) acts.push(button('Çıkar', () => this.actP2P(() => P.kick(m.id))));
+        box.append(row(m, m.id === P.myId ? 'sen' : p.match ? 'Odada' : 'Hazır', acts));
+      }
+    }
+    box.hidden = !p;
+    // Kod kutusu ve katılma
+    const code = p?.code || '';
+    $('ppCodeBox').hidden = !code;
+    $('ppCode').textContent = code ? `${code.slice(0, 3)} ${code.slice(3)}` : '';
+    $('btnCodeLink').hidden = !code;
+    $('btnRoomCreate').hidden = !!p || busy;
+    $('ppJoinForm').hidden = !!p || busy;
+    // Mod seçimi: oda sahibinde (katılan oda sahibinin seçimini görür)
+    const modes = $('ppModes');
+    modes.textContent = '';
+    for (const md of MODES.modes) {
+      const b = el('button', `ppMode${md.id === modeId ? ' on' : ''}`);
+      b.type = 'button';
+      b.dataset.mode = md.id;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(md.id === modeId));
+      b.append(document.createTextNode(md.name), el('small', '', `${md.players} · ${md.available ? 'hazır' : 'yakında'}`));
+      b.disabled = !leader || busy || !md.available;
+      b.addEventListener('click', () => this.actP2P(() => P.setMode(md.id)));
+      modes.append(b);
+    }
+    $('ppLevels').hidden = !camp;
+    if (camp) this.renderLevels(leader);
+    // Takımlar (iki insan taraflı modda): birlikte YZ'ye karşı ya da karşı karşıya
+    const R = mode?.rules;
+    const teamsOn = !!R && R.sides === 2 && R.humanSides.length > 1;
+    $('ppTeams').hidden = !teamsOn;
+    for (const b of document.querySelectorAll('#ppTeams [data-teams]')) {
+      const on = b.dataset.teams === P.teams;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.disabled = !leader || busy;
+    }
+    // Bekleme satırı: oda kuruluyor / bağlanılıyor
+    $('ppQueue').hidden = !busy;
+    if (busy) $('ppQueueText').textContent = P.state === 'opening' ? 'Oda kuruluyor…' : 'Odaya bağlanılıyor…';
+    const find = $('btnPartyFind');
+    find.textContent = camp ? 'Görevi başlat' : 'Maçı başlat';
+    find.disabled = !leader || busy || !mode?.available;
+    $('btnSandbox').disabled = !leader || busy;
+    $('btnPartyLeave').hidden = !p;
+    $('btnPartyLeave').textContent = P.role === 'host' ? 'Odayı kapat' : 'Odadan çık';
+    // Bilgi satırı
+    const cap = P.capacity(modeId);
+    const n = p ? p.members.length : 1;
+    let note;
+    if (!p) note = 'Oda kur: 6 haneli kod çıkar, arkadaşın Çevrim içi → Katıl ile ya da davet bağlantısıyla girer. Sunucu gerekmez; maç senin cihazında döner. Tek başına "Maçı başlat" yapay zekâya karşı oynatır.';
+    else if (!leader) note = p.match ? 'Maç sürüyor: oda sahibi seni maça alıyor.' : 'Maçı oda sahibi başlatır; başlayınca otomatik katılırsın.';
+    else if (n > cap) note = `${modeName(modeId)} en çok ${cap} kişi alır: fazla kişi maça giremez, başka mod seç.`;
+    else note = `Maç senin cihazında döner: oyunu kapatma ve başka uygulamaya geçme, yoksa arkadaşların düşer. Eksik yerleri yapay zekâ doldurur.${p.match ? ' Maç sürüyor: yeni gelen otomatik katılır.' : ''}`;
+    $('ppNote').textContent = note;
   }
 
   renderQueue() {

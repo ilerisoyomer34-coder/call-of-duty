@@ -60,6 +60,7 @@ import { setupPwa } from './pwa.js';
 import { setupNative } from './native.js';
 import { STORE_BUILD } from './platform.js';
 import { SocialClient } from './net/social.js';
+import { P2PRooms } from './net/p2p.js';
 import { OnlineScreen } from './onlineScreen.js';
 import { GameClient } from './net/gameClient.js';
 import { MatchHud, modeTitle } from './net/matchHud.js';
@@ -279,6 +280,8 @@ export class Game {
     this.run = null; // { mission, tracker, record, levelId, difficulty }
     // Çevrim içi sosyal katman (arkadaşlar, bildirimler, parti): menülerden önce, ekranlar olayları dinler
     this.social = new SocialClient(this);
+    // Sunucusuz oda: oda kuranın tarayıcısı maçı yönetir, arkadaşlar kodla doğrudan bağlanır (net/p2p.js)
+    this.p2p = new P2PRooms(this);
     this.menus = new Menus(this);
     this.online = new OnlineScreen(this, this.menus);
     // Çevrim içi maç (S4–S6): bağlantı game.net (maçtayken), arayüz ve ağ ölçüm paneli
@@ -1059,7 +1062,7 @@ export class Game {
     const L = loadingScreen();
     L.show(match.kind === 'sandbox' ? 'DENEME ODASI' : match.kind === 'campaign' ? 'GÖREVE BAĞLANILIYOR' : 'MAÇA BAĞLANILIYOR');
     this.state = 'loading';
-    L.step('Sunucuya bağlanılıyor', 0.1);
+    L.step(!match.p2p ? 'Sunucuya bağlanılıyor' : this.p2p.role === 'guest' ? 'Oda sahibine bağlanılıyor' : 'Oda hazırlanıyor', 0.1);
     const net = new GameClient(this, match);
     try {
       await net.connect();
@@ -1101,7 +1104,7 @@ export class Game {
     if (net.state === 'closed') {
       // Yüklenirken bağlantı koptu
       this.net = null;
-      const e = net.error || { title: 'Bağlantı koptu', text: 'Sunucuyla bağlantı kesildi.' };
+      const e = net.error || net.errorOf('lost');
       L.fail(e.title, null, e.text, true);
       return;
     }
@@ -1128,7 +1131,7 @@ export class Game {
     net.leave();
     this.matchHud.stop();
     this.audio.stopAmbient();
-    this.startOnline({ room: m.room, kind: 'match', mode: m.mode, map: m.map });
+    this.startOnline({ room: m.room, kind: 'match', mode: m.mode, map: m.map, p2p: !!net.match.p2p });
   }
 
   // Bağlantı koptu ya da oda kapandı. Maç bittiyse sonuç ekranı kalır (oyuncu düğmeyle döner)
@@ -1634,7 +1637,10 @@ async function boot() {
     await nextPaint();
     // Davet bağlantısı (?sunucu=): sunucu Ayarlar'a kaydedilir, menüden sonra Çevrim içi ekranı açılır
     invited = game.social.consumeInvite();
+    // Oda davet bağlantısı (?oda=123456): ad varsa açılıştan sonra odaya katılınır, yoksa ad girilince
+    const roomInvite = game.p2p.consumeInvite();
     if (invited) game.pendingNotice = 'Sunucu bağlantısı kaydedildi; Çevrim içi bölümünden bağlanılıyor.';
+    else if (roomInvite) game.pendingNotice = `Oda ${roomInvite.slice(0, 3)} ${roomInvite.slice(3)} davetine katılınıyor.`;
     // Ana kayıt bozuktu, çevrim dışı yedekten kurtarıldı (saveBackup.js): oyuncu adı ve çevrim içi hesap yedekte yok
     else if (game.save.recoveredFromBackup) game.pendingNotice = 'Kayıt bozulmuştu; ilerleme yedekten kurtarıldı. Çevrim içi hesap için yeniden bağlan.';
     game.showMenu();
@@ -1653,6 +1659,7 @@ async function boot() {
   // Fizik motoru (~4 MB WebAssembly) açılışı bekletmeden yüklenir; gelene dek ölüm ve sekme eski yoldan
   game.physics.init();
   if (invited && game.save.data.profile.name) game.online.open();
+  else game.p2p.tryPendingJoin();
   pwa?.register();
   // Mağaza uygulaması: Android geri tuşu (duraklat / geri dön / çift basışla çık)
   game.native = setupNative(game);
