@@ -3132,8 +3132,8 @@ console.log('Atış poligonu');
     return { dummies: g.enemies.list.length, owned: Object.keys(g.weapons.owned) };
   });
   check(r.dummies === 10, `Mankenler yerleşti (${r.dummies})`);
-  // 18 eski silah + bıçak + kullanıcının yüklediği dokuz silah (ak47 … uar10)
-  check(r.owned.length === 28 && r.owned.includes('knife') && r.owned.includes('uar10'), `Poligonda yirmi yedi silah ve bıçak (${r.owned.join(', ')})`);
+  // 18 eski silah + bıçak + kullanıcının yüklediği dokuz silah (ak47 … uar10) + Avcı Bıçağı (huntsman)
+  check(r.owned.length === 29 && r.owned.includes('knife') && r.owned.includes('uar10') && r.owned.includes('huntsman'), `Poligonda yirmi yedi silah ve iki bıçak (${r.owned.join(', ')})`);
   // Yüklenen silahların modelleri iner; UAR-10'da şarjör, kurma kolu ve dürbün ayrı parça
   const uploaded = ['ak47', 'adar215', 'g95', 'mp7', 'stm556', 'm4super90', 'ar10t', 'ithaca37', 'uar10'];
   await page.waitForFunction((ids) => ids.every((id) => window.__game.viewmodel.models[id]?.glb), uploaded, { timeout: 90000, polling: 250 }).catch(() => {});
