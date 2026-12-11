@@ -1,0 +1,767 @@
+{
+  "helicopter": {
+    "file": "assets/props/helicopter.glb",
+    "rotors": {
+      "main": [
+        "RotorMain",
+        "RotorHub"
+      ],
+      "tail": [
+        "RotorTail"
+      ]
+    },
+    "axes": {
+      "main": "y",
+      "tail": "x"
+    },
+    "forward": "+z",
+    "length": 11,
+    "tint": {
+      "Material.004": "#55603f"
+    },
+    "credit": {
+      "title": "HELICOPTER",
+      "author": "pranav27 (https://sketchfab.com/pranav27)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/helicopter-c33f1be4708b422e8750d9b1db9894bf"
+    },
+    "tris": 49084,
+    "bytes": 771628
+  },
+  "pine": {
+    "file": "assets/props/pine.glb",
+    "kind": "tree",
+    "rotors": null,
+    "axes": null,
+    "forward": null,
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.077,
+        0,
+        -1.051
+      ],
+      "max": [
+        1.106,
+        5.315,
+        1.115
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "Pine Tree",
+      "author": "evolveduk (https://sketchfab.com/evolveduk)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/pine-tree-d45218a3fab349e5b1de040f29e7b6f9"
+    },
+    "tris": 3977,
+    "bytes": 2586076
+  },
+  "containers": {
+    "file": "assets/props/containers.glb",
+    "kind": "container",
+    "variants": [
+      "contRed",
+      "contGrey",
+      "contGreen",
+      "contOrange",
+      "contBlue"
+    ],
+    "rotors": null,
+    "axes": null,
+    "forward": null,
+    "length": null,
+    "bounds": {
+      "min": [
+        -28.01,
+        0,
+        195.776
+      ],
+      "max": [
+        -12.59,
+        2.573,
+        207.005
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "containers estilo ps1/ps2",
+      "author": "PauloWardson (https://sketchfab.com/PauloWardson)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/containers-estilo-ps1ps2-c4e722648a024585ba4dbfdb36c65f7c"
+    },
+    "tris": 60,
+    "bytes": 213220
+  },
+  "municipality": {
+    "file": "assets/props/municipality.glb",
+    "kind": "building",
+    "credit": {
+      "title": "House",
+      "author": "Thomas Visonà (https://sketchfab.com/TakeAndPlay)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/house-256adc61a3c04654a056d75a48a69d60"
+    },
+    "tris": 84400,
+    "bytes": 5216700
+  },
+  "fpsArms": {
+    "file": "assets/props/fps-arms.glb",
+    "kind": "arms",
+    "materials": {
+      "FPSGloves": {
+        "map": "assets/props/fpsgloves_map.jpg",
+        "normalMap": "assets/props/fpsgloves_normalMap.jpg",
+        "ormMap": "assets/props/fpsgloves_ormMap.jpg"
+      },
+      "FPSSleeves": {
+        "map": "assets/props/fpssleeves_map.jpg",
+        "normalMap": "assets/props/fpssleeves_normalMap.jpg",
+        "ormMap": "assets/props/fpssleeves_ormMap.jpg"
+      }
+    },
+    "credit": {
+      "author": "DanlyVostok (https://sketchfab.com/1799danly)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-850593a8c7114c188395ba1849a66eb9",
+      "title": "Soldier Full Tactical Gear"
+    },
+    "tris": 8156,
+    "bytes": 206688,
+    "changes": "Detailed tactical gloves and sleeves extracted; anatomical wrist/palm frames, finger grip, continuous cuff and UVs adapted for first person."
+  },
+  "seahawk": {
+    "file": "assets/props/seahawk.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 17,
+    "bounds": {
+      "min": [
+        -842.302,
+        -0.829,
+        -1095.117
+      ],
+      "max": [
+        847.147,
+        646.245,
+        1101.096
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorMain": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          2.1,
+          406.4,
+          256.8
+        ],
+        "regions": [
+          {
+            "y": [
+              380,
+              700
+            ],
+            "z": [
+              -660,
+              1200
+            ],
+            "r": {
+              "c": [
+                2.1,
+                256.8
+              ],
+              "max": 1000
+            }
+          }
+        ]
+      },
+      "rotorTail": {
+        "axis": "x",
+        "spin": 1,
+        "center": [
+          36,
+          448.1,
+          -890.8
+        ],
+        "regions": [
+          {
+            "x": [
+              32.5,
+              60
+            ],
+            "y": [
+              240,
+              660
+            ],
+            "z": [
+              -1100,
+              -685
+            ]
+          }
+        ]
+      }
+    },
+    "rope": [
+      1.45,
+      2.3,
+      -1.2
+    ],
+    "credit": {
+      "title": "SH-60B Seahawk Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sh-60b-seahawk-helicopter-558373489bc145e292342efbe4b982ed"
+    },
+    "tris": 31279,
+    "bytes": 1920096
+  },
+  "tiger": {
+    "file": "assets/props/tiger.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": 14,
+    "bounds": {
+      "min": [
+        -256.601,
+        -124.6,
+        -352.922
+      ],
+      "max": [
+        256.601,
+        134.386,
+        496.632
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorMain": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          0,
+          74.4,
+          7.6
+        ],
+        "regions": [
+          {
+            "y": [
+              71,
+              100
+            ],
+            "r": {
+              "c": [
+                0,
+                7.6
+              ],
+              "max": 360
+            }
+          },
+          {
+            "y": [
+              60,
+              71
+            ],
+            "r": {
+              "c": [
+                0,
+                7.6
+              ],
+              "min": 140,
+              "max": 360
+            }
+          }
+        ]
+      },
+      "rotorTail": {
+        "axis": "x",
+        "spin": 1,
+        "center": [
+          29.5,
+          62,
+          431.4
+        ],
+        "regions": [
+          {
+            "x": [
+              24,
+              34
+            ],
+            "y": [
+              -12,
+              140
+            ],
+            "z": [
+              355,
+              505
+            ]
+          }
+        ]
+      }
+    },
+    "credit": {
+      "title": "Eurocopter Tiger Attack Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/eurocopter-tiger-attack-helicopter-a8ae9b61995a49a1a2fa2de57e8ce4ef"
+    },
+    "tris": 5748,
+    "bytes": 273748
+  },
+  "osprey": {
+    "file": "assets/props/osprey.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": 17.5,
+    "bounds": {
+      "min": [
+        -481.861,
+        -0.069,
+        -385.976
+      ],
+      "max": [
+        481.86,
+        284.273,
+        385.975
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "rotorLeft": {
+        "axis": "y",
+        "spin": 1,
+        "center": [
+          -266.7,
+          260,
+          -22.5
+        ],
+        "regions": [
+          {
+            "x": [
+              -500,
+              -150
+            ],
+            "y": [
+              235,
+              300
+            ]
+          }
+        ]
+      },
+      "rotorRight": {
+        "axis": "y",
+        "spin": -1,
+        "center": [
+          266.7,
+          260,
+          -22.5
+        ],
+        "regions": [
+          {
+            "x": [
+              150,
+              500
+            ],
+            "y": [
+              235,
+              300
+            ]
+          }
+        ]
+      }
+    },
+    "rope": [
+      0,
+      1.6,
+      7.2
+    ],
+    "credit": {
+      "title": "Bell Boeing V-22 Osprey Military Helicopter",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7"
+    },
+    "tris": 11686,
+    "bytes": 717536
+  },
+  "t90": {
+    "file": "assets/props/t90.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": 6.9,
+    "bounds": {
+      "min": [
+        -80.771,
+        2.339,
+        -31.049
+      ],
+      "max": [
+        111.428,
+        58.681,
+        43.336
+      ]
+    },
+    "tint": {},
+    "parts": {
+      "gun": {
+        "axis": "x",
+        "parent": "turret",
+        "center": [
+          22,
+          34.7,
+          6.1
+        ],
+        "regions": [
+          {
+            "x": [
+              22,
+              120
+            ],
+            "y": [
+              31.8,
+              37.6
+            ],
+            "z": [
+              3.4,
+              8.8
+            ]
+          }
+        ]
+      },
+      "turret": {
+        "axis": "y",
+        "center": [
+          -12.5,
+          34,
+          6
+        ],
+        "regions": [
+          {
+            "node": "Object_6"
+          },
+          {
+            "x": [
+              -48,
+              22
+            ],
+            "y": [
+              36,
+              70
+            ],
+            "z": [
+              -26,
+              36.5
+            ]
+          }
+        ]
+      }
+    },
+    "points": {
+      "muzzle": [
+        111.4,
+        34.7,
+        6.1
+      ],
+      "coax": [
+        66,
+        36,
+        9
+      ],
+      "sight": [
+        -18,
+        61,
+        18
+      ]
+    },
+    "lengthRegion": {
+      "x": [
+        -82,
+        61
+      ]
+    },
+    "credit": {
+      "title": "Uralvagonzavod T-90AM Main Battle Tank",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884"
+    },
+    "tris": 29777,
+    "bytes": 1981704
+  },
+  "kiev": {
+    "file": "assets/props/kiev.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 273,
+    "bounds": {
+      "min": [
+        -0.326,
+        -0.171,
+        -1.969
+      ],
+      "max": [
+        0.618,
+        0.776,
+        2.026
+      ]
+    },
+    "tint": {},
+    "draft": 9,
+    "credit": {
+      "title": "KIEV CLASS AIRCRAFT CARRIER",
+      "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/kiev-class-aircraft-carrier-f854eda1eab54a40aae8628e6456ae78"
+    },
+    "tris": 28802,
+    "bytes": 2036896
+  },
+  "tigr": {
+    "file": "assets/props/tigr.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 5.7,
+    "bounds": {
+      "min": [
+        -139.938,
+        -2.382,
+        -152.262
+      ],
+      "max": [
+        -18.308,
+        176.887,
+        140.594
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "Russian GAZ TIGR",
+      "author": "42manako (https://sketchfab.com/42manako)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/russian-gaz-tigr-05422a53305843828f8150e37a645fe9"
+    },
+    "tris": 58583,
+    "bytes": 1711412
+  },
+  "kamaz": {
+    "file": "assets/props/kamaz.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 7.4,
+    "bounds": {
+      "min": [
+        -0.266,
+        -0.214,
+        -1.019
+      ],
+      "max": [
+        0.266,
+        0.363,
+        0.414
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "KAMAZ - 43501 КамАЗ - 43501",
+      "author": "EREMA_GEP (https://sketchfab.com/EREMA_GEP)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/kamaz-43501-43501-2dcdf63b539343a8b06d1fdd04644896"
+    },
+    "tris": 45040,
+    "bytes": 1293664
+  },
+  "b25": {
+    "file": "assets/props/b25.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 16.1,
+    "bounds": {
+      "min": [
+        -4.911,
+        10.352,
+        12.926
+      ],
+      "max": [
+        9.725,
+        13.852,
+        25.507
+      ]
+    },
+    "tint": {},
+    "credit": {
+      "title": "U.S. Navy Aircraft Carrier USS Hornet(CV-8)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/us-navy-aircraft-carrier-uss-hornetcv-8-858bbf73170b47ccb26407ee86d7fa81"
+    },
+    "tris": 9121,
+    "bytes": 1251828
+  },
+  "z57": {
+    "file": "assets/props/z57.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 125,
+    "bounds": {
+      "min": [
+        -1.561,
+        -3.285,
+        -60.267
+      ],
+      "max": [
+        6.844,
+        19.551,
+        28.801
+      ]
+    },
+    "tint": {},
+    "draft": 4.5,
+    "credit": {
+      "title": "German Destroyer Z-57",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/german-destroyer-z-57-31ca57a960a5491e9d6e1f57ec079c4e"
+    },
+    "tris": 66376,
+    "bytes": 3870728
+  },
+  "tacsoldier": {
+    "file": "assets/props/tacsoldier.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.181,
+        -0.49,
+        -0.275
+      ],
+      "max": [
+        0.181,
+        0.49,
+        0.275
+      ]
+    },
+    "tint": {},
+    "height": 1.82,
+    "credit": {
+      "title": "Modern Tactical Soldier",
+      "author": "ItsKrish7 (https://sketchfab.com/f1ec06ea1594482bb780a65d0f9afb)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/modern-tactical-soldier-ab88f581b1ba46f2a0bd33de06040533"
+    },
+    "tris": 15102,
+    "bytes": 870280
+  },
+  "yukikaze": {
+    "file": "assets/props/yukikaze.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 131,
+    "bounds": {
+      "min": [
+        -0.352,
+        -0.294,
+        -3.43
+      ],
+      "max": [
+        0.352,
+        1.526,
+        3.422
+      ]
+    },
+    "tint": {},
+    "draft": 4.5,
+    "credit": {
+      "title": "Japan Destroyer Yukikaze(JMSDF/雪風)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/japan-destroyer-yukikazejmsdf-30f5637dd03b4341adc378903bbf6d44"
+    },
+    "tris": 96447,
+    "bytes": 5675976
+  },
+  "hornet": {
+    "file": "assets/props/hornet.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 247,
+    "bounds": {
+      "min": [
+        -18.14,
+        -5.793,
+        -67.65
+      ],
+      "max": [
+        8.676,
+        30.47,
+        100.424
+      ]
+    },
+    "tint": {},
+    "draft": 8,
+    "credit": {
+      "title": "U.S. Navy Aircraft Carrier USS Hornet(CV-8)",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/us-navy-aircraft-carrier-uss-hornetcv-8-858bbf73170b47ccb26407ee86d7fa81"
+    },
+    "tris": 144859,
+    "bytes": 8010912
+  },
+  "boelcke": {
+    "file": "assets/props/boelcke.glb",
+    "kind": "vehicle3",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": 290,
+    "bounds": {
+      "min": [
+        -16.911,
+        -14.787,
+        -86.863
+      ],
+      "max": [
+        21.305,
+        23.715,
+        104.141
+      ]
+    },
+    "tint": {},
+    "draft": 9,
+    "credit": {
+      "title": "German Super Aircraft Carrier - Oswald Boelcke",
+      "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/german-super-aircraft-carrier-oswald-boelcke-1514bb7508cd4a0fbe45cb33e4426636"
+    },
+    "tris": 143772,
+    "bytes": 8250488
+  }
+}

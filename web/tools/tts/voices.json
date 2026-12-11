@@ -1,0 +1,93 @@
+{
+  "_doc": "Trendyol-TTS konuşmacıları (voiceClips.js → speakerKey). description: VoxCPM2 ses tasarımı (metnin başına parantez içinde eklenir); her konuşmacının ilk satırı kendi sesinin örneği olur, sonraki satırlar o örnekle klonlanır ki ses hep aynı kalsın. seed: tekrar üretimde aynı ses.",
+  "model": "Trendyol/Trendyol-TTS",
+  "cfg": 2.0,
+  "steps": 16,
+  "speakers": {
+    "op-demir": {
+      "label": "Kerem Demir",
+      "description": "Otuzlu yaşlarda erkek asker, kalın ve kararlı ses, sakin ama sert, askerî telsiz konuşması",
+      "seed": 1000
+    },
+    "op-kaya": {
+      "label": "Emre Kaya",
+      "description": "Yirmili yaşlarda erkek sıhhiyeci, açık tonlu, hızlı ve dikkatli konuşan ses",
+      "seed": 1001
+    },
+    "op-yildiz": {
+      "label": "Mert Yıldız",
+      "description": "Kırklı yaşlarda iri yapılı erkek makineli tüfekçi, çok kalın, boğuk ve ağır ses",
+      "seed": 1002
+    },
+    "op-tekin": {
+      "label": "Okan Tekin",
+      "description": "Otuzlu yaşlarda erkek takım lideri, net, güven veren, orta kalınlıkta ses",
+      "seed": 1003
+    },
+    "op-ucar": {
+      "label": "Serkan Uçar",
+      "description": "Otuzlu yaşlarda erkek keskin nişancı, alçak sesli, ağır ve soğukkanlı konuşma",
+      "seed": 1004
+    },
+    "op-aydin": {
+      "label": "Deniz Aydın",
+      "description": "Yirmili yaşlarda erkek istihkâmcı, enerjik, biraz tiz ve hızlı konuşan ses",
+      "seed": 1005
+    },
+    "op-sezer": {
+      "label": "Hakan Sezer",
+      "description": "Ellili yaşlarda kıdemli erkek astsubay, çok kalın, yorgun ama otoriter ses",
+      "seed": 1006
+    },
+    "bora-1": {
+      "label": "Barış Aslan",
+      "description": "Otuzlu yaşlarda erkek özel harekât polisi, sert ve kısa konuşan ses",
+      "seed": 1007
+    },
+    "bora-2": {
+      "label": "Cem Toprak",
+      "description": "Yirmili yaşlarda erkek özel harekât polisi, genç, net ve hızlı ses",
+      "seed": 1008
+    },
+    "bora-3": {
+      "label": "Murat Kartal",
+      "description": "Kırklı yaşlarda erkek özel harekât polisi, kalın ve sakin ses",
+      "seed": 1009
+    },
+    "bora-4": {
+      "label": "Tolga Çınar",
+      "description": "Otuzlu yaşlarda erkek özel harekât polisi, hafif boğuk, kararlı ses",
+      "seed": 1010
+    },
+    "bora-5": {
+      "label": "Onur Poyraz",
+      "description": "Yirmili yaşlarda erkek özel harekât polisi, parlak tonlu, heyecanlı ses",
+      "seed": 1011
+    },
+    "bora-6": {
+      "label": "Kaan Yiğit",
+      "description": "Otuzlu yaşlarda erkek özel harekât polisi, orta kalınlıkta, düz ve ciddi ses",
+      "seed": 1012
+    },
+    "hq": {
+      "label": "YUVA (karargâh)",
+      "description": "Ellili yaşlarda erkek komuta merkezi subayı, ağır, resmî ve net, yayın kalitesinde ses",
+      "seed": 1013
+    },
+    "pilot": {
+      "label": "Şahin-2 (pilot)",
+      "description": "Otuzlu yaşlarda erkek helikopter pilotu, rotor gürültüsünde bağıran, hızlı ve kendinden emin ses",
+      "seed": 1014
+    },
+    "enemy": {
+      "label": "Düşman telsizi",
+      "description": "Kırklı yaşlarda erkek, sert ve gergin, aksanlı Türkçe konuşan paralı asker sesi",
+      "seed": 1015
+    },
+    "system": {
+      "label": "Telsiz operatörü",
+      "description": "Kadın telsiz operatörü, sakin, net ve duygusuz anons sesi",
+      "seed": 1016
+    }
+  }
+}
