@@ -5117,7 +5117,12 @@ if (run('p2p')) {
   const C = await openPage('p2p-C', 'low', { name: 'Cem', query: `${q}&oda=${code.replace(' ', '')}` });
   const cIn = await until(A, () => window.__game.p2p.party?.members.length === 3, null, 60000).then(() => true, () => false);
   const cUrl = await C.evaluate(() => location.search);
-  check(cIn && !/oda=/.test(cUrl), `Davet bağlantısıyla gelen katıldı (3 kişi), adres çubuğundan kod silindi`);
+  // Düşerse nedeni görünsün: katılanın oda durumu ve Çevrim içi ekranındaki ileti
+  const cWhy = cIn ? '' : await C.evaluate(() => {
+    const p = window.__game.p2p;
+    return ` [C: ${p.role}/${p.state}, bekleyen "${p.pendingJoin}", oyun ${window.__game.state}, ileti "${document.getElementById('onMsg')?.textContent}"]`;
+  });
+  check(cIn && !/oda=/.test(cUrl), `Davet bağlantısıyla gelen katıldı (3 kişi), adres çubuğundan kod silindi${cWhy}`);
   await C.close();
   const cOut = await until(A, () => window.__game.p2p.party?.members.length === 2, null, 30000).then(() => true, () => false);
   check(cOut, 'Sayfasını kapatan oyuncu odadan düştü (2 kişi)');
