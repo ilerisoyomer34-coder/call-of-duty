@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { MOVEMENT as M, KIT, BALANCE, SIM, ONLINE, SIGHT_VIEW, BLOOD, RECOIL_PUNCH, SEA } from './config.js';
 import { TICK_DT } from '../shared/constants.js';
-import { createPlayerState, resetPlayerState, createInputCmd, stepPlayer, SIM_EV, BTN } from '../shared/sim/movement.js';
+import { createPlayerState, resetPlayerState, createInputCmd, stepPlayer, proneBusy, SIM_EV, BTN } from '../shared/sim/movement.js';
 import { updateInputCmd } from './inputCmd.js';
 import { DEG, clamp, damp, lerp, smoothstep, yawToDir, Spring } from './util.js';
 import { Health } from './health.js';
@@ -54,12 +54,16 @@ export class Player {
     this.netCorr.set(0, 0, 0);
     this.syncRender();
     this.cmd.buttons = 0;
+    this.cmd.prone = false;
     this.yaw = yaw;
     this.pitch = 0;
     this.recoil = { tp: 0, ty: 0, cp: 0, cy: 0, last: -10 };
     this.crouched = false;
     this.crouchT = 0;
     this.crouchToggle = false;
+    this.proneToggle = false; // yüzüstü mandalı (çift çömelme; inputCmd.js)
+    this.crouchTapAt = -10; // son çömelme basışı (gerçek saat, sn): çift basış sayımı
+    this.crawlAcc = 0;
     this.sprinting = false;
     this.sprintToggle = false;
     this.sprintOut = 0;
@@ -121,7 +125,16 @@ export class Player {
     this.syncRender();
     this.yaw = yaw;
     this.crouched = false;
+    this.clearProne();
     this.camY = pos.y + M.eyeStand;
+  }
+
+  // Yüzüstüyü hemen bırak (ışınlanma, araç, yere düşme): geçiş beklenmez
+  clearProne() {
+    this.state.prone = false;
+    this.state.proneT = 0;
+    this.proneToggle = false;
+    this.cmd.prone = false;
   }
 
   get grounded() {
@@ -159,6 +172,16 @@ export class Player {
   set adsT(v) {
     this.state.adsT = v;
   }
+  get prone() {
+    return this.state.prone;
+  }
+  get proneT() {
+    return this.state.proneT;
+  }
+  // Yatış/kalkış ya da hızlı sürünme: silah iner (ateş ve nişan yok)
+  get proneBusy() {
+    return proneBusy(this.state, M);
+  }
   get horizSpeed() {
     return this.state.horizSpeed;
   }
@@ -192,6 +215,24 @@ export class Player {
       cmd.buttons &= ~BTN.CROUCH;
     }
     if (ev & SIM_EV.CROUCH_BLOCKED) this.crouchToggle = true;
+    if (ev & SIM_EV.PRONE) {
+      g.audio.stance('down', this.groundSurface);
+      g.makeNoise(this.pos, M.noiseProne * 2, 'footstep');
+    }
+    if (ev & SIM_EV.UNPRONE) {
+      this.proneToggle = false;
+      cmd.prone = false;
+      // Kalkış çömelik başlar: aç/kapa çömelmede çömelik kalınır, basılı tutmada tuş bırakılınca ayağa
+      g.audio.stance('up', this.groundSurface);
+    }
+    if (ev & SIM_EV.PRONE_BLOCKED) {
+      this.proneToggle = true;
+      cmd.prone = true;
+      if (this.time - (this.blockedMsgAt ?? -10) > 2) {
+        this.blockedMsgAt = this.time;
+        g.events.emit('message', 'KALKAMAZSIN · ÜSTTE ENGEL', 'warn');
+      }
+    }
     if (ev & SIM_EV.JUMP) g.audio.footstep(this.groundSurface, 0.8);
     if (ev & SIM_EV.LAND) {
       const ls = this.state.landSpeed;
@@ -206,11 +247,12 @@ export class Player {
   }
 
   headPos(out = new THREE.Vector3()) {
-    return out.set(this.pos.x, this.pos.y + (this.crouched ? M.eyeCrouch : M.eyeStand), this.pos.z);
+    return out.set(this.pos.x, this.pos.y + (this.prone ? M.eyeProne : this.crouched ? M.eyeCrouch : M.eyeStand), this.pos.z);
   }
 
+  // Yatıkken göğüs yere yakın: düşman alçak siperin ardındaki oyuncuyu göremez, nişanı da oraya alır
   chestPos(out = new THREE.Vector3()) {
-    return out.set(this.pos.x, this.pos.y + (this.crouched ? 0.8 : 1.25), this.pos.z);
+    return out.set(this.pos.x, this.pos.y + (this.prone ? M.proneHeight * 0.5 : this.crouched ? 0.8 : 1.25), this.pos.z);
   }
 
   addRecoil(pitchDeg, yawDeg) {
@@ -333,6 +375,7 @@ export class Player {
     this.usingItem = false;
     this.adsToggle = false;
     this.stopSprint();
+    this.clearProne();
     this.crouched = true;
     // Elde pimi çekilmiş bomba ya da yarım şarjör değişimi kalmasın
     const W = g.weapons;
@@ -563,8 +606,18 @@ export class Player {
       if (this.netCorr.lengthSq() < 1e-8) this.netCorr.set(0, 0, 0);
     }
 
-    // Ayak sesleri
-    if (this.grounded && this.horizSpeed > 0.6) {
+    // Sürünme: hışırtı ve çok az gürültü (ayak sesi yok)
+    if (this.prone) {
+      if (this.grounded && this.horizSpeed > 0.25) {
+        this.crawlAcc += this.horizSpeed * dt;
+        this.stepPhase += this.horizSpeed * dt * (Math.PI / M.stepDistProne) * 2;
+        if (this.crawlAcc >= M.stepDistProne / 2) {
+          this.crawlAcc = 0;
+          g.audio.stance('crawl', this.groundSurface);
+          g.makeNoise(this.pos, M.noiseProne, 'footstep');
+        }
+      }
+    } else if (this.grounded && this.horizSpeed > 0.6) {
       this.stepAcc += this.horizSpeed * dt;
       this.stepPhase += this.horizSpeed * dt * (Math.PI / (this.sprinting ? M.stepDistSprint : this.crouched ? M.stepDistCrouch : M.stepDistWalk)) * 2;
       const len = this.sprinting ? M.stepDistSprint : this.crouched ? M.stepDistCrouch : M.stepDistWalk;
@@ -581,7 +634,7 @@ export class Player {
     yawToDir(this.yaw, _fwd);
     _right.set(-_fwd.z, 0, _fwd.x);
     let leanTarget = 0;
-    if (!this.sprinting) {
+    if (!this.sprinting && this.proneT === 0) {
       if (input.isDown('leanLeft')) leanTarget -= 1;
       if (input.isDown('leanRight')) leanTarget += 1;
     }
@@ -595,7 +648,9 @@ export class Player {
     this.lean = damp(this.lean, leanTarget, 10 * this.armor.speedMult, dt);
 
     // Kamera yüksekliği (merdivenlerde yumuşatılır)
-    const eyeH = lerp(M.eyeStand, M.eyeCrouch, this.crouchT);
+    let eyeH = lerp(M.eyeStand, M.eyeCrouch, this.crouchT);
+    // Yatışta göz yumuşakça iner (proneT doğrusal; smoothstep çöküşü doğal gösterir)
+    if (this.proneT > 0) eyeH = lerp(eyeH, M.eyeProne, smoothstep(this.proneT));
     const targetY = this.renderPos.y + eyeH;
     this.camY = Math.abs(targetY - this.camY) > 1.5 ? targetY : damp(this.camY, targetY, 22, dt);
     // İniş çöküşü yayı
@@ -635,7 +690,8 @@ export class Player {
     if (this.breath <= 0) this.breathTired = true;
     if (this.breathTired && this.breath > 0.6) this.breathTired = false;
     let amp = scoped ? 0.55 : 0;
-    if (this.crouched) amp *= 0.6;
+    if (this.prone) amp *= M.proneSwayMult;
+    else if (this.crouched) amp *= 0.6;
     amp *= 1 + clamp(this.horizSpeed / 2, 0, 2);
     if (wantHold) amp *= 0.06;
     else if (this.breathTired) amp *= 1.8;
@@ -718,17 +774,26 @@ export class Player {
     // Yürüme sallantısı
     let bobY = 0;
     let bobX = 0;
+    let crawlRoll = 0;
     if (S.headBob && this.grounded && this.alive) {
-      const amp = clamp(this.horizSpeed / 6.5, 0, 1) * (1 - a * 0.85);
-      bobY = Math.sin(this.stepPhase * 2) * 0.022 * amp;
-      bobX = Math.cos(this.stepPhase) * 0.015 * amp;
+      if (this.prone) {
+        // Sürünme: dirsek dirsek yana yalpalama, küçük iniş çıkış
+        const amp = clamp(this.horizSpeed / M.proneSpeed, 0, 1) * (1 - a * 0.85);
+        bobY = Math.sin(this.stepPhase * 2) * 0.012 * amp;
+        bobX = Math.sin(this.stepPhase) * 0.03 * amp;
+        crawlRoll = Math.sin(this.stepPhase) * 1.6 * DEG * amp;
+      } else {
+        const amp = clamp(this.horizSpeed / 6.5, 0, 1) * (1 - a * 0.85);
+        bobY = Math.sin(this.stepPhase * 2) * 0.022 * amp;
+        bobX = Math.cos(this.stepPhase) * 0.015 * amp;
+      }
     }
     yawToDir(this.yaw, _fwd);
     _right.set(-_fwd.z, 0, _fwd.x);
     const leanX = this.lean * M.leanOffset;
     const rp = this.renderPos;
     let y = this.camY + bobY + this.landDip;
-    let roll = -this.lean * M.leanRoll * DEG + sr;
+    let roll = -this.lean * M.leanRoll * DEG + sr + crawlRoll;
     if (this.down) roll += REVIVE.downedRollDeg * DEG; // yerde: kamera yere yakın, hafif yan yatık
     if (!this.alive) {
       // Ölüm kamerası: yana devril

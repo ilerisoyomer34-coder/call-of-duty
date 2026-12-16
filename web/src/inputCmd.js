@@ -4,13 +4,46 @@
 import { BTN } from '../shared/sim/movement.js';
 import { QUANT } from '../shared/constants.js';
 import { quantize } from './util.js';
+import { MOVEMENT as M } from './config.js';
+
+// Gerçek saat (sn): çift basış süresi oyun saatinin yavaşlamasından (komut çarkı, telsiz) etkilenmesin
+const nowSec = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+
+// Çömelme tuşu → çömelme / yüzüstü (kullanıcı isteği: çömelmeye iki kez basınca yere yatıp sürünsün).
+// İki basış proneDoubleTapSec içindeyse yatar; yatıkken tek basış çömelmeye kalkar (zıplama da kalkar).
+// Aç/kapa ve basılı tutma kiplerinde aynı; dokunmatik ÇÖMEL ve gamepad de pressed('crouch') verir.
+// Çevrim içinde yok: komutta yüzüstü biti yok (sunucu bilmez), mandal hep kapalı
+export function updateStance(input, S, P, online, now = nowSec()) {
+  const pressed = input.pressed('crouch') || input.pressed('prone');
+  if (online) {
+    P.proneToggle = false;
+  } else if (pressed) {
+    if (P.proneToggle) {
+      // Yatıktan çömelmeye
+      P.proneToggle = false;
+      P.crouchToggle = true;
+      P.crouchTapAt = -10;
+      return;
+    }
+    if (input.pressed('prone') || now - P.crouchTapAt <= M.proneDoubleTapSec) {
+      P.proneToggle = true;
+      P.crouchToggle = true;
+      P.crouchTapAt = -10; // üçüncü basış yeni bir çift sayılmasın
+      return;
+    }
+    P.crouchTapAt = now;
+  }
+  if (S.crouchMode === 'toggle') {
+    if (pressed) P.crouchToggle = !P.crouchToggle;
+  } else P.crouchToggle = input.isDown('crouch');
+}
 
 export function updateInputCmd(cmd, input, S, P) {
   const mv = input.move();
   const moving = Math.abs(mv.x) + Math.abs(mv.y) > 0.1;
-  if (S.crouchMode === 'toggle') {
-    if (input.pressed('crouch')) P.crouchToggle = !P.crouchToggle;
-  } else P.crouchToggle = input.isDown('crouch');
+  const online = !!P.game?.net;
+  updateStance(input, S, P, online);
+  cmd.prone = !online && !!P.proneToggle;
   let sprintIn;
   if (S.sprintMode === 'toggle') {
     if (input.pressed('sprint')) P.sprintToggle = !P.sprintToggle;

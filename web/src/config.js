@@ -30,6 +30,25 @@ export const MOVEMENT = {
   stepDistWalk: 1.9,
   stepDistSprint: 2.5,
   stepDistCrouch: 1.4,
+  // Yüzüstü / sürünme (kullanıcı isteği: çömelmeye iki kez basınca yere yatıp sürünsün). Yalnız tek oyunculu:
+  // çevrim içi komutta bit yok (16 bitin hepsi dolu), istemci prone göndermez
+  proneHeight: 0.62, // çarpışma silindiri: yatarken alçak siperin ardında görünmez
+  eyeProne: 0.42,
+  proneSpeed: 0.95, // sürünme hızı (m/s)
+  proneDownTime: 0.55, // yere yatış süresi (sn; bu sürede neredeyse kıpırdanmaz, nişan/ateş yok)
+  proneUpTime: 0.6, // yerden kalkış süresi
+  proneShiftMult: 0.2, // yatış/kalkış sırasında hız çarpanı
+  proneAdsSpeed: 0.3, // yatıkken nişandayken kayma hızı (ateş kilidinin altında)
+  proneSprintBelow: 0.3, // kalkarken koşu bu orana inince başlayabilir
+  proneDoubleTapSec: 0.38, // iki çömelme basışı arası en çok bu kadar olursa yüzüstü
+  proneFireMaxSpeed: 0.35, // sürünürken (bu hızın üstünde) silah iner, ateş/nişan yok
+  proneSpreadMult: 0.55, // kalçadan sapma çarpanı (çömelmenin üstüne)
+  proneRecoilMult: 0.7, // dikey geri tepme çarpanı
+  proneSwayMult: 0.4, // dürbün nefes salınımı çarpanı (çömelme 0,6)
+  proneSpotMult: 0.45, // düşmanın fark etme hızı (çömelmenin üstüne)
+  proneAimErrMult: 1.3, // düşman nişan hatası
+  noiseProne: 0.8,
+  stepDistProne: 0.9,
 };
 
 // Çevrim içi (çok oyunculu S2–S3). serverUrl boşsa çevrim içi kapalı ("Sunucu henüz kurulmadı"); VPS kurulunca

@@ -304,6 +304,13 @@ body.touch #throwBackHint { display: none !important; }
 #health.low .bar i { background: var(--red); }
 /* Zırh: can çubuğunun üstünde çelik mavisi ikinci katman; isabette kısa parlama, kask simgesi doluluğa göre */
 #health .ar { margin-bottom: 8px; }
+/* Duruş simgesi (ayakta / çömelik / yüzüstü): çift çömelme yere yatırır, oyuncu hangi duruşta olduğunu görsün */
+#health .stance { margin-left: auto; margin-right: 10px; align-self: center; width: 30px; height: 22px; opacity: .55; transition: opacity .2s; }
+#health .stance svg { width: 100%; height: 100%; fill: var(--sand); }
+#health .stance g { display: none; }
+#health .stance[data-st="stand"] .sStand, #health .stance[data-st="crouch"] .sCrouch, #health .stance[data-st="prone"] .sProne { display: inline; }
+#health .stance[data-st="crouch"], #health .stance[data-st="prone"] { opacity: .95; }
+#health .stance[data-st="prone"] svg { fill: var(--amber); }
 #health .ar .val { font-size: 20px; color: var(--steel); }
 #health .ar .bar { height: 5px; margin-top: 5px; }
 #health .ar .bar i { background: var(--steel); transition: width .12s; }
@@ -1709,7 +1716,7 @@ body.touch #squad { display: none; }
         <div class="row"><span class="lbl">ZIRH</span><span class="helm" id="helmIcon" hidden><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 14 C2 6 7 1 12 1 C17 1 22 6 22 14 L22 16 L2 16 Z"/><rect x="0" y="14" width="24" height="3" rx="1"/></svg></span><span class="val" id="arVal">0</span></div>
         <div class="bar"><i id="arBar"></i></div>
       </div>
-      <div class="row"><span class="lbl">SAĞLIK</span><span class="val" id="hpVal">100</span></div><div class="bar"><i id="hpBar"></i></div>
+      <div class="row"><span class="lbl">SAĞLIK</span><span class="stance" id="stance" data-st="stand" aria-label="Duruş: ayakta"><svg viewBox="0 0 32 24" aria-hidden="true"><g class="sStand"><circle cx="16" cy="3.2" r="2.4"/><path d="M13.6 6.6h4.8l.9 7.2h-1.6l-.6 9.4h-2.2l-.6-9.4h-1.6z"/></g><g class="sCrouch"><circle cx="15" cy="7.6" r="2.4"/><path d="M12.8 11h4.6l3 4.6-1.2 7.6h-2l.6-6.2-3.2-.4-2.4 6.6h-2.2l2.4-7.8z"/></g><g class="sProne"><circle cx="27" cy="18.4" r="2.3"/><path d="M3 20.6l6-1.8h14.4l1.6 1.6v1.8H9.6l-6.2.6z"/></g></svg></span><span class="val" id="hpVal">100</span></div><div class="bar"><i id="hpBar"></i></div>
     </div>
     <div id="visor" hidden></div>
     <div id="ammo" class="panel"><div class="w" id="wName"></div><div class="m" id="wMode"></div><div class="n"><span class="mag" id="aMag">30</span><span class="res" id="aRes">/ 150</span></div><div class="g" id="nades"></div><div id="slots"></div><div id="kit" hidden></div></div>

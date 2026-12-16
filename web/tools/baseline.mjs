@@ -40,7 +40,10 @@ if (process.argv.includes('--md')) {
 // Bıçak ve el bombası silah değil; roketatar tek atımlık (atış hızı ölçümü anlamsız) ama saçılması ölçülür
 const weaponIds = Object.keys(WEAPONS).filter((id) => WEAPONS[id].category !== 'melee' && id !== 'knife');
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// Paketin beklediği tarayıcı kurulu değilse ortamın hazır Chromium'u (duman testiyle aynı kural)
+const fallbackChromium = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
+const executablePath = !existsSync(chromium.executablePath()) && existsSync(fallbackChromium) ? fallbackChromium : undefined;
+const browser = await chromium.launch({ executablePath, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 await page.addInitScript(() => {
   // Ölçüm tekrarlanabilir olsun: Math.random tohumlu (mulberry32)

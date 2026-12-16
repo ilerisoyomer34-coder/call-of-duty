@@ -3,7 +3,7 @@
 // Algı: görme (açı, mesafe, görüş hattı, duruş), duyma (silah/adım), hasar.
 // Adil isabet: mesafe, oyuncu hızı, ilk atış ıskası, zorluk; saldırı jetonu sistemiyle aynı anda sınırlı sayıda düşman ateş eder.
 import * as THREE from 'three';
-import { ENEMY_TYPES, ENEMY_WEAPONS, AI, SCORE, SOLDIER_ANIM, ALLY, HMG, BLOOD, ROBOT, TANK, WEAPONS } from './config.js';
+import { ENEMY_TYPES, ENEMY_WEAPONS, AI, MOVEMENT, SCORE, SOLDIER_ANIM, ALLY, HMG, BLOOD, ROBOT, TANK, WEAPONS } from './config.js';
 import { applyRadialDamage } from './grenades.js';
 import { createSoldier } from './soldier.js';
 import { createRobot } from './robot.js';
@@ -429,6 +429,7 @@ export class Enemy {
         const df = Math.pow(clamp(1 - dist / range, 0, 1), 0.6);
         let rate = 1.5 * D.awarenessRate * (0.25 + df * 2.2);
         if (foe.crouched) rate *= 0.5;
+        if (foe.prone) rate *= MOVEMENT.proneSpotMult; // yere yatan zor fark edilir
         const sp = foe.horizSpeed;
         if (foe.sprinting) rate *= 1.8;
         else if (sp > 1) rate *= 1.25;
@@ -1193,6 +1194,7 @@ export class Enemy {
     let err = this.T.aimBase * D.aimMult * (0.55 + dist / 32);
     err *= 1 + clamp(F.horizSpeed / 4.5, 0, 1.5) * 0.9;
     if (F.crouched) err *= 1.15;
+    if (F.prone) err *= MOVEMENT.proneAimErrMult;
     if (!F.grounded) err *= 1.3;
     const windup = Math.max(0, 1 - this.visibleT / AI.acquireWindup);
     err += AI.firstShotsMissBonus * windup * D.aimMult;

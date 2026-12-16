@@ -632,6 +632,16 @@ export class Viewmodel {
     this.interactT = damp(this.interactT || 0, P.interacting || P.usingItem ? 1 : 0, 10, dt);
     _p.y -= this.interactT * 0.14;
     rx -= this.interactT * 0.6;
+    // Yere yatarken/kalkarken ve sürünürken silah iner, yana yatar; dirsek adımlarıyla yalpalar
+    this.crawlT = damp(this.crawlT || 0, P.proneBusy ? 1 : 0, 8, dt);
+    if (this.crawlT > 0.001) {
+      const c = this.crawlT;
+      const cph = P.stepPhase;
+      _p.y -= c * 0.11;
+      _p.x += c * 0.025 + Math.sin(cph) * 0.02 * c;
+      rx -= c * 0.45;
+      rz += c * 0.45 + Math.sin(cph) * 0.08 * c;
+    }
 
     // Sol el hedefi (varsayılan: tutamak); sağ el sürgü çekerken sürgü koluna gider
     let leftOverride = null;

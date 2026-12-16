@@ -2,6 +2,7 @@
 // İstemci (src/weapons.js) ve sunucu aynı kuralları uygular. Görsel, ses, iz ve hasar uygulaması çağıranda kalır.
 // Rastgelelik yalnız verilen Rng'den: sunucuda tohum hash(serverSecret, matchId, playerId, seq) ("nospread" önlemi).
 import { DEG, clamp } from './math.js';
+import { MOVEMENT } from '../../src/config.js';
 import { inCone } from './rng.js';
 
 // Ardışık atış sayılmaz (desen başa döner): son atıştan bu kadar sonra
@@ -35,6 +36,8 @@ export function spreadDeg(s, bloom, p) {
   const speed = p.horizSpeed;
   let mult = 1;
   if (p.crouched) mult *= s.crouchMult;
+  // Yüzüstü (yalnız tek oyunculu): çömelmenin üstüne, yere dayalı silah
+  if (p.prone) mult *= MOVEMENT.proneSpreadMult;
   mult *= 1 + clamp(speed / 4, 0, 1.4) * (s.moveMult - 1);
   if (!p.grounded) mult *= s.airMult;
   const hipSpread = (base + bloom) * mult;
@@ -104,7 +107,7 @@ export function addBloom(w, d) {
  * Desen bitince son dört adım döner (uzun spreyde aynı salınım).
  * @returns {[number, number]} [pitch, yaw] — out dizisine yazılır
  */
-export function recoilKick(d, shotIndex, ads, crouched, rng, out = [0, 0]) {
+export function recoilKick(d, shotIndex, ads, crouched, rng, out = [0, 0], prone = false) {
   const pat = d.recoil.pattern;
   const idx = shotIndex < pat.length ? shotIndex : pat.length - 4 + (shotIndex % 4);
   const [rx, ry] = pat[Math.max(0, idx)];
@@ -113,7 +116,7 @@ export function recoilKick(d, shotIndex, ads, crouched, rng, out = [0, 0]) {
   // Sıra önemli (tekrar oynatmada aynı dizi): önce dikey, sonra yatay rastgele pay
   const rp = rng.range(-rnd, rnd);
   const ry2 = rng.range(-rnd, rnd);
-  out[0] = (ry + rp * 0.5) * rm * (crouched ? 0.85 : 1);
+  out[0] = (ry + rp * 0.5) * rm * (crouched ? 0.85 : 1) * (prone ? MOVEMENT.proneRecoilMult : 1);
   out[1] = (rx + ry2) * rm;
   return out;
 }

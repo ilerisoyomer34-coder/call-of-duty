@@ -38,6 +38,9 @@ export const SIM_EV = {
   SPRINT_STOP: 8, // koşu bitti (aç/kapa koşu sıfırlanır)
   UNCROUCH: 16, // koşu ya da zıplama çömelmeyi bitirdi (aç/kapa çömelme sıfırlanır)
   CROUCH_BLOCKED: 32, // üstte engel: kalkamadı (aç/kapa çömelme açık kalır)
+  PRONE: 64, // yere yattı (ses)
+  UNPRONE: 128, // kalktı (koşu/zıplama ya da istek; istemcinin yüzüstü mandalı sıfırlanır)
+  PRONE_BLOCKED: 256, // üstte engel: yerden kalkamadı (mandal açık kalır)
 };
 
 // Hareket durumunu etkileyen dış değerler (silah, zırh, eylem). Sahibi her tick'ten önce doldurur;
@@ -69,10 +72,11 @@ export function applyCmdMods(md, buttons, d) {
   return md;
 }
 
-/** @typedef {{ seq: number, moveX: number, moveY: number, yaw: number, pitch: number, buttons: number }} InputCmd */
+/** @typedef {{ seq: number, moveX: number, moveY: number, yaw: number, pitch: number, buttons: number, prone?: boolean }} InputCmd */
 
+// prone ağa yazılmaz (kodlayıcı yalnız yukarıdaki alanları taşır): sunucuda hep yok sayılır
 export function createInputCmd() {
-  return { seq: 0, moveX: 0, moveY: 0, yaw: 0, pitch: 0, buttons: 0 };
+  return { seq: 0, moveX: 0, moveY: 0, yaw: 0, pitch: 0, buttons: 0, prone: false };
 }
 
 // Oyuncu durumu. pos/vel verilirse onlar kullanılır (istemcide THREE.Vector3; dışarıdaki referanslar korunur).
@@ -90,6 +94,8 @@ export function createPlayerState(M = MOVEMENT, pos = null, vel = null) {
     landSpeed: 0,
     crouched: false,
     crouchT: 0,
+    prone: false,
+    proneT: 0, // 0 ayakta/çömelik … 1 tam yatık (yatış/kalkış süresince doğrusal)
     sprinting: false,
     sprintOut: 0,
     adsT: 0,
@@ -109,6 +115,8 @@ export function resetPlayerState(s, M = MOVEMENT) {
   s.landSpeed = 0;
   s.crouched = false;
   s.crouchT = 0;
+  s.prone = false;
+  s.proneT = 0;
   s.sprinting = false;
   s.sprintOut = 0;
   s.adsT = 0;
@@ -126,8 +134,18 @@ export function clonePlayerState(s, out = null) {
   o.vel.x = s.vel.x;
   o.vel.y = s.vel.y;
   o.vel.z = s.vel.z;
-  for (const k of ['yaw', 'pitch', 'radius', 'height', 'gravity', 'grounded', 'hitWall', 'landSpeed', 'crouched', 'crouchT', 'sprinting', 'sprintOut', 'adsT', 'horizSpeed', 'groundSurface', 'buttons']) o[k] = s[k];
+  for (const k of ['yaw', 'pitch', 'radius', 'height', 'gravity', 'grounded', 'hitWall', 'landSpeed', 'crouched', 'crouchT', 'prone', 'proneT', 'sprinting', 'sprintOut', 'adsT', 'horizSpeed', 'groundSurface', 'buttons']) o[k] = s[k];
   return o;
+}
+
+// Yere yatıyor ya da yerden kalkıyor (ara durum): nişan ve ateş yok
+export function proneTransition(s) {
+  return s.proneT > 0 && s.proneT < 1;
+}
+
+// Silah kullanılamaz: yatış/kalkış ya da hızlı sürünme (silah iner). Silah ve görünüm modeli aynı kuralı okur
+export function proneBusy(s, M = MOVEMENT) {
+  return proneTransition(s) || (s.prone && s.horizSpeed > M.proneFireMaxSpeed);
 }
 
 // Koşu biter: kısa süre ateş edilemez (sprintOut). Silah ateşi ve etkileşim de bunu çağırır.
@@ -145,6 +163,7 @@ export function quantizePlayerState(s) {
   s.vel.y = quantize(s.vel.y, QUANT.vel);
   s.vel.z = quantize(s.vel.z, QUANT.vel);
   s.crouchT = quantize(s.crouchT, QUANT.frac);
+  s.proneT = quantize(s.proneT, QUANT.frac);
   s.adsT = quantize(s.adsT, QUANT.frac);
 }
 
@@ -168,10 +187,38 @@ export function stepPlayer(s, cmd, world, dt, M = MOVEMENT, quant = true) {
   s.pitch = cmd.pitch;
   const moving = Math.abs(mx) + Math.abs(my) > 0.1;
 
-  // --- Duruş: koşu, nişan, çömelme ---
+  // --- Duruş: koşu, nişan, çömelme, yüzüstü ---
   let wantCrouch = (b & BTN.CROUCH) !== 0;
   let wantSprint = (b & BTN.SPRINT) !== 0 && my > 0.35 && s.grounded && !md.sprintBlocked && !md.noSprint;
-  const wantAds = (b & BTN.ADS) !== 0 && md.adsAllowed;
+  let jump = (b & BTN.JUMP) !== 0;
+  // Yüzüstü (yalnız tek oyunculu, cmd.prone). Yatıkken koşuya basmak ya da zıplamak kalkmaktır (CoD gibi);
+  // koşu basılı tutulurken yatılırsa kenar olmadığından hemen kalkılmaz
+  let wantProne = cmd.prone === true;
+  if (s.prone || s.proneT > 0) {
+    const sprintPressed = (b & BTN.SPRINT) !== 0 && (s.buttons & BTN.SPRINT) === 0;
+    if (s.prone && (sprintPressed || jump)) {
+      wantProne = false;
+      ev |= SIM_EV.UNPRONE;
+    }
+    jump = false;
+    // Kalkış bitmeden koşu yok
+    if (s.prone || s.proneT > M.proneSprintBelow) wantSprint = false;
+  } else if (wantProne) wantSprint = false;
+  if (wantProne !== s.prone) {
+    if (wantProne) {
+      // Havadayken yatılmaz: istek mandalda kalır, inince yatar
+      if (s.grounded) {
+        s.prone = true;
+        ev |= SIM_EV.PRONE;
+      }
+    } else if (world.canStand(s.pos, M.radius, M.proneHeight, M.crouchHeight)) {
+      // Yerden önce çömelmeye kalkılır; ayağa kalkmak aşağıdaki çömelme kuralına kalır (üstte engel varsa çömelik)
+      s.prone = false;
+      s.crouched = true;
+      ev |= SIM_EV.UNPRONE;
+    } else ev |= SIM_EV.PRONE_BLOCKED;
+  }
+  const wantAds = (b & BTN.ADS) !== 0 && md.adsAllowed && !proneTransition(s);
   // Basış kenarı düğmenin kendisinden (nişan sonradan izinli hâle gelirse koşu kesilmez)
   const adsPressed = wantAds && (s.buttons & BTN.ADS) === 0;
   // Nişana basmak koşuyu keser; nişan basılıyken koşu başlamaz (koşarken basılı tutulan nişan koşuyu kesmez)
@@ -196,13 +243,20 @@ export function stepPlayer(s, cmd, world, dt, M = MOVEMENT, quant = true) {
   }
   if (s.sprintOut > 0) s.sprintOut -= dt;
 
-  if (wantCrouch !== s.crouched) {
+  // Yatıkken çömelme düğmesi duruşu değiştirmez (mandal istemcide; kalkınca çömelme kuralı işler)
+  if (s.prone) s.crouched = true;
+  else if (wantCrouch !== s.crouched) {
     if (wantCrouch) s.crouched = true;
     else if (world.canStand(s.pos, M.radius, M.crouchHeight, M.standHeight)) s.crouched = false;
     else ev |= SIM_EV.CROUCH_BLOCKED;
   }
   s.crouchT = damp(s.crouchT, s.crouched ? 1 : 0, 12, dt);
   s.height = lerp(M.standHeight, M.crouchHeight, s.crouchT);
+  // Yatış/kalkış doğrusal ve süreli (sönümlü olsa kalkış sonsuza yaklaşır, ateş kilidi geç açılırdı)
+  if (s.prone ? s.proneT < 1 : s.proneT > 0) {
+    s.proneT = s.prone ? Math.min(1, s.proneT + dt / M.proneDownTime) : Math.max(0, s.proneT - dt / M.proneUpTime);
+  }
+  if (s.proneT > 0) s.height = lerp(s.height, M.proneHeight, s.proneT);
 
   const adsTarget = wantAds && !s.sprinting ? 1 : 0;
   // Zırhın hız cezası nişan alma süresine de işler
@@ -223,6 +277,11 @@ export function stepPlayer(s, cmd, world, dt, M = MOVEMENT, quant = true) {
   }
   let maxSpeed = s.sprinting ? M.sprintSpeed : s.crouched ? M.crouchSpeed : M.walkSpeed;
   maxSpeed *= lerp(md.mobility, md.adsMoveMult, s.adsT);
+  if (s.proneT > 0) {
+    // Sürünme silahtan bağımsız; nişandayken yalnız dirsek üstünde kayılır (ateş kilidinin altında kalır)
+    maxSpeed = lerp(maxSpeed, lerp(M.proneSpeed, M.proneAdsSpeed, s.adsT), s.proneT);
+    if (proneTransition(s)) maxSpeed *= M.proneShiftMult; // yatarken/kalkarken neredeyse yerinde
+  }
   maxSpeed *= md.armorSpeed; // zırhın hız cezası (belge §4.7)
   maxSpeed *= md.actionMult;
   const v = s.vel;
@@ -237,7 +296,7 @@ export function stepPlayer(s, cmd, world, dt, M = MOVEMENT, quant = true) {
     }
     v.x += dx;
     v.z += dz;
-    if (b & BTN.JUMP) {
+    if (jump) {
       if (s.crouched) {
         if (world.canStand(s.pos, M.radius, M.crouchHeight, M.standHeight)) {
           s.crouched = false;

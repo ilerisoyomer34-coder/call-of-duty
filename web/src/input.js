@@ -8,6 +8,8 @@ export const BINDINGS = {
   right: ['KeyD', 'ArrowRight'],
   jump: ['Space'],
   crouch: ['KeyC', 'ControlLeft'],
+  // Doğrudan yüzüstü (isteğe bağlı tuş; varsayılan yok: çömelmeye iki kez basmak yatırır)
+  prone: [],
   sprint: ['ShiftLeft', 'ShiftRight'],
   fire: ['Mouse0'],
   ads: ['Mouse2'],
@@ -92,7 +94,7 @@ export function applyBindingOverrides(over) {
 }
 
 export const ACTION_LABELS = {
-  forward: 'İleri', back: 'Geri', left: 'Sol', right: 'Sağ', jump: 'Zıpla', crouch: 'Çömel',
+  forward: 'İleri', back: 'Geri', left: 'Sol', right: 'Sağ', jump: 'Zıpla', crouch: 'Çömel (iki kez bas: yere yat / sürün)', prone: 'Yere yat / kalk',
   sprint: 'Koş', fire: 'Ateş', ads: 'Nişan al', reload: 'Şarjör değiştir', interact: 'Etkileşim',
   grenade: 'El bombası (basılı tut: pişir, bırak: at; dibindeki düşman bombasını geri atar)', throwCancel: 'Bombayı iptal et (cebe koy)', melee: 'Hızlı bıçak', fireMode: 'Atış modu', leanLeft: 'Sola eğil', leanRight: 'Sağa eğil',
   weapon1: 'Ana silah (poligonda 1–9)', weapon2: 'Yan silah', weapon3: 'Bıçağı eline al', swapWeapon: 'Son silah', pause: 'Duraklat',

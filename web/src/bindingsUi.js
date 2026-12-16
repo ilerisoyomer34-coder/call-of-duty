@@ -6,7 +6,7 @@ import { BINDINGS, DEFAULT_BINDINGS, ACTION_LABELS, keyName, applyBindingOverrid
 import { saveSettings } from './settings.js';
 
 export const BINDING_GROUPS = [
-  ['Hareket', ['forward', 'back', 'left', 'right', 'sprint', 'crouch', 'jump', 'leanLeft', 'leanRight']],
+  ['Hareket', ['forward', 'back', 'left', 'right', 'sprint', 'crouch', 'prone', 'jump', 'leanLeft', 'leanRight']],
   ['Savaş', ['fire', 'ads', 'reload', 'fireMode', 'grenade', 'throwCancel', 'melee', 'interact', 'weapon1', 'weapon2', 'weapon3', 'swapWeapon', 'useItem1', 'useItem2', 'holdBreath', 'tracker', 'scoreboard', 'buyMenu', 'streak1', 'streak2', 'streak3', 'pause']],
   ['Tim ve sohbet', ['wheel', 'ping', 'chat', 'chatAll', 'chatTeam', 'voice', 'cmdFollow', 'cmdHold', 'cmdSuppress', 'cmdCover', 'cmdHeal', 'cmdHoldFire', 'cmdFreeFire']],
 ];

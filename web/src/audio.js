@@ -366,6 +366,30 @@ export class Audio {
     }
   }
 
+  // Yüzüstü: yere yatış (göğüs + silahın yere değişi), kalkış ve sürünme hışırtısı (kumaş + zemin)
+  stance(kind, surface = 'sand') {
+    if (!this.ctx || !this.voice(0.3)) return;
+    const t = this.now;
+    const dest = this.out(0);
+    if (kind === 'down') {
+      dest.gain.value = 0.55;
+      this.noiseBurst(dest, t, 0.22, { type: 'bandpass', freq: 1700, q: 0.7, gain: 0.35, attack: 0.04 });
+      this.noiseBurst(dest, t + 0.18, 0.16, { type: 'lowpass', freq: 320, gain: 0.9 });
+      this.tone(dest, t + 0.19, 0.12, { freq: 95, freqEnd: 55, gain: 0.35 });
+      this.noiseBurst(dest, t + 0.24, 0.05, { type: 'bandpass', freq: surface === 'metal' ? 1200 : 2600, q: 4, gain: 0.25 });
+    } else if (kind === 'up') {
+      dest.gain.value = 0.4;
+      this.noiseBurst(dest, t, 0.3, { type: 'bandpass', freq: 1500, freqEnd: 2600, q: 0.6, gain: 0.35, attack: 0.05 });
+      this.noiseBurst(dest, t + 0.05, 0.08, { type: 'lowpass', freq: 300, gain: 0.4 });
+    } else {
+      // Sürünme: uzun, yumuşak hışırtı; kumda daha parlak, betonda daha kuru
+      dest.gain.value = 0.32;
+      const f = surface === 'concrete' ? 1300 : surface === 'metal' ? 900 : 2200;
+      this.noiseBurst(dest, t, 0.34, { type: 'bandpass', freq: f, freqEnd: f * 0.7, q: 0.9, gain: 0.45, attack: 0.08 });
+      this.noiseBurst(dest, t + 0.06, 0.2, { type: 'lowpass', freq: 240, gain: 0.25, attack: 0.04 });
+    }
+  }
+
   // Savaş robotunun adımı: derin gümbürtü ve metal tıkırtı
   robotStep(pos) {
     if (!this.ctx) return;

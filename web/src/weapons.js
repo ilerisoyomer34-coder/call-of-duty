@@ -234,6 +234,8 @@ export class PlayerWeapons {
     // Sürgü çekilirken dürbünden çıkılır; basılı tutulan nişan sürgü bitince kendiliğinden geri gelir
     const B = w.data.bolt;
     if (B && B.unscope && w.boltT >= B.delay) return false;
+    // Yere yatarken/kalkarken ve hızlı sürünürken silah iner
+    if (this.game.player.proneBusy) return false;
     return this.state === 'idle' || this.state === 'reloading' && w.data.reloadType === 'shell';
   }
 
@@ -449,7 +451,7 @@ export class PlayerWeapons {
       P.stopSprint();
     }
     // Pompa ve sürgü çekilirken, döner namlu tam hıza çıkmadan ateş edilmez
-    const blocked = P.sprintOut > 0 || P.sprinting || P.interacting || (w.pumpT >= 0 && w.pumpT < d.pumpDelay + 0.3) || w.boltT >= 0 || (d.spin && w.spin < 1);
+    const blocked = P.sprintOut > 0 || P.sprinting || P.interacting || P.proneBusy || (w.pumpT >= 0 && w.pumpT < d.pumpDelay + 0.3) || w.boltT >= 0 || (d.spin && w.spin < 1);
     if (!held && w.burstLeft === 0) w.cooldown = Math.max(w.cooldown, 0);
 
     if (w.mag <= 0 && !g.cheats.infiniteAmmo) {
@@ -597,7 +599,7 @@ export class PlayerWeapons {
     }
     // Bloom, geri tepme, görsel tepme, ses, ışık
     addBloom(w, d);
-    recoilKick(d, w.shotIndex, ads, P.crouched, this.rng, _kick);
+    recoilKick(d, w.shotIndex, ads, P.crouched, this.rng, _kick, P.prone);
     P.addRecoil(_kick[0], _kick[1]);
     g.viewmodel.onFire(w);
     // Döner makinelide saniyede 30 atış: tek atış sesi ve duman seyreltilir (sürekli ateş sesi audio.minigun)

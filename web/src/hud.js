@@ -24,6 +24,7 @@ const _v = new THREE.Vector3();
 const ALLY_TAG_RANGE = 70; // dost isim etiketinin görüldüğü en uzak mesafe (m)
 
 const MODE_LABEL = { auto: 'OTOMATİK', burst: '3\'LÜ SERİ', semi: 'TEK ATIŞ' };
+const STANCE_LABELS = { stand: 'ayakta', crouch: 'çömelik', prone: 'yüzüstü' };
 const CARD = [
   [0, 'K'], [45, 'KD'], [90, 'D'], [135, 'GD'], [180, 'G'], [225, 'GB'], [270, 'B'], [315, 'KB'],
 ];
@@ -43,7 +44,7 @@ export class HUD {
     this.el = {
       crosshair: $('crosshair'), chT: null, hit: $('hitmarker'), vignette: $('vignette'), dead: $('dead'),
       objNum: $('objNum'), objTitle: $('objTitle'), objDetail: $('objDetail'), objective: $('objective'),
-      hpVal: $('hpVal'), hpBar: $('hpBar'), health: $('health'),
+      hpVal: $('hpVal'), hpBar: $('hpBar'), health: $('health'), stance: $('stance'),
       armorRow: $('armorRow'), arVal: $('arVal'), arBar: $('arBar'), helmIcon: $('helmIcon'), visor: $('visor'),
       wName: $('wName'), wMode: $('wMode'), aMag: $('aMag'), aRes: $('aRes'), ammo: $('ammo'), nades: $('nades'),
       reloadHint: $('reloadHint'), radio: $('radio'), message: $('message'), feed: $('feed'),
@@ -613,6 +614,13 @@ export class HUD {
     this.updateDowned(dt);
     this.layoutColumn(dt);
     this.updateDmgPanel(dt);
+    // Duruş simgesi: DOM'a yalnız değişince yazılır
+    const st = P.prone ? 'prone' : P.crouched ? 'crouch' : 'stand';
+    if (st !== this.stance && this.el.stance) {
+      this.stance = st;
+      this.el.stance.dataset.st = st;
+      this.el.stance.setAttribute('aria-label', `Duruş: ${STANCE_LABELS[st]}`);
+    }
 
     // Dokunmatik NİŞAN aç/kapa çalışır: nişandayken düğme parmak kalksa da yanık kalsın (DOM'a yalnız değişince yaz)
     const adsLatched = g.input.touch.active && P.adsToggle;
