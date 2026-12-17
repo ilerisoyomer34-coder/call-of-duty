@@ -3407,7 +3407,8 @@ console.log('Atış poligonu');
     const kind = r.target ? T.onHit(r.target, 9001) : null;
     T.onShot();
     const hits = T.run.stats.hits;
-    __step(80);
+    // Sıra bitene dek (sonuç kartı resultSec sonra kapanır: fazla adımlanmasın)
+    for (let i = 0; i < 2000 && T.run; i++) T.update(0.05);
     return { count, live, kind, hits, rec: g.save.data.training.basic, result: !document.getElementById('trainResult').hidden, run: !!T.run };
   });
   check(prompt.text.includes('Temel Atış') && prompt.info, `Kurs panosu: etkileşim yazısı ve dersler kartı (${prompt.text})`);
