@@ -233,6 +233,23 @@ export const TREES = {
   shadowDist: 42,
 };
 
+// Durağan Sketchfab eşyaları (staticProps.js; Eğitim Merkezi): ağaçlar gibi uzaklığa göre sadeleşir. Poligon 550 m
+// boyunda, sis 720 m'de bitiyor: doğuya bakınca 96 kum torbası duvarı (5 bin üçgen) ve 835 tel örgü parçası tam
+// ayrıntıyla tek karede 1 milyon üçgen ve 500 çizim çağrısıydı (kullanıcı: "kasıyor")
+export const PROP_DETAIL = {
+  lodDist: 40, // hücrenin en yakın noktası bu kadar uzaksa sade geometri (m)
+  lodHyst: 4,
+  lodMinTris: 300, // bundan az üçgenli parçanın sade kopyası yok (siluet, pano: zaten ucuz)
+  lod: { ratio: 0.12, error: 0.03 }, // sade kopya: üçgen oranı ve göreli hata (meshoptimizer)
+  // Çizim uzaklığı en büyük boyutla orantılı: mermi kutusu 70 m'de, kum torbası duvarı 250 m'de, zırhlı araç sis
+  // sınırına dek. Hedef eşyaları (keep) hiç kaybolmaz: keskin nişancı gongu 285 m'de
+  drawPerMeter: 55,
+  drawMin: 70,
+  keep: ['trSilhouette', 'trBullseye', 'trPopper', 'trGong', 'trPlates', 'trSteelSil', 'trBoard', 'trFrame', 'trDummy'],
+  shadowDist: 70, // bu mesafeden öteki hücre gölge düşürmez (gölge haritası ±48 m, merkezi 20 m önde)
+  shadowFull: 14, // gölge geçişinde bundan uzak hücreler sade geometriyle (gölgede ayrıntı seçilmez)
+};
+
 // Alfa kesmeli yapraklar ve çimen: doku küçük katmanına (uzak, eğik bakış) indikçe saydamlık güçlenir. Çam yaprağı
 // dokusunun ortalama saydamlığı (≈0,22) kesme eşiğine (0,2) çok yakın: küçük katmanlarda bütün kümeler eşiğin altına
 // düşüp yapraklar bir anda kayboluyordu. Katman başına bu oranda güçlenir (Golus, "alpha to coverage" notları)
@@ -2698,6 +2715,11 @@ export const TRAINING = {
   ringSpeed: 343, // ses hızı: çeliğin "dıng"ı mesafeyle gecikir (m/sn)
   civilianTint: 0xe6edf3, // sivil siluet: aynı kâğıt, ışımalı beyaz
   civilianGlow: 0.92,
+  // Kurs donanımı (siluet takımı, manken, levha) bölgesinin merkezinden bu kadar uzakta çizilmez; sürmekte olan kursun
+  // bölgesi hep görünür. Pano daha erken kaybolur (yazısı 110 m'de okunmaz; adı HTML etiketinde 150 m'ye dek)
+  cullDist: 150,
+  signDist: 110,
+  cullHyst: 6,
   signSize: [1.3, 0.9], // kurs panosu (m)
   signY: 1.35, // panonun orta yüksekliği
   boardSize: [4.2, 2.3], // karargâhtaki kroki (m)

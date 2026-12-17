@@ -970,7 +970,28 @@ export class Game {
         warm.updateMatrixWorld(true);
       }
       this.renderer.shadowMap.needsUpdate = true;
-      this.renderFrame();
+      // compileAsync gölge derinliği çeşitlerini derlemez; bu kare derler. Gölge kamerası normalde ±48 m: uzaktaki
+      // eşyanın (Eğitim Merkezi'nde devrilen çelik, manken) derinlik gölgelendiricisi oyuncu yaklaşınca oyunun
+      // ortasında derleniyordu. Bu tek karede gölge bütün haritayı kapsar, uzakta gölgesi kapalı hücreler de girer
+      const cam = this.sun?.shadow.camera;
+      const B = this.world?.bounds;
+      const keep = cam && { left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom, near: cam.near, far: cam.far };
+      if (cam && B) {
+        const ext = Math.max(B.maxx - B.minx, B.maxz - B.minz);
+        Object.assign(cam, { left: -ext, right: ext, top: ext, bottom: -ext, near: -ext, far: ext + keep.far });
+        cam.updateProjectionMatrix();
+      }
+      this.world?.warmShadows(true);
+      try {
+        this.renderFrame();
+      } finally {
+        this.world?.warmShadows(false);
+        if (keep) {
+          Object.assign(cam, keep);
+          cam.updateProjectionMatrix();
+          this.renderer.shadowMap.needsUpdate = true;
+        }
+      }
     } catch (err) {
       warnOnce('warmframe', `Isınma karesi atlandı (${err.message})`);
     }

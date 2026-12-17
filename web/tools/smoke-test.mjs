@@ -3371,6 +3371,38 @@ console.log('Atış poligonu');
   });
   check(tr.props > 300 && tr.tex && tr.pops === 18 && tr.sets === 8 && tr.house === 12 && tr.steel === 9 && tr.signs === 22 && tr.inter === 22 && tr.obj.includes('Madalya 0/22'), `Eğitim Merkezi kuruldu (${JSON.stringify(tr)})`);
   check(tr.plates === 8 && tr.dummies === 8 && tr.boards === 3 && tr.hard === 6 && tr.tank && tr.heli && tr.rings === 7, `Doğu kanadı: çelik plakalar, mankenler, halka levhalar, zırhlı hedefler, tank ve helikopter (${JSON.stringify(tr)})`);
+  // Performans (kullanıcı: "kasıyor"): eşyalar uzaklığa göre sadeleşir/gizlenir, uzak kurs donanımı ve panolar çizilmez.
+  // Doğuştan bakınca eşyaların toplamı 1,15 milyon üçgendi
+  const lod = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    const cam = g.world.newVec(0, 1.65, 20);
+    g.world.updateDetail(cam);
+    T.updateZones(cam);
+    const cells = g.world.propCells || [];
+    const tris = (m) => (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+    let all = 0;
+    let drawn = 0;
+    for (const c of cells) {
+      for (const p of c.parts) {
+        all += tris(p.hi) * p.hi.count;
+        if (p.hi.visible) drawn += tris(p.hi) * p.hi.count;
+        if (p.lo?.visible) drawn += tris(p.lo) * p.lo.count;
+      }
+    }
+    const bag = cells.filter((c) => c.parts[0].hi.userData.prop === 'trSandbags' && c.d > 80);
+    const gong = cells.filter((c) => c.parts[0].hi.userData.prop === 'trGong');
+    const zone = (k) => T.zones.find((z) => z.key === k)?.grp.visible;
+    return {
+      cells: cells.length, lod: cells.filter((c) => c.parts.some((p) => p.lo)).length, hidden: cells.filter((c) => !c.shown).length,
+      exclusive: cells.every((c) => c.parts.every((p) => !p.lo || !(p.lo.visible && p.hi.visible))),
+      bagFar: bag.length > 0 && bag.every((c) => !c.shown || c.parts.every((p) => !p.lo || (p.lo.visible && !p.hi.visible))),
+      gong: gong.length > 0 && gong.every((c) => c.shown), all: Math.round(all), drawn: Math.round(drawn),
+      basic: zone('basic'), knife: zone('knife'), signsHidden: T.signRoots.filter((s) => !s.visible).length,
+    };
+  });
+  check(lod.cells > 100 && lod.lod > 50 && lod.hidden > 20 && lod.exclusive && lod.bagFar && lod.gong && lod.drawn < lod.all * 0.35, `Eğitim Merkezi: uzak eşya sade kopyayla ya da hiç çizilmez, hedef eşyaları hep görünür (${JSON.stringify(lod)})`);
+  check(lod.basic && lod.knife === false && lod.signsHidden > 5, `Eğitim Merkezi: uzak kurs donanımı ve panolar gizli, yakındaki görünür (${JSON.stringify(lod)})`);
   await page.evaluate(() => {
     const g = window.__game;
     window.__look = (x, y, z, tx, ty, tz) => {

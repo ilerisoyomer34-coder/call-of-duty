@@ -5,7 +5,7 @@ import { CollisionWorld } from '../shared/sim/collision.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getTreeProp, getContainerProp, buildMunicipality, addWind, addAlphaBoost, buildHelicopter } from './models.js';
 import { vehicleReady, buildVehicle } from './vehicleProps.js';
-import { TREES, RENDER, GRASS, WIND } from './config.js';
+import { TREES, RENDER, GRASS, WIND, PROP_DETAIL } from './config.js';
 import { simplifyGeometry, lodAvailable } from './lod.js';
 import { getStaticProp, buildStaticInstances } from './staticProps.js';
 
@@ -335,7 +335,11 @@ export class World extends CollisionWorld {
     if (this.trees.length) this.buildTrees();
     if (this.containers.length) this.buildContainers();
     if (this.helis.length) this.buildHelis();
-    if (this.props.length) this.meshes.push(...buildStaticInstances(this.scene, this.props));
+    if (this.props.length) {
+      const res = buildStaticInstances(this.scene, this.props);
+      this.meshes.push(...res.meshes);
+      this.propCells = res.cells;
+    }
     for (const b of this.backdrops) this.buildBackdrop(b);
   }
 
@@ -464,20 +468,49 @@ export class World extends CollisionWorld {
     this.treeMeshes = n;
   }
 
+  // Görev açılırken tek ısınma karesi (main.warmFrame): bütün ağaç ve eşya hücreleri gölge düşürür ki derinlik
+  // gölgelendiricileri oyun başlamadan derlensin. Bitince durumlar sıfırlanır, sonraki kare uzaklığa göre yeniden kurar
+  warmShadows(on) {
+    this.warming = on;
+    // Yükleme ekranının arkasında çizilen kareler uzak hücreleri çoktan gizlemiş olabilir: hepsi tam modelle görünür
+    for (const c of this.treeCells || []) {
+      if (on) {
+        for (const m of c.hi) m.visible = true;
+        for (const m of c.all) m.castShadow = true;
+      } else c.far = c.shadow = null;
+    }
+    for (const c of this.propCells || []) {
+      if (on) {
+        for (const p of c.parts) {
+          p.hi.visible = true;
+          p.hi.castShadow = true;
+          if (p.lo) p.lo.visible = false;
+        }
+      } else c.far = c.shown = c.shadow = null;
+    }
+  }
+
   // Gölge geçişinde yakın hücrelerin tam gövdesi sade gövdeyle değişir (gölge haritasında dal ayrıntısı seçilmez;
   // Kara Orman'da gölge geçişindeki gövdeler 104 bin üçgendi). main.js güneş gölgesinin matris güncellemesinde
   // başlatır, sahne çizimi bitince geri alır (askerde de aynısı: soldier.js → shadowSwaps)
   beginShadowPass() {
     for (const c of this.treeCells || []) if (!c.far && c.shadow) for (const s of c.swaps) s[0].geometry = s[2];
+    // Eşyalar: en yakın hücre tam modelle (oyuncunun dibindeki kum torbası), ötekiler sade kopyayla
+    for (const c of this.propCells || []) {
+      if (!c.shown || c.far || !c.shadow || c.d < PROP_DETAIL.shadowFull) continue;
+      for (const p of c.parts) if (p.lo) p.hi.geometry = p.lodGeo;
+    }
   }
 
   endShadowPass() {
     for (const c of this.treeCells || []) for (const s of c.swaps) s[0].geometry = s[1];
+    for (const c of this.propCells || []) for (const p of c.parts) if (p.lo) p.hi.geometry = p.full;
   }
 
   // Her karede (drawWorld): ağaç hücreleri uzaklığa göre sade gövdeye geçer ve uzakta gölge düşürmez; uzak çimen
   // hücreleri çizilmez. Uzaklık kameradan hücrenin en yakın noktasına (yatay)
   updateDetail(pos) {
+    if (this.warming) return;
     for (const c of this.treeCells || []) {
       const d = cellDist(c, pos);
       const far = c.far ? d > TREES.lodDist - TREES.lodHyst : d > TREES.lodDist;
@@ -493,6 +526,29 @@ export class World extends CollisionWorld {
       }
     }
     for (const c of this.grassCells || []) c.mesh.visible = cellDist(c, pos) < GRASS.drawDist;
+    // Durağan eşyalar (Eğitim Merkezi): sade kopya, çizim uzaklığı ve gölge; sınırlarda payla (gidip gelmesin)
+    const P = PROP_DETAIL;
+    for (const c of this.propCells || []) {
+      const d = (c.d = cellDist(c, pos));
+      const shown = c.shown ? d < c.draw + P.lodHyst : d < c.draw;
+      const far = c.far ? d > P.lodDist - P.lodHyst : d > P.lodDist;
+      if (shown !== c.shown || far !== c.far) {
+        c.shown = shown;
+        c.far = far;
+        for (const p of c.parts) {
+          p.hi.visible = shown && !(far && p.lo);
+          if (p.lo) p.lo.visible = shown && far;
+        }
+      }
+      const shadow = d < P.shadowDist;
+      if (shadow !== c.shadow) {
+        c.shadow = shadow;
+        for (const p of c.parts) {
+          p.hi.castShadow = shadow;
+          if (p.lo) p.lo.castShadow = shadow;
+        }
+      }
+    }
   }
 
   // Çimen öbekleri: haritanın ortam satırındaki sıklıkla (100 m² başına) rastgele ama her açılışta aynı yerlere,

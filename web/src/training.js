@@ -7,6 +7,7 @@
 // weapons.trace (tank makinelisi, kapı makinelisi de) → raycast ile buraya sorar; roket/top patlaması onExplosion'a,
 // bıçak meleeHit'e gelir.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TRAINING as T, HELI } from './config.js';
 import { cloneStaticProp } from './staticProps.js';
 import { buildHelicopter } from './models.js';
@@ -125,11 +126,11 @@ class Silhouette {
     model.scale.setScalar(scale);
     this.hinge.add(model);
     if (stand) {
-      // Ayak: direk ve taban yerinde kalır, yalnız kâğıt menteşede devrilir
-      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, hinge, 0.06).translate(0, hinge / 2, 0.03), darkMat());
-      pole.castShadow = true;
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5).translate(0, 0.025, 0), darkMat());
-      this.root.add(pole, foot);
+      // Ayak: direk ve taban yerinde kalır, yalnız kâğıt menteşede devrilir (tek geometri: bir çizim çağrısı)
+      const geo = mergeGeometries([new THREE.BoxGeometry(0.06, hinge, 0.06).translate(0, hinge / 2, 0.03), new THREE.BoxGeometry(0.5, 0.05, 0.5).translate(0, 0.025, 0)]);
+      const stand = new THREE.Mesh(geo, darkMat());
+      stand.castShadow = true;
+      this.root.add(stand);
     }
     this.meshes = [];
     model.traverse((o) => o.isMesh && this.meshes.push(o));
@@ -189,7 +190,8 @@ class Silhouette {
 
   // Mermi ışını (dünya) → isabet ya da null. Kâğıdın saydam yeri sayılmaz
   raycast(o, d, maxD) {
-    if (!this.standing) return null;
+    // Uzaktaki gizli bölgenin hedefi vurulmaz (görünmeyen hedefe isabet sayılmasın; updateZones)
+    if (!this.standing || !this.root.parent?.visible) return null;
     _ray.set(o, d);
     _ray.near = 0;
     _ray.far = maxD;
@@ -262,7 +264,7 @@ class KnockTarget {
 
   // Çelik plakaya isabet (ayak ve taban sayılmaz)
   raycast(o, d, maxD) {
-    if (this.knocked || this.down > 0.05) return null;
+    if (this.knocked || this.down > 0.05 || !this.root.parent?.visible) return null;
     _ray.set(o, d);
     _ray.near = 0;
     _ray.far = maxD;
@@ -351,6 +353,7 @@ class RingBoard {
   }
 
   raycast(o, d, maxD) {
+    if (!this.panel.mesh.parent?.visible) return null;
     const dn = d.dot(this.n);
     if (dn > -1e-6) return null; // arkadan
     const t = _w.subVectors(this.c, o).dot(this.n) / dn;
@@ -515,6 +518,7 @@ export class TrainingSystem {
     this.run = null;
     this.group = null;
     this.signs = new Map();
+    this.signRoots = []; // pano kökleri (uzakta gizlenir: updateZones)
     this.disposables = [];
     this.resetState();
     this.resultT = 0;
@@ -540,6 +544,7 @@ export class TrainingSystem {
     this.rings = [];
     this.settle = null;
     this.rotorSpin = 0;
+    this.zones = [];
   }
 
   get data() {
@@ -569,20 +574,27 @@ export class TrainingSystem {
     // Kalkan siluet takımları: kurs kimliği (araç sahasında 'field', üç kurs paylaşır)
     const sets = { basic: D.basic, reaction: D.reaction, pistol: D.pistol, smg: D.smg, minigun: D.minigun, positions: D.positions, lmg: D.lmg, field: D.field };
     for (const [key, src] of Object.entries(sets)) {
-      if (src?.slots) this.popSets.set(key, src.slots.map((s) => new Silhouette(this.group, s.pos, s.yaw, { ...pop, slide: s.slide || null })));
+      if (!src?.slots) continue;
+      const zone = this.zone(key, src.slots.map((s) => s.pos));
+      this.popSets.set(key, src.slots.map((s) => new Silhouette(zone, s.pos, s.yaw, { ...pop, slide: s.slide || null })));
     }
+    const houseZone = this.zone('house', D.house.targets.map((t) => t.pos));
     this.houseTargets = D.house.targets.map((t) => {
-      const s = new Silhouette(this.group, t.pos, t.yaw, { scale: T.houseScale, hinge: T.houseHinge, stand: true, civilian: t.civilian });
+      const s = new Silhouette(houseZone, t.pos, t.yaw, { scale: T.houseScale, hinge: T.houseHinge, stand: true, civilian: t.civilian });
       s.want = s.up = 1;
       s.keepVisible = true;
       s.update(0, 0);
       return s;
     });
-    this.bunkers = D.grenade.bunkers.map((b) => new Bunker(this.group, b, Math.atan2(-(D.grenade.thrower.x - b.x), -(D.grenade.thrower.z - b.z))));
+    const bunkerZone = this.zone('grenade', D.grenade.bunkers);
+    this.bunkers = D.grenade.bunkers.map((b) => new Bunker(bunkerZone, b, Math.atan2(-(D.grenade.thrower.x - b.x), -(D.grenade.thrower.z - b.z))));
     this.steel = [...D.sniper.steel.map((s) => new Steel(s, 'sniper')), ...(D.marksman?.steel || []).map((s) => new Steel(s, 'marksman'))];
-    this.plates = (D.shotgun?.plates || []).map((p) => new KnockTarget(this.group, p, 'trPopper'));
-    this.dummies = (D.knife?.dummies || []).map((p) => new KnockTarget(this.group, p, 'trDummy'));
-    this.boards = (D.rifle?.boards || []).map((b) => new RingBoard(this.group, b, this.disposables));
+    const plates = D.shotgun?.plates || [];
+    const dummies = D.knife?.dummies || [];
+    const boards = D.rifle?.boards || [];
+    this.plates = plates.map((p) => new KnockTarget(this.zone('shotgun', plates.map((q) => q.pos), true), p, 'trPopper'));
+    this.dummies = dummies.map((p) => new KnockTarget(this.zone('knife', dummies.map((q) => q.pos), true), p, 'trDummy'));
+    this.boards = boards.map((b) => new RingBoard(this.zone('rifle', boards.map((q) => q.pos), true), b, this.disposables));
     this.hard = { launcher: (D.launcher?.wrecks || []).map((w) => new HardTarget(w)), field: (D.field?.wrecks || []).map((w) => new HardTarget(w)) };
     this.guns = { crawl: (D.crawl?.guns || []).map((gn) => gn.muzzle.clone()), dodge: D.dodge ? D.dodge.gun.muzzle.clone() : null };
     this.tank = g.mission?.tanks?.find((t) => t.def.training) || null;
@@ -636,6 +648,7 @@ export class TrainingSystem {
     this.group?.removeFromParent();
     this.group = null;
     this.signs.clear();
+    this.signRoots.length = 0;
     this.resetState();
     this.resultT = 0;
     if (this.el) {
@@ -681,15 +694,14 @@ export class TrainingSystem {
     root.rotation.y = st.yaw;
     panel.mesh.position.set(0, T.signY, -0.03);
     root.add(panel.mesh);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.05).translate(0, T.signY, 0), darkMat());
-    back.castShadow = true;
-    root.add(back);
-    for (const s of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, T.signY + h / 2, 0.07).translate(s * (w / 2 - 0.1), (T.signY + h / 2) / 2, 0.04), darkMat());
-      post.castShadow = true;
-      root.add(post);
-    }
+    // Çerçeve ve iki direk tek geometri (pano başına iki çizim çağrısı: çerçeve + tuval)
+    const parts = [new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.05).translate(0, T.signY, 0)];
+    for (const s of [-1, 1]) parts.push(new THREE.BoxGeometry(0.07, T.signY + h / 2, 0.07).translate(s * (w / 2 - 0.1), (T.signY + h / 2) / 2, 0.04));
+    const frame = new THREE.Mesh(mergeGeometries(parts), darkMat());
+    frame.castShadow = true;
+    root.add(frame);
     this.group.add(root);
+    this.signRoots.push(root);
     this.disposables.push(panel.tex, panel.mesh.material);
     this.signs.set(course.id, panel);
     this.drawSign(course);
@@ -923,6 +935,45 @@ export class TrainingSystem {
     return this.steel.filter((s) => s.course === id);
   }
 
+  // Kurs donanımı bölgesi: uzaktayken (T.cullDist) bütün hedefleriyle çizilmez. Poligon 550 m; doğuşta bütün
+  // kanatların siluetleri, mankenleri ve panoları tek tek çizim çağrısıydı. reuse: aynı anahtarlı bölge varsa o
+  zone(key, points, reuse = false) {
+    if (reuse) {
+      const z = this.zones.find((q) => q.key === key);
+      if (z) return z.grp;
+    }
+    let x = 0;
+    let z = 0;
+    for (const p of points) {
+      x += p.x;
+      z += p.z;
+    }
+    x /= points.length || 1;
+    z /= points.length || 1;
+    let r = 0;
+    for (const p of points) r = Math.max(r, Math.hypot(p.x - x, p.z - z));
+    const grp = new THREE.Group();
+    grp.name = `zone-${key}`;
+    this.group.add(grp);
+    this.zones.push({ key, grp, x, z, r, dist: T.cullDist });
+    return grp;
+  }
+
+  // Uzaklığa göre bölgeleri ve panoları gizle; sürmekte olan kursun bölgesi her zaman görünür (keskin nişancı,
+  // helikopter kapısı: hedefler uzakta)
+  updateZones(cam) {
+    const H = T.cullHyst;
+    for (const z of this.zones) {
+      const d = Math.hypot(cam.x - z.x, cam.z - z.z) - z.r;
+      const vis = z.grp.visible ? d < z.dist + H : d < z.dist;
+      z.grp.visible = vis || this.busySet(z.key) || this.run?.course.id === z.key;
+    }
+    for (const s of this.signRoots) {
+      const d = Math.hypot(cam.x - s.position.x, cam.z - s.position.z);
+      s.visible = s.visible ? d < T.signDist + H : d < T.signDist;
+    }
+  }
+
   stanceNow() {
     const P = this.game.player;
     return P.prone ? 'prone' : P.crouched ? 'crouch' : 'stand';
@@ -1114,6 +1165,8 @@ export class TrainingSystem {
     }
     const run = { course, phase: 'count', t: 0, count: TRAINING_DATA.countdown, beep: -1, outT: 0, said: new Set(), live: [], armed: [] };
     this.run = run;
+    // Kursun bölgesi hemen görünür (uzaktan başlatılan kurs: hedefler ilk karede de vurulabilsin)
+    this.updateZones(this.game.camera.position);
     const set = this.setFor(course);
     if (set) {
       for (const s of set) {
@@ -1306,6 +1359,7 @@ export class TrainingSystem {
     const g = this.game;
     const time = g.time;
     const run = this.run;
+    this.updateZones(g.camera.position);
     // Kurs dışında kalkan hedefler ayakta durur (serbest pratik): vurulan devrilir, idleRiseSec/houseResetSec sonra kalkar
     for (const [key, list] of this.popSets) {
       const busy = this.busySet(key);
