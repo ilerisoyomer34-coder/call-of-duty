@@ -1,0 +1,12 @@
+{
+  "_doc": "Düşman askerlerinin oyun adları (kullanıcı isteği \"düşman askerlerine farklı adlar ekle\", İngilizce, soyadsız, doğa / hava olayı tarzı). Uydurmadır; tanınmış oyun karakteri adı (Ghost, Soap, Price…) konmaz. src/enemyNames.js her görevde havuzu karıştırır, her askere ayrı ad verir; havuz biterse ad sayıyla tekrar eder (Frost-2). Robotlara ve poligon mankenlerine ad verilmez.",
+  "names": [
+    "Frost", "Storm", "Thunder", "Blaze", "Dusk", "Nomad", "Ash", "Ember", "Gale", "Hail",
+    "Sleet", "Cinder", "Flint", "Shale", "Quake", "Tempest", "Squall", "Drift", "Mist", "Haze",
+    "Ridge", "Canyon", "Dune", "Mesa", "Glacier", "Avalanche", "Monsoon", "Cyclone", "Tornado", "Typhoon",
+    "Eclipse", "Comet", "Meteor", "Nova", "Spark", "Bolt", "Torrent", "Delta", "Reef", "Basalt",
+    "Granite", "Obsidian", "Magma", "Inferno", "Wildfire", "Sirocco", "Mistral", "Zephyr", "Blizzard", "Tundra",
+    "Ravine", "Rockslide", "Sandstorm", "Rime", "Fog", "Gust", "Whirlwind", "Tide", "Current", "Thaw",
+    "Lava", "Smoke", "Breaker", "Flood", "Crater", "Scree", "Boulder", "Wildwind", "Downpour", "Solstice"
+  ]
+}

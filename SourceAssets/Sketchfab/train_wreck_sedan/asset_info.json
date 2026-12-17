@@ -1,0 +1,11 @@
+{
+  "title": "Abandoned Generic Sedan 1 - Game Ready",
+  "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-brahimli)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/abandoned-generic-sedan-1-game-ready-6a2169dafc254f399387a679305bb1bf",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 3933060,
+  "sha256": "e0382283f20a2be8ffe3060969c624c4ebd48cf78d4aadbe9488769b052efc7e",
+  "faces": 9597,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

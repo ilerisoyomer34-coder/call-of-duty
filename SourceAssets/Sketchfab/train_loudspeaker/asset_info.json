@@ -1,0 +1,11 @@
+{
+  "title": "Loudspeaker Tower",
+  "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/loudspeaker-tower-3fc77e2c976246ba9c950fc935a7ab24",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 4539460,
+  "sha256": "a831115e403f91428325b11ef459e9106502489fa84f8825fce6e2f2d3f38ba1",
+  "faces": 12258,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Target Shooting Training",
+  "author": "Nader.Kaseb (https://sketchfab.com/Nader.Kaseb)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/target-shooting-training-2dece53db7fc4c1083669392107176dd",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 3554356,
+  "sha256": "663338841e9bd7614a8b06454f4ad16824a71ea5aa6f051ab9d96c9eeb53479d",
+  "faces": 84,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

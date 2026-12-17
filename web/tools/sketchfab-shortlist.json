@@ -1,0 +1,23 @@
+{
+  "note": "Bölüm girişi sinematiği ve haritalar için seçilen Sketchfab modelleri (3 Aralık 2026 araması; hepsi indirilebilir, CC BY 4.0). İndirme: node tools/sketchfab.mjs get <uid> <folder> (SKETCHFAB_API_TOKEN gerekir). Sonra prepare-prop.mjs SOURCES satırı + kodda hazır modeli kullanma; atıf CREDITS.md ve Lisanslar ekranına. Gerçek bayrak/amblem/marka varsa dokuda boyanır.",
+  "models": [
+    { "folder": "chinook_mirza", "uid": "cdac73e931f6482e86960a326fef73bf", "title": "Boeing CH-47 Chinook Military Transport Aircraft", "author": "MirzaArrafiERV_45", "faces": 15386, "use": "giriş sinematiği: Alfa Timi'yi getiren nakliye helikopteri (arka rampa, iki rotor)" },
+    { "folder": "hind_duanesmind", "uid": "004d68143e1a4df88e136dbc0a05f181", "title": "Mi-24 Hind", "author": "duanesmind", "faces": 4237, "use": "düşman taarruz helikopteri / hava üssünde park ve enkaz" },
+    { "folder": "seahawk_mirza", "uid": "558373489bc145e292342efbe4b982ed", "title": "SH-60B Seahawk Helicopter", "author": "MirzaArrafiERV_45", "faces": 63968, "use": "Kıyı ve Liman bölümlerinde destek helikopteri" },
+    { "folder": "abrams_mirza", "uid": "10a16c96ca8b4ebc855915f5d5202046", "title": "General Dynamics M1A2 Abrams Main Battle Tank", "author": "MirzaArrafiERV_45", "faces": 13828, "use": "tank görünümü (tank.js; taret/namlu düğümleri)" },
+    { "folder": "mtlb_citizensnip", "uid": "369d8a7eb1ed4daeaa52843ba7563beb", "title": "MTLB", "author": "citizensnip", "faces": 88993, "use": "zırhlı personel taşıyıcı, konvoy ve kontrol noktası" },
+    { "folder": "md84_zhabotinsky", "uid": "26e809cce40e4359a3199649f12ef295", "title": "MD '84 Armored - Low poly model", "author": "DanielZhabotinsky", "faces": 20364, "use": "zırhlı araç (Sanayi Mahallesi, kontrol noktası)" },
+    { "folder": "btr80_gamedevnick", "uid": "32145d6303e5487e9d92097b9845ef02", "title": "Abandoned Soviet BTR - 80", "author": "GameDevNick", "faces": 107731, "use": "terk edilmiş zırhlı araç enkazı (Yıkık Şehir, Kızılkum)" },
+    { "folder": "hmmwv_mirza", "uid": "bdf3dea0dd254d6280e4ac0d29719115", "title": "HMMWV Shelter Humvee", "author": "MirzaArrafiERV_45", "faces": 71990, "use": "hafif taktik araç (dost üs, konvoy)" },
+    { "folder": "ural_broutian", "uid": "f953c51a5dbc4a15949f4dcc0905c4e8", "title": "Ural 4320", "author": "davidbroutian", "faces": 8492, "use": "askerî kamyon (kit.js → truck yerine)" },
+    { "folder": "milbuilding_tampajoey", "uid": "1671685e1dd94b6e9216ead632f08f6e", "title": "Military Style Building (with animations)", "author": "TampaJoey", "faces": 16796, "use": "üs binası (Kartal Hava Üssü, Vadi Karargâhı)" },
+    { "folder": "armory_rakshaan", "uid": "207b3acf92174ff599a51c3d44eceac0", "title": "Armory", "author": "rakshaan", "faces": 7341, "use": "cephanelik binası" },
+    { "folder": "ruins_herbers", "uid": "690edb7d64b84df7bfeee3b54746d6eb", "title": "Ruined buildings pack - Free download", "author": "tobiasherbers2", "faces": 85578, "use": "Yıkık Şehir arka plan binaları" },
+    { "folder": "watchtower_ahmagh2e", "uid": "bda39e79dbfa4976b1791b6b1f58259c", "title": "Watchtower", "author": "ahmagh2e", "faces": 2106, "use": "gözetleme kulesi (kit.js → tower yerine)" },
+    { "folder": "sandbags_evanz", "uid": "8cda4370170746d393aa311a7c080c50", "title": "Sandbags", "author": "Evanz", "faces": 5824, "use": "kum torbası siperleri (kit.js → sandbags)" },
+    { "folder": "hesco_polbrainstorm", "uid": "ab21217481094e9a84f989e71fd56a59", "title": "Hesco Barrier PBR", "author": "polbrainstorm", "faces": 6956, "use": "hesco istihkâmları" },
+    { "folder": "jersey_kolada", "uid": "85c3967de8c24357acc4371339e73c2e", "title": "Concrete Jersey Barrier with Fence", "author": "jeffkolada", "faces": 248, "use": "beton bariyer (kontrol noktaları)" },
+    { "folder": "crates_jeandiz", "uid": "5ae3c72285474862a89d69c2f2ad2246", "title": "Crates And Barrels", "author": "jeandiz", "faces": 7509, "use": "sandık ve varil (kit.js → crate, barrel görünümü)" },
+    { "folder": "fences_tampajoey", "uid": "f2ed9f555ff64eae95b408409cbff602", "title": "Fence pack - (low poly, game ready)", "author": "TampaJoey", "faces": 13384, "use": "çit ve tel örgü" }
+  ]
+}

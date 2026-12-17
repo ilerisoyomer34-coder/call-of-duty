@@ -1,0 +1,10 @@
+{
+  "title": "S.W.A.T. Operator",
+  "author": "Mateusz Woliński (https://sketchfab.com/jeandiz)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "sha256": "292aa6f751e40dfb43087b54a220c383e4596ef49818e004da843274636f366d",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-operators.mjs: oyunun asker iskeletine taşındı (T pozu, Mixamo adları), dokular tek atlasta, etiket/arma boyandı, sadeleştirildi."
+}

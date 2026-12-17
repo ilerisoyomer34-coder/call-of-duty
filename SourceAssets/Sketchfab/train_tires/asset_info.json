@@ -1,0 +1,11 @@
+{
+  "title": "Old, dirty, stacked tires, PBR textures [free]",
+  "author": "ZiemniaQ (https://sketchfab.com/ZiemniaQ)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/old-dirty-stacked-tires-pbr-textures-free-f9d64bd1fdde49fe8571f83f59114663",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 2716604,
+  "sha256": "f9179dbcfedd30cb069346966e4a39d6e4a9716516aa11cac0c4599581a25ae5",
+  "faces": 2478,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

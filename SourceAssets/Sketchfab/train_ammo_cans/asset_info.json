@@ -1,0 +1,11 @@
+{
+  "title": "AmmoCans_GameReady_Animated_PBR_FREE!",
+  "author": "Alexandr Chub (https://sketchfab.com/DT7)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/ammocans-gameready-animated-pbr-free-4d14272e44bd4bb6898d91b223296606",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 2794044,
+  "sha256": "930e3e15618ca105cd2d291b44f9a05cb92699b5333d7fd967109ca69f7e723c",
+  "faces": 1998,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Hesco Barrier PBR",
+  "author": "polbrainstorm (https://sketchfab.com/polbrainstorm)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/hesco-barrier-pbr-ab21217481094e9a84f989e71fd56a59",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 4111652,
+  "sha256": "ec5147188f4ec739614383faccd71786974c37dd6ba994d91d057c5e6f7ba6ea",
+  "faces": 6956,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

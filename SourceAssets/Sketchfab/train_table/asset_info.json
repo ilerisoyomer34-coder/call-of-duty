@@ -1,0 +1,11 @@
+{
+  "title": "Folding Table",
+  "author": "AK STUDIO (https://sketchfab.com/inven2000)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/folding-table-dba1b4270fee431290c464742f5fd4f5",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 1158884,
+  "sha256": "f2d055fa533196874ff09e979fad419e5c4aa4139742d93ba2e154a781cbeb93",
+  "faces": 5556,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

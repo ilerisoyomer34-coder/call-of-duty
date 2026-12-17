@@ -1,0 +1,11 @@
+{
+  "title": "Concrete Armored Barrier",
+  "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/concrete-armored-barrier-e6e5258646b34569943828bdd05f4246",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 1794108,
+  "sha256": "e8371f5eae73317cea6c08c1ded6737edb4baede838fd8efde5f2114fac8e172",
+  "faces": 1580,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}
