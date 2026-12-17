@@ -128,7 +128,7 @@ export class GrenadeSystem {
           const dmg = friendlyBulletDamage(r.data.damage, 'torso', null);
           if (allyHit.takeDamage(dmg, g.player.pos, { zone: 'torso', pen: ARMOR_DATA.explosivePen, source: 'player' })) g.stats.friendlyDamage += dmg;
         }
-        g.explode(point, r.data.splashRadius, r.data.splashDamage, r.owner, 1.25);
+        g.explode(point, r.data.splashRadius, r.data.splashDamage, r.owner, 1.25, 'rocket');
         continue;
       }
       r.pos.addScaledVector(r.vel, dt);

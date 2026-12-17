@@ -913,7 +913,17 @@ export class PlayerWeapons {
       cam.getWorldPosition(_o);
       cam.getWorldDirection(_fwd);
       const target = g.enemies.meleeTarget(_o, _fwd, range);
-      if (target) {
+      // Eğitim Merkezi (bıçak avlusu) mankeni: düşman yoksa önündeki manken devrilir
+      const drill = target ? null : g.training?.meleeHit(_o, _fwd, range);
+      if (drill) {
+        g.effects.impact(drill.point, _tmp.copy(_fwd).negate(), drill.surface, 1.2, false);
+        g.audio.impact(drill.surface, drill.point);
+        if (drill.kind) {
+          g.events.emit('hitmarker', drill.kind);
+          g.audio.hitmarker(drill.kind);
+        }
+        g.player.shake(0.18);
+      } else if (target) {
         const out = target.takeDamage(damage, { zone: 'torso', dir: _fwd, point: target.chestPos(), source: 'player', weapon: 'melee' });
         g.effects.impact(target.chestPos(), _tmp.copy(_fwd).negate(), 'flesh', 1.5);
         g.audio.impact('flesh', target.chestPos());

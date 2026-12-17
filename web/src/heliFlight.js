@@ -52,12 +52,17 @@ export class HeliFlight {
     this.active = false;
   }
 
-  // Oyuncu bindi (mission.board): helikopter yerde, manga içeride
-  start(H, seat) {
+  // Oyuncu bindi (mission.board): helikopter yerde, manga içeride.
+  // opts (Eğitim Merkezi kursları): center dönüş merkezi, auto yapay zekâ pilotu ayarlarının üstüne yazılanlar,
+  // lockSeat koltuk değişmez, onEnd(sebep) harita dışı/uzaklaşma görevi bitirmek yerine buna gider
+  start(H, seat, opts = {}) {
     const g = this.game;
     this.H = H;
     this.active = true;
     this.seat = seat === 'pilot' ? 'pilot' : 'gunner';
+    this.auto = { ...HELI.auto, ...opts.auto };
+    this.lockSeat = !!opts.lockSeat;
+    this.onEnd = opts.onEnd || null;
     this.t = 0;
     this.phase = 'lift'; // yapay zekâ pilotu: lift → orbit → leave
     this.phaseT = 0;
@@ -75,7 +80,7 @@ export class HeliFlight {
     this.leaveT = 0;
     // Dönüş merkezi: haritanın ortası ile iniş bölgesi arası (kalan düşmanlar genelde orada)
     const B = g.world.bounds;
-    this.center = new THREE.Vector3(lerp((B.minx + B.maxx) / 2, this.base.x, 0.35), 0, lerp((B.minz + B.maxz) / 2, this.base.z, 0.35));
+    this.center = opts.center ? new THREE.Vector3(opts.center.x, 0, opts.center.z) : new THREE.Vector3(lerp((B.minx + B.maxx) / 2, this.base.x, 0.35), 0, lerp((B.minz + B.maxz) / 2, this.base.z, 0.35));
     this.orbitA = Math.atan2(this.base.z - this.center.z, this.base.x - this.center.x);
     // Kapı: savaş alanına bakan taraf (sağ +1, sol -1)
     const cx = this.center.x - this.pos.x;
@@ -96,11 +101,12 @@ export class HeliFlight {
     const g = this.game;
     const msg =
       this.seat === 'pilot'
-        ? 'PİLOT KOLTUĞU · WASD uç, Boşluk yüksel, C alçal, fare yön, sol tık roket · X: kapı makinelisi · haritadan çık'
-        : 'KAPI MAKİNELİSİ · fare nişan, sol tık ateş · X: pilot koltuğu';
+        ? `PİLOT KOLTUĞU · WASD uç, Boşluk yüksel, C alçal, fare yön, sol tık roket${this.lockSeat ? '' : ' · X: kapı makinelisi · haritadan çık'}`
+        : `KAPI MAKİNELİSİ · fare nişan, sol tık ateş${this.lockSeat ? '' : ' · X: pilot koltuğu'}`;
     g.events.emit('message', msg, 'info');
     const k = document.getElementById('heliKeys');
-    if (k) k.textContent = g.input.touch.active ? (this.seat === 'pilot' ? 'Çubuk uç · ZIPLA/ÇÖMEL yüksel/alçal · ATEŞ roket · SİLAH koltuk' : 'ATEŞ makineli · SİLAH pilot koltuğu') : msg.split(' · ').slice(1).join(' · ');
+    const swap = this.lockSeat ? '' : ' · SİLAH koltuk';
+    if (k) k.textContent = g.input.touch.active ? (this.seat === 'pilot' ? `Çubuk uç · ZIPLA/ÇÖMEL yüksel/alçal · ATEŞ roket${swap}` : `ATEŞ makineli${this.lockSeat ? '' : ' · SİLAH pilot koltuğu'}`) : msg.split(' · ').slice(1).join(' · ');
   }
 
   placeGun() {
@@ -147,9 +153,11 @@ export class HeliFlight {
     const k = 0.0022 * S.sensitivity;
     this.aimYaw -= look.dx * k;
     this.aimPitch = clamp(this.aimPitch - look.dy * k * (S.invertY ? -1 : 1), HELI.pitchMin, HELI.pitchMax);
-    if (I.pressed('swapWeapon')) this.swapSeat();
+    if (I.pressed('swapWeapon') && !this.lockSeat) this.swapSeat();
     if (this.seat === 'pilot') this.flyPilot(dt, I);
     else this.flyAuto(dt);
+    // İniş bitti (onEnd → eğitim helikopteri yerine kondu, oyuncu indi): bu karede oyuncunun yerine yazılmaz
+    if (!this.active) return;
     this.integrate(dt);
     // Kapı makinelisi: nişancıysa oyuncu, pilotsa Alfa askeri kullanır
     if (this.seat === 'gunner') this.updateGunner(dt, I);
@@ -170,14 +178,36 @@ export class HeliFlight {
     // Bölgeden çıkış: görev biter
     const B = g.world.bounds;
     const out = this.pos.x < B.minx - HELI.exitMargin || this.pos.x > B.maxx + HELI.exitMargin || this.pos.z < B.minz - HELI.exitMargin || this.pos.z > B.maxz + HELI.exitMargin;
-    if (out || (this.phase === 'leave' && this.phaseT > HELI.leaveSec)) this.mission.finish();
+    if (out || (this.phase === 'leave' && this.phaseT > HELI.leaveSec)) {
+      if (this.onEnd) this.onEnd(out ? 'out' : 'leave');
+      else this.mission.finish();
+    }
   }
 
-  // Yapay zekâ pilotu: kalk, savaş alanının üstünde dön, süre dolunca uzaklaş
+  // Kalktığı yere geri in (Eğitim Merkezi: kurs bitince yapay zekâ pilotu helipiste döner); bitince onEnd('landed')
+  land() {
+    if (!this.active || this.phase === 'land') return;
+    this.phase = 'land';
+    this.phaseT = 0;
+  }
+
+  // Yapay zekâ pilotu: kalk, savaş alanının üstünde dön, süre dolunca uzaklaş (ya da land() ile kalktığı yere in)
   flyAuto(dt) {
-    const A = HELI.auto;
+    const A = this.auto || HELI.auto;
     _v.set(0, 0, 0);
-    if (this.phase === 'lift') {
+    let maxS = this.phase === 'leave' ? A.leaveSpeed : A.speed;
+    if (this.phase === 'land') {
+      // Tabana yaklaştıkça alçalır; üstüne gelince iniş takımına dek iner
+      const L = HELI.land;
+      const hd = Math.hypot(this.pos.x - this.base.x, this.pos.z - this.base.z);
+      _v.set(this.base.x, this.base.y + A.alt * Math.min(1, Math.max(0, hd - L.done) / L.descent), this.base.z);
+      maxS = A.speed * L.speedMult;
+      if (hd < L.done && this.pos.y < this.base.y + HELI.clearance + L.height) {
+        this.vel.set(0, 0, 0);
+        if (this.onEnd) this.onEnd('landed');
+        return;
+      }
+    } else if (this.phase === 'lift') {
       _v.set(this.base.x, A.alt, this.base.z);
       if (this.pos.y > A.alt - 2) (this.phase = 'orbit'), (this.phaseT = 0);
     } else if (this.phase === 'orbit') {
@@ -197,7 +227,6 @@ export class HeliFlight {
     // Hedefe doğru istenen hız (yaklaştıkça yavaşlar)
     _d.subVectors(_v, this.pos);
     const dist = _d.length();
-    const maxS = this.phase === 'leave' ? A.leaveSpeed : A.speed;
     if (dist > 0.01) _d.multiplyScalar(Math.min(maxS, dist * 1.2) / dist);
     this.vel.x = damp(this.vel.x, _d.x, A.accel, dt);
     this.vel.y = damp(this.vel.y, _d.y, A.accel, dt);
@@ -347,10 +376,17 @@ export class HeliFlight {
     const err = errDeg * DEG;
     _n.set(dir.x + (Math.random() - 0.5) * err * 2, dir.y + (Math.random() - 0.5) * err * 2, dir.z + (Math.random() - 0.5) * err * 2).normalize();
     const wh = g.world.raycast(o, _n, range, _hit);
-    const maxD = wh ? wh.dist : range;
+    // Eğitim Merkezi kapı makinelisi kursu: kalkan siluetler (oyuncunun mermisi); puanı training.js sayar
+    const th = byPlayer ? g.training?.raycast(o, _n, wh ? wh.dist : range) : null;
+    const maxD = th ? th.dist : wh ? wh.dist : range;
     const eh = g.enemies.raycast(o, _n, maxD);
     _v.copy(o).addScaledVector(_n, eh ? eh.dist : maxD);
-    if (eh && !eh.armor) {
+    if (th && !eh) {
+      this.gunShots = (this.gunShots || 0) + 1;
+      const kind = g.training.onHit(th, `door${this.gunShots}`);
+      g.effects.impact(th.point, th.normal, th.surface, 0.6);
+      if (kind) g.events.emit('hitmarker', kind, false);
+    } else if (eh && !eh.armor) {
       const was = eh.enemy.alive;
       const out = eh.enemy.takeDamage(damage * (eh.zone === 'head' ? 2 : 1), { zone: eh.zone, dir: _n, point: eh.point, source: byPlayer ? 'player' : 'ally', weapon });
       g.effects.impact(eh.point, _d.copy(_n).negate(), out.armorHit ? 'metal' : 'flesh', 0.6);

@@ -3363,12 +3363,14 @@ console.log('Atış poligonu');
     const g = window.__game;
     const T = g.training;
     return {
-      props: g.world.props.length, pops: T.pops.basic.length + T.pops.reaction.length, house: T.houseTargets.length, steel: T.steel.length,
-      signs: T.signs.size, inter: g.mission.interactables.filter((i) => i.id.startsWith('train-')).length, tex: !!T.pops.basic[0].meshes[0]?.material.map,
+      props: g.world.props.length, pops: T.popSets.get('basic').length + T.popSets.get('reaction').length, sets: T.popSets.size, house: T.houseTargets.length, steel: T.steel.length,
+      signs: T.signs.size, inter: g.mission.interactables.filter((i) => i.id.startsWith('train-')).length, tex: !!T.popSets.get('basic')[0].meshes[0]?.material.map,
+      plates: T.plates.length, dummies: T.dummies.length, boards: T.boards.length, hard: T.hard.launcher.length + T.hard.field.length, tank: !!T.tank, heli: !!T.heli, rings: T.rings.length,
       obj: g.mission.currentText().detail,
     };
   });
-  check(tr.props > 300 && tr.tex && tr.pops === 18 && tr.house === 12 && tr.steel === 5 && tr.signs === 6 && tr.inter === 6 && tr.obj.includes('Madalya 0/6'), `Eğitim Merkezi kuruldu (${JSON.stringify(tr)})`);
+  check(tr.props > 300 && tr.tex && tr.pops === 18 && tr.sets === 8 && tr.house === 12 && tr.steel === 9 && tr.signs === 22 && tr.inter === 22 && tr.obj.includes('Madalya 0/22'), `Eğitim Merkezi kuruldu (${JSON.stringify(tr)})`);
+  check(tr.plates === 8 && tr.dummies === 8 && tr.boards === 3 && tr.hard === 6 && tr.tank && tr.heli && tr.rings === 7, `Doğu kanadı: çelik plakalar, mankenler, halka levhalar, zırhlı hedefler, tank ve helikopter (${JSON.stringify(tr)})`);
   await page.evaluate(() => {
     const g = window.__game;
     window.__look = (x, y, z, tx, ty, tz) => {
@@ -3434,7 +3436,7 @@ console.log('Atış poligonu');
     T.start('sniper');
     __step(3.3);
     let n = 0;
-    for (const s of T.steel) {
+    for (const s of T.steelOf('sniper')) {
       const sh = s.shapes[0];
       const c = Math.cos(s.yaw);
       const sn = Math.sin(s.yaw);
@@ -3464,6 +3466,141 @@ console.log('Atış poligonu');
     return { run: !!T.run, runs: g.save.data.training.reaction?.runs ?? 0 };
   });
   check(!leave.run && leave.runs === 0, `Alandan çıkınca kurs yarıda kaldı, kayda yazılmadı (${JSON.stringify(leave)})`);
+  // Doğu kanadı (kullanıcı isteği "her silahı özenle kullanmayı öğreten, mermilerden kaçtığımız yerler, tank,
+  // helikopter, zırhlı araç"): bıçak, bazuka, canlı ateş, tank sürüşü, konvoy, helikopter pilotu, kapı makinelisi
+  const east = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    const D = T.D;
+    const out = {};
+    const done = (id) => g.save.data.training[id] || null;
+    // Bıçak: giriş çizgisinden geçince süre başlar; her manken bıçakla devrilir (düşman yoksa meleeHit)
+    const K = D.knife;
+    const st = D.stations.knife;
+    __look(st.pos.x, 0, st.pos.z - 1.3, st.pos.x, 1, st.pos.z - 10);
+    T.start('knife');
+    out.knifeReady = T.run?.phase;
+    __look((K.entry.minx + K.entry.maxx) / 2, 0, K.entry.line - 1, (K.entry.minx + K.entry.maxx) / 2, 1, K.entry.line - 10);
+    __step(0.1);
+    out.knifeLive = T.run?.phase;
+    let kills = 0;
+    for (const d of T.dummies) {
+      __look(d.pos.x, 0, d.pos.z + 1.2, d.pos.x, 1.2, d.pos.z);
+      const o = g.world.newVec(d.pos.x, 1.6, d.pos.z + 1.2);
+      const f = g.world.newVec(0, -0.2, -1).normalize();
+      if (T.meleeHit(o, f, 2.4)?.kind === 'kill') kills++;
+    }
+    __step(1);
+    out.knife = { kills, rec: done('knife') };
+    // Bazuka: üç zırhlı araç turuncu dumanla işaretli; roket patlaması imha eder (el bombası sayılmaz)
+    const L = D.launcher;
+    __look(L.shooter.x, 0, L.shooter.z, L.wrecks[0].pos.x, 1, L.wrecks[0].pos.z);
+    T.start('launcher');
+    __step(3.3);
+    out.armed = T.run?.armed.filter((h) => h.smoke).length;
+    const w0 = L.wrecks[0];
+    g.explode(g.world.newVec(w0.pos.x, 1, w0.pos.z), 3, 0, 'player', 1, 'frag');
+    out.fragCounted = T.run?.hits.length;
+    for (const w of L.wrecks) g.explode(g.world.newVec(w.pos.x, w.half[1] * 0.6, w.pos.z + w.half[2] + 0.3), 3, 0, 'player', 1, 'rocket');
+    __step(2);
+    out.launcher = done('launcher');
+    // Ateş altında sürünme: ayakta şeritte kalan makineli mermisine yakalanır (hasarsız, süre cezası)
+    const C = D.crawl;
+    const cs = D.stations.crawl;
+    __look(cs.pos.x, 0, cs.pos.z - 1.3, cs.pos.x, 1, cs.pos.z - 10);
+    T.start('crawl');
+    out.crawlReady = T.run?.phase;
+    __look(166, 0, C.lane.start - 1.5, 166, 1, C.lane.finish);
+    __step(0.1);
+    out.crawlLive = T.run?.phase;
+    const hp0 = g.player.health.hp;
+    __step(4);
+    out.crawlHits = T.run?.hits;
+    out.hpSame = g.player.health.hp === hp0;
+    __look(166, 0, C.lane.finish - 1, 166, 1, C.lane.finish - 10);
+    __step(0.1);
+    out.crawl = done('crawl');
+    // Tank: bin, dört kapı, atış kutusunda dur (siluet + araç), parka dön
+    const tk = T.tank;
+    const ts = D.stations.tank;
+    __look(ts.pos.x, 0, ts.pos.z - 1.3, ts.pos.x, 1, ts.pos.z - 10);
+    T.start('tank');
+    out.tankReady = T.run?.phase;
+    g.vehicles.enter(tk);
+    __step(0.1);
+    out.tankLive = T.run?.phase;
+    const put = (p) => {
+      tk.pos.set(p.x, 0, p.z);
+      tk.vel = 0;
+      g.player.pos.copy(tk.pos);
+      __step(0.1);
+    };
+    for (const p of D.tank.gates) put(p);
+    out.tankStage = T.run?.stage;
+    put(D.tank.fire.pos);
+    out.coax = T.run?.live.length;
+    out.tankArmed = T.run?.armed.length;
+    let sh = 0;
+    for (const s of [...(T.run?.live || [])]) if (T.onHit({ target: s, kind: 'pop', point: s.root.position.clone(), dist: 20 }, `coaxTest${sh++}`)) out.coaxHit = (out.coaxHit || 0) + 1;
+    for (const h of [...(T.run?.armed || [])]) g.explode(h.top(g.world.newVec()), 3, 0, 'player', 1, 'rocket');
+    __step(0.1);
+    out.parkStage = T.run?.stage;
+    put(D.tank.park);
+    out.tank = done('tank');
+    g.vehicles.exit(false, true);
+    // Konvoy: tank yolu kendi gider, oyuncu inemez; yarıda bırakılınca kilit kalkar
+    const cv = D.stations.convoy;
+    __look(cv.pos.x, 0, cv.pos.z - 1.3, cv.pos.x, 1, cv.pos.z - 10);
+    T.start('convoy');
+    g.vehicles.enter(tk);
+    __step(0.1);
+    const mv = tk.autopilot?.(0.05);
+    out.convoy = { live: T.run?.phase, auto: !!tk.autopilot, lock: g.vehicles.lockExit, thr: mv?.y, armed: T.run?.armed.length };
+    T.abort('deneme');
+    out.convoy.after = { auto: !!tk.autopilot, lock: g.vehicles.lockExit };
+    g.vehicles.exit(false, true);
+    // Helikopter pilotu: binilir, yedi halka, iki araç burun roketiyle, helipiste iniş
+    const hs = D.stations.heli;
+    __look(hs.pos.x, 0, hs.pos.z - 1.3, hs.pos.x, 1, hs.pos.z - 10);
+    T.start('heli');
+    __step(3.3);
+    const f = T.flight;
+    out.heliOn = !!f?.active && g.mission.flight === f && document.body.classList.contains('inHeli') && f.seat === 'pilot' && f.lockSeat;
+    out.ringVis = T.rings.filter((m) => m.visible).length;
+    for (const r of D.heli.rings) {
+      f.pos.copy(r);
+      __step(0.05);
+    }
+    out.heliStage = T.run?.stage;
+    for (const i of D.heli.wrecks) {
+      const w = D.field.wrecks[i];
+      g.explode(g.world.newVec(w.pos.x, w.half[1], w.pos.z), 3, 0, 'player', 1, 'rocket');
+    }
+    __step(0.05);
+    out.landStage = T.run?.stage;
+    f.pos.set(D.heli.pad.pos.x, D.heli.pad.y + 2.4, D.heli.pad.pos.z);
+    f.vel.set(0, 0, 0);
+    __step(0.05);
+    out.heli = done('heli');
+    out.heliOff = !f.active && !g.mission.flight && !document.body.classList.contains('inHeli') && !g.player.invulnerable;
+    __step(2);
+    // Kapı makinelisi: yapay zekâ pilotu kalkar, koltuk kilitli; yarıda kalınca helipiste inilir
+    const gs = D.stations.gunner;
+    __look(gs.pos.x, 0, gs.pos.z - 1.3, gs.pos.x, 1, gs.pos.z - 10);
+    T.start('gunner');
+    out.gunner = { on: !!T.flight?.active && T.flight.seat === 'gunner' && T.flight.lockSeat, seq: T.run?.seq.length };
+    T.abort('deneme');
+    out.gunner.off = !T.flight.active && !g.mission.flight;
+    return out;
+  });
+  check(east.knifeReady === 'ready' && east.knifeLive === 'live' && east.knife.kills === 8 && east.knife.rec?.medal === 'gold', `Bıçak avlusu: giriş çizgisi, sekiz manken bıçakla devrildi → altın (${JSON.stringify(east.knife)})`);
+  check(east.armed === 3 && east.fragCounted === 0 && east.launcher?.medal === 'gold', `Bazuka: üç işaretli zırhlı hedef, bomba sayılmaz, roketle imha → altın (${JSON.stringify({ armed: east.armed, frag: east.fragCounted, rec: east.launcher })})`);
+  check(east.crawlReady === 'ready' && east.crawlLive === 'live' && east.crawlHits > 0 && east.hpSame && east.crawl?.runs === 1 && east.crawl.best >= east.crawlHits * 8, `Ateş altında sürünme: ayakta kalan vurulur (${east.crawlHits}), can düşmez, ceza süreye (${JSON.stringify(east.crawl)})`);
+  check(east.tankReady === 'ready' && east.tankLive === 'live' && east.tankStage === 'fire' && east.coax === 4 && east.tankArmed === 3 && east.coaxHit === 4 && east.parkStage === 'park' && east.tank?.medal === 'gold', `Tank sürüşü: binince başlar, kapılar, atış kutusu (4 siluet, 3 araç), park → altın (${JSON.stringify(east)})`);
+  check(east.convoy.live === 'live' && east.convoy.auto && east.convoy.lock && east.convoy.thr > 0 && east.convoy.armed === 3 && !east.convoy.after.auto && !east.convoy.after.lock, `Konvoy: tank yolu kendi gider, inilemez, yarıda kilit kalkar (${JSON.stringify(east.convoy)})`);
+  check(east.heliOn && east.ringVis === 7 && east.heliStage === 'rockets' && east.landStage === 'land' && east.heli?.medal === 'gold' && east.heliOff, `Helikopter pilotu: binildi, halkalar, roketler, iniş → altın, koltuktan inildi (${JSON.stringify({ on: east.heliOn, rings: east.ringVis, st: east.heliStage, land: east.landStage, rec: east.heli, off: east.heliOff })})`);
+  check(east.gunner.on && east.gunner.seq === 18 && east.gunner.off, `Kapı makinelisi: yapay zekâ pilotu, kilitli koltuk, yarıda iniş (${JSON.stringify(east.gunner)})`);
+  await page.screenshot({ path: join(shots, '10c-training-east.png') });
   const lastErr = await page.evaluate(() => (window.__game.lastError ? String(window.__game.lastError.stack || window.__game.lastError) : null));
   check(!lastErr, `Döngüde istisna yok${lastErr ? `: ${lastErr}` : ''}`);
   await page.close();

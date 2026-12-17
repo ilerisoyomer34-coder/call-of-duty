@@ -379,17 +379,283 @@ function sniperRange(W) {
   };
 }
 
+// ============================================================
+// DOĞU KANADI (kullanıcı isteği "her silahı özenle kullanmayı öğreten, mermilerden kaçtığımız yerler, tank, helikopter,
+// zırhlı araç"): kuzey şeridinde silah yuvaları (14 m), bıçak avlusu, uzun şeritler; güneyde ateş altında sürünme ve
+// ilerleme; en doğuda araç sahası (tank parkuru, konvoy yolu, hedef alanı) ve helipist.
+// ============================================================
+const BAY_Z = 62; // atış tezgâhı
+const SHOOT_Z = 63.9; // atıcının durduğu yer (tezgâhın kuzeyi)
+
+// Kuzey şeridi yuvası: tezgâh (booth: false → yüzüstü atış için açık atış hattı), zemin, yola patika
+function bay(W, cx, { booth: withBooth = true, half = 6.5 } = {}) {
+  if (withBooth) booth(W, cx, BAY_Z);
+  else W.block(cx, 0.012, 62.4, 10, 0.01, 0.25, 'paint', 'concrete', { collide: false, tint: 0xf2efe6 });
+  strip(W, cx, 66.5, half * 2 - 1, 9, 'concrete', 0xb8b2a4, 0.006);
+  strip(W, cx + 4, 74, 3, 6);
+  return { shooter: V(cx, SHOOT_Z), area: { minx: cx - half, maxx: cx + half, minz: 62.7, maxz: 76.5 } };
+}
+
+// Bıçak/manken ya da devrilen çelik hedef (görünüm training.js'te, yalnız yer ve yön)
+const at = (x, z, fx, fz) => ({ pos: V(x, z), yaw: aim(V(x, z), V(fx, fz)) });
+
+function weaponBays(W) {
+  // Yuvalar arası setler (x = sınır) ve ortak arka set; z 8–57
+  for (const x of [159, 173, 187, 201, 215, 229, 243]) berm(W, x, 32.5, 2, 2.5, 49);
+  berm(W, 201, 2.5, 86, 4.5, 3);
+  // 1) TABANCA · çift atış (166): 7–15 m, her hedef iki isabette düşer. Yan açı en çok ~23°: tezgâhın yan panoları
+  // daha geniş açıyı kapatır (tezgâha yaslanan atıcı bütün hedefleri görür)
+  const pistol = bay(W, 166);
+  pistol.slots = fan(pistol.shooter, [[7, -22], [8, 23], [10, -12], [11, 20], [12, 2], [13, -18], [14, 12], [15, -6]]);
+  for (const s of pistol.slots) slotMound(W, s.pos, s.yaw);
+  // 2) POMPALI · çelik düşürme (180): 6–14 m'de sekiz devrilen çelik (Sketchfab "popper")
+  const shotgun = bay(W, 180);
+  shotgun.plates = fan(shotgun.shooter, [[6, -22], [7, 21], [8, -8], [9, 22], [10, 6], [11, -20], [12, 15], [14, -4]]);
+  for (const p of shotgun.plates) strip(W, p.pos.x, p.pos.z, 1.4, 1.4, 'dirt', 0x8a7056, 0.008);
+  // 3) TARAMALI · hareketli hedef (194): 10/16/22 m'de raylı tümsek, arkasında kayan siluetler
+  const smg = bay(W, 194);
+  // Her rayda iki siluet, farklı evrede kayar (slide: genlik m, hız rad/sn, evre); ön atıcıya (+Z: yaw π)
+  smg.slots = [[10, 1.25, 0], [10, 1.25, Math.PI], [16, 1.0, 1.4], [16, 1.0, 4.5], [22, 0.85, 2.6], [22, 0.85, 5.8]].map(([d, rate, phase]) => ({
+    pos: V(194, SHOOT_Z - d), yaw: Math.PI, dist: d, slide: { amp: 3.4, rate, phase },
+  }));
+  for (const d of [10, 16, 22]) {
+    const z = SHOOT_Z - d + 0.75;
+    let model = true;
+    for (const dx of [-3.2, -1.1, 1.1, 3.2]) model = !!W.addProp?.('trSandbags', 194 + dx, 0, z, 0, 0.46) && model;
+    W.block(194, 0, z, 9.4, 0.42, 0.6, 'sand', 'sand', { tint: 0xbfa478, visible: !model });
+    W.block(194, 0.004, SHOOT_Z - d, 9.4, 0.03, 0.12, 'metalDark', 'metal', { collide: false });
+  }
+  // 4) TÜFEK · halka levha (208): 25/40/55 m, Sketchfab levha ayağı, halkalar training.js'te
+  const rifle = bay(W, 208);
+  // Levhalar düz (yaw π): kâğıt dikdörtgen tahtanın önüne yapışır, eğik dursa halka eliptik görünürdü
+  rifle.boards = fan(rifle.shooter, [[25, -8], [40, 6], [55, -3]]).map((b, i) => ({ ...b, yaw: Math.PI, mult: [1, 1.5, 2][i] }));
+  for (const b of rifle.boards) prop(W, 'trBoard', b.pos.x, b.pos.z, Math.PI, { box: [1.0, 2.0, 0.2], mat: 'wood', surface: 'wood' });
+  // 5) MİNİGUN · süpürme (222): 15–40 m'de dokuz yuva, aynı anda üç hedef
+  const minigun = bay(W, 222);
+  minigun.slots = fan(minigun.shooter, [[15, -14], [18, 10], [22, -4], [25, 9], [28, -8], [31, 3], [34, -6], [37, 6], [40, -2]]);
+  for (const s of minigun.slots) slotMound(W, s.pos, s.yaw);
+  // 6) ATIŞ POZİSYONLARI (236): tezgâhsız açık hat; ayakta, çömelik, yüzüstü
+  const positions = bay(W, 236, { booth: false });
+  positions.slots = fan(positions.shooter, [[12, -16], [16, 12], [20, -6], [25, 9], [30, -3], [35, 6], [40, -4], [45, 3], [22, 1]]);
+  for (const s of positions.slots) slotMound(W, s.pos, s.yaw);
+  W.block(236, 0.008, 64.6, 2.4, 0.02, 3.2, 'tarpGreen', 'wood', { collide: false });
+  // Yuvaların önünde: masalar, cephane kutuları
+  for (const [x, z] of [[163, 70], [191, 70], [219, 70], [233, 70]]) {
+    prop(W, 'trTable', x, z, 0, { mat: 'metal', surface: 'metal' });
+    decor(W, 'trAmmoCans', x - 0.45, z, 0.1, { y: 0.805 });
+    decor(W, 'trAmmo', x + 0.45, z, -0.2, { y: 0.805 });
+  }
+  return { pistol, shotgun, smg, rifle, minigun, positions };
+}
+
+// BIÇAK AVLUSU (x 245–261): çitli avlu, sekiz manken, kuzeyden girilir
+function knifeYard(W) {
+  fence(W, 'z', 40, 73, 245);
+  fence(W, 'z', 40, 73, 261);
+  fence(W, 'x', 245, 261, 40);
+  fence(W, 'x', 245, 249.5, 73);
+  fence(W, 'x', 256.5, 261, 73);
+  strip(W, 253, 56.5, 15.6, 33, 'dirt', 0x9a8062, 0.006);
+  for (const [x, z, r] of [[249, 60, 0.3], [257, 52, -0.4], [250, 45, 1.1]]) prop(W, 'trTires', x, z, 0, { box: [1.1, 1.47, 1.1], mat: 'tire', surface: 'wood' });
+  prop(W, 'trSupplyCrate', 257.5, 63, 0, { mat: 'olive', surface: 'wood' });
+  prop(W, 'trLog', 252, 54, 0, { mat: 'woodDark', surface: 'wood' });
+  const dummies = [
+    at(248.5, 66, 253, 72), at(258, 67, 253, 72), at(253, 61, 253, 72), at(247.5, 54, 252, 58),
+    at(259, 58, 253, 62), at(254, 48.5, 253, 56), at(247.5, 43, 251, 50), at(258.5, 43.5, 255, 50),
+  ];
+  return {
+    dummies,
+    entry: { minx: 249.5, maxx: 256.5, line: 71.5 }, // girişten (z bunun altına) geçince süre başlar
+    area: { minx: 244, maxx: 262, minz: 38.5, maxz: 77 },
+  };
+}
+
+// UZUN ŞERİTLER: bazuka (270), ağır taramalı (283,5), nişancı tüfeği (296,5)
+function longLanes(W) {
+  for (const [x, z0, z1] of [[263, -46, 57], [277, -46, 57], [290, -100, 57], [303.5, -103, 57]]) berm(W, x, (z0 + z1) / 2, 2, 3, z1 - z0);
+  berm(W, 276.5, -47.5, 27, 4, 3);
+  berm(W, 296.75, -102, 12.5, 5, 3);
+  // Bazuka: 50/75/100 m'de enkaz araç (roketle imha); çarpıştırıcılar roketi patlatır
+  const launcher = bay(W, 270);
+  const wreckDefs = [['trWreckSedan', 50, -5, [2.6, 1.6, 4.4]], ['trWreckPickup', 75, 4, [3.4, 1.85, 5.2]], ['trBtr', 100, -2, [3.0, 2.6, 7.4]]];
+  launcher.wrecks = wreckDefs.map(([id, d, a, box]) => {
+    const [s] = fan(launcher.shooter, [[d, a]]);
+    prop(W, id, s.pos.x, s.pos.z, 0, { box, mat: 'rust', surface: 'metal' });
+    return { id, pos: s.pos, dist: d, half: [box[0] / 2, box[1], box[2] / 2] };
+  });
+  // Ağır taramalı: tezgâhsız (yüzüstü), 40–100 m dokuz yuva
+  const lmg = bay(W, 283.5, { booth: false, half: 6 });
+  lmg.slots = fan(lmg.shooter, [[40, -5], [48, 4], [55, -3], [62, 3.5], [70, -2.5], [77, 2], [85, -1.5], [92, 2.5], [100, 0]]);
+  for (const s of lmg.slots) slotMound(W, s.pos, s.yaw);
+  decor(W, 'trSandbags', 283.5, 62.2, 0, { s: 0.4 });
+  // Nişancı tüfeği: 80/110/135/160 m çelik; açılar farklı (yakın hedef uzaktakini örtmesin)
+  const marksman = bay(W, 296.5, { booth: false, half: 6 });
+  marksman.steel = [['trSteelSil', 80, -2.2], ['trGong', 110, 1.6], ['trSteelSil', 135, -0.4], ['trGong', 160, 0.7]].map(([id, d, a]) => {
+    const [s] = fan(marksman.shooter, [[d, a]]);
+    W.addProp?.(id, s.pos.x, 0, s.pos.z, s.yaw) || W.block(s.pos.x, 0, s.pos.z, 1.2, 2.6, 0.2, 'metalDark', 'metal', { collide: false, rotY: s.yaw });
+    return { id, pos: s.pos, yaw: s.yaw, dist: d };
+  });
+  decor(W, 'trSandbags', 296.5, 62.2, 0, { s: 0.4 });
+  for (const x of [266, 280.5]) decor(W, 'trSupplyCrate', x, 72.5, 0);
+  return { launcher, lmg, marksman };
+}
+
+// ATEŞ ALTINDA SÜRÜNME (x 160–172): kuzeyden güneye 42 m, üç tel örgü bölümü, güneyde iki ağır makineli baş üstünden ateş eder
+function crawlLane(W) {
+  const X0 = 160;
+  const X1 = 172;
+  const cx = (X0 + X1) / 2;
+  fence(W, 'z', -52, -6, X0 - 0.4);
+  fence(W, 'z', -52, -6, X1 + 0.4);
+  strip(W, cx, -30, X1 - X0, 46, 'dirt', 0x7a6248, 0.008);
+  // Tel örgü tavanları: 0,72–1,22 m (yalnız yüzüstü geçilir)
+  const wires = [[-16, -22], [-28, -34], [-40, -46]];
+  for (const [a, b] of wires) {
+    W.box(cx, 0.97, (a + b) / 2, X1 - X0, 0.5, a - b, 'metalDark', 'metal', { visible: false });
+    for (let z = b; z <= a; z += 1) {
+      W.block(cx, 0.8 + (Math.round(z) % 2 ? 0.1 : 0), z, X1 - X0, 0.02, 0.02, 'metalDark', 'metal', { collide: false });
+      for (const s of [-1, 1]) W.block(cx + s * ((X1 - X0) / 2 - 0.1), 0, z, 0.08, 1.05, 0.08, 'woodDark', 'wood', { collide: false });
+    }
+    for (let i = 0; i < 9; i++) W.block(X0 + 0.7 + i * 1.33, 0.86, (a + b) / 2, 0.02, 0.02, a - b, 'metalDark', 'metal', { collide: false });
+  }
+  // Kütükler ve kum torbaları (görünüm; alçak, sürünerek aşılmaz değil: kenarda)
+  for (const z of [-11, -25, -37, -49]) decor(W, 'trLog', z % 2 ? X0 + 2 : X1 - 2, z, Q * 0.1);
+  // Başlangıç (kırmızı) ve bitiş (yeşil) çizgisi
+  for (const [z, tint] of [[-8, 0xd04030], [-50, 0x40a050]]) W.block(cx, 0.012, z, X1 - X0, 0.01, 0.35, 'paint', 'concrete', { collide: false, tint });
+  // Makineli yuvası: kum torbası set + iki M2 (görünüm), arkasında toprak set
+  W.block(cx, 0, -60, 14, 0.8, 2, 'sandbag', 'sandbag');
+  const guns = [V(163, -60), V(169, -60)];
+  for (const p of guns) decor(W, 'trM2', p.x, p.z, Math.PI, { y: 0.8 });
+  berm(W, cx, -66, 18, 3.5, 3);
+  return {
+    guns: guns.map((p) => ({ pos: p, muzzle: V(p.x, -59.2, 1.16) })),
+    lane: { minx: X0, maxx: X1, start: -8, finish: -50 },
+    pits: [V(158.2, -20), V(173.8, -31), V(158.2, -43), V(173.8, -14)],
+    area: { minx: X0 - 1, maxx: X1 + 1, minz: -56, maxz: 0 },
+  };
+}
+
+// ATEŞ ALTINDA İLERLEME (x 180–232): güneydeki yüksek mevziden süpüren makineliye karşı siperden sipere
+function dodgeField(W) {
+  const X0 = 180;
+  const X1 = 232;
+  berm(W, 176.5, -32, 3, 3, 64);
+  berm(W, 235.5, -32, 3, 3, 64);
+  strip(W, 206, -32, X1 - X0, 50, 'dirt', 0x9a8062, 0.006);
+  // Siperler (çarpışır, mermiyi tutar): Hesco, T-duvar, kütük yığını, enkaz, kum torbası
+  prop(W, 'trHesco', 186, -14, 0, { mat: 'sand', surface: 'sand' });
+  prop(W, 'trHesco', 197, -15, 0, { mat: 'sand', surface: 'sand' });
+  prop(W, 'trHesco', 214, -14, 0, { mat: 'sand', surface: 'sand' });
+  prop(W, 'trHesco', 226, -15, 0, { mat: 'sand', surface: 'sand' });
+  for (const x of [190, 204, 220]) prop(W, 'trTwall', x, -24, 0, { mat: 'concrete', surface: 'concrete', tint: 0xd0ccc0 });
+  prop(W, 'trLogPile', 211, -25, 0, { box: [3.1, 0.9, 1.1], mat: 'woodDark', surface: 'wood' });
+  prop(W, 'trWreckCar', 187, -34, Q, { box: [2.6, 1.6, 4.2], mat: 'rust', surface: 'metal' });
+  prop(W, 'trWreckSedan', 223, -34, Q, { box: [2.6, 1.6, 4.4], mat: 'rust', surface: 'metal' });
+  prop(W, 'trHesco', 205, -35, 0, { mat: 'sand', surface: 'sand' });
+  for (const x of [192, 210, 226]) prop(W, 'trSandbags', x, -44, 0, { mat: 'sandbag', surface: 'sandbag' });
+  prop(W, 'trTwall', 201, -45, 0, { mat: 'concrete', surface: 'concrete', tint: 0xd0ccc0 });
+  for (const [z, tint] of [[-8, 0xd04030], [-54, 0x40a050]]) W.block(206, 0.012, z, X1 - X0, 0.01, 0.35, 'paint', 'concrete', { collide: false, tint });
+  // Yüksek makineli mevzisi + projektör
+  W.block(206, 0, -66, 4, 1.5, 2.4, 'sandbag', 'sandbag');
+  decor(W, 'trM2', 206, -66, Math.PI, { y: 1.5 });
+  decor(W, 'trSearchlight', 210, -66.5, Math.PI);
+  berm(W, 206, -71, 26, 4, 3);
+  return {
+    gun: { pos: V(206, -66), muzzle: V(206, -65.2, 1.86) },
+    lane: { minx: X0, maxx: X1, start: -8, finish: -54 },
+    area: { minx: X0 - 1, maxx: X1 + 1, minz: -58, maxz: 0 },
+  };
+}
+
+// ARAÇ SAHASI (x 305–400): eğitim tankı, kapılı sürüş parkuru, konvoy yolu, ortada hedef alanı; kuzeyde helipist
+function vehicleGround(W) {
+  const park = V(318, 62);
+  const C = V(354, -12); // hedef alanının ortası
+  strip(W, park.x, park.z, 10, 12, 'concreteDark', 0x8e887c, 0.006);
+  // Hedef alanı: on iki siluet yuvası (çember, dışa dönük: konvoy ve helikopter dışarıdan görür) ve üç enkaz
+  const slots = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const pos = V(C.x + Math.cos(a) * 26, C.z + Math.sin(a) * 26);
+    const yaw = aim(pos, V(C.x + Math.cos(a) * 60, C.z + Math.sin(a) * 60));
+    slots.push({ pos, yaw, dist: 26 });
+    slotMound(W, pos, yaw);
+  }
+  // box: eşyanın kendi eksenlerinde; half: dünya eksenlerinde yarı en, boy, yarı derinlik (çeyrek dönüşte yer değiştirir)
+  const wrecks = [['trWreckTruck', 345, -30, Q, [2.1, 1.8, 5.4]], ['trBtr', 366, 2, 0, [3.0, 2.6, 7.4]], ['trWreckCar', 348, 22, 0, [2.6, 1.6, 4.2]]].map(([id, x, z, yaw, box]) => {
+    prop(W, id, x, z, yaw, { box, mat: 'rust', surface: 'metal' });
+    const q = Math.round(yaw / Q) & 1;
+    return { id, pos: V(x, z), half: [(q ? box[2] : box[0]) / 2, box[1], (q ? box[0] : box[2]) / 2] };
+  });
+  // Tank parkuru: dört kapı (slalom), atış kutusu, park yeri
+  const gates = [V(322, 38), V(313, 18), V(322, -2), V(313, -22)];
+  for (const g of gates) {
+    for (const s of [-1, 1]) {
+      decor(W, 'trBarricade', g.x + s * 4.6, g.z, 0);
+      W.block(g.x + s * 4.6, 0, g.z, 0.12, 2.6, 0.12, 'paint', 'concrete', { collide: false, tint: 0xe08050 });
+      W.block(g.x + s * 4.6, 2.5, g.z, 0.5, 0.35, 0.05, 'tarpRed', 'wood', { collide: false });
+    }
+  }
+  const fire = { pos: V(318, -50), r: 4.5 };
+  W.block(fire.pos.x, 0.012, fire.pos.z, 9, 0.01, 9, 'paint', 'concrete', { collide: false, tint: 0xd8c27a });
+  W.block(fire.pos.x, 0.014, fire.pos.z, 7.6, 0.01, 7.6, 'dirt', 'sand', { collide: false, tint: 0x9a8062 });
+  // Konvoy yolu (saat yönünde): batıdan güneye, doğudan kuzeye, parka dönüş
+  const route = [V(318, 40), V(318, 0), V(318, -40), V(326, -72), V(354, -82), V(382, -72), V(392, -42), V(393, -10), V(391, 22), V(380, 52), V(352, 64), V(330, 64)];
+  for (let i = 0; i < route.length; i++) {
+    const a = route[i];
+    const b = route[(i + 1) % route.length];
+    if (i === route.length - 1) break;
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    W.block((a.x + b.x) / 2, 0.005, (a.z + b.z) / 2, 4.5, 0.01, len + 4, 'dirt', 'sand', { collide: false, tint: 0x8a7458, rotY: Math.atan2(b.x - a.x, b.z - a.z) });
+  }
+  // Süs: Hesco hattı, akaryakıt tankı, bidonlar, ışık kulesi, tribün
+  for (const z of [-60, -66]) prop(W, 'trHesco', 307.5, z, 0, { mat: 'sand', surface: 'sand' });
+  prop(W, 'trFuelTank', 396, 70, Q, { box: [3.4, 1.9, 2.9], mat: 'metalDark', surface: 'metal' });
+  prop(W, 'trJerryCans', 391.5, 69.5, Q, { mat: 'olive', surface: 'metal' });
+  prop(W, 'trLightTower', 340, 72.5, 0, { box: [4.2, 2.2, 2.4], mat: 'craneYellow', surface: 'metal' });
+  prop(W, 'trBleacher', 340, 92, Math.PI, { mat: 'metal', surface: 'metal' });
+  prop(W, 'trBleacher', 343.2, 92, Math.PI, { mat: 'metal', surface: 'metal' });
+  // Helipist (kuzey): iniş yeri ve park etmiş eğitim helikopteri (training.js kurar)
+  W.block(370, 0, 98, 16, 0.06, 16, 'helipad', 'concrete');
+  W.block(370 - 2.5, 0.06, 98, 0.8, 0.01, 6, 'paint', 'concrete', { collide: false });
+  W.block(370 + 2.5, 0.06, 98, 0.8, 0.01, 6, 'paint', 'concrete', { collide: false });
+  W.block(370, 0.06, 98, 4.2, 0.01, 0.8, 'paint', 'concrete', { collide: false });
+  for (const [x, z] of [[361, 89], [379, 89], [361, 107], [379, 107]]) W.block(x, 0, z, 0.3, 0.35, 0.3, 'lampRed', 'metal', { collide: false });
+  prop(W, 'trPortaPotty', 393, 106, -Q, { mat: 'tarpGreen', surface: 'wood' });
+  prop(W, 'trPortaPotty', 393, 104.6, -Q, { mat: 'tarpGreen', surface: 'wood' });
+  strip(W, 370, 87, 4, 8);
+  const pad = { pos: V(370, 98), y: 0.06, yaw: 0, r: 7 };
+  // Helikopter halkaları (pilot kursu): sırayla geçilir
+  const rings = [[366, 18, 52], [330, 22, 12], [282, 28, -28], [222, 24, -40], [190, 30, 18], [250, 20, 42], [318, 26, -18]].map(([x, y, z]) => V(x, z, y));
+  const big = { minx: -200, maxx: 450, minz: -160, maxz: 165 };
+  const yard = { minx: 305, maxx: 401, minz: -101, maxz: 84 };
+  return {
+    tank: { park, gates, fire, coax: [6, 7, 8, 9], wrecks: [0, 1, 2], area: yard, gateR: 4.8, parkR: 5 },
+    convoy: { route, area: yard },
+    field: { center: C, slots, wrecks },
+    heli: { pad, rings, ringR: 6.5, wrecks: [0, 2], area: big },
+    gunner: { pad, center: C, orbitR: 50, alt: 22, area: big },
+    vehicle: { kind: 'tank', pos: park, yaw: 0, training: true },
+  };
+}
+
 export function buildTraining(W) {
-  W.bounds = { minx: -150, maxx: 150, minz: -105, maxz: 112 };
-  ground(W, 800);
-  horizon(W, { r0: 300, r1: 110, h0: 18, h1: 34, n: 54, inner: [180, 155] });
+  W.bounds = { minx: -150, maxx: 400, minz: -105, maxz: 112 };
+  ground(W, 1200);
+  horizon(W, { r0: 390, r1: 120, h0: 18, h1: 34, n: 64, inner: [180, 155], cx: 125, cz: 3 });
   // Sınır çiti (harita sınırı oyuncuyu zaten tutar: çarpıştırıcı yok)
-  fence(W, 'x', -150, 150, 112.3, false);
-  fence(W, 'x', -150, 150, -105.3, false);
+  fence(W, 'x', -150, 400, 112.3, false);
+  fence(W, 'x', -150, 400, -105.3, false);
   fence(W, 'z', -105, 112, -150.3, false);
-  fence(W, 'z', -105, 112, 150.3, false);
+  fence(W, 'z', -105, 112, 400.3, false);
+  // Eski doğu sınırı: doğu kanadına yalnız yoldan ve kuzeyden geçilir; güneyde keskin nişancı mermisini tutan set
+  fence(W, 'z', -58, 76, 150.3);
+  fence(W, 'z', 84, 112, 150.3);
+  berm(W, 151.5, -82.5, 3, 4, 45);
   // Yollar
-  strip(W, 0, 80, 296, 6);
+  strip(W, 125, 80, 546, 6);
+  strip(W, 154.5, 37, 6, 80);
+  strip(W, 197, -3.5, 90, 4);
   strip(W, -99, 3.5, 5, 147);
   strip(W, -118, -70, 38, 5);
   strip(W, 88, 44.5, 5, 65);
@@ -404,6 +670,12 @@ export function buildTraining(W) {
   const reaction = reactionRange(W);
   const grenade = grenadePit(W);
   const sniper = sniperRange(W);
+  const bays = weaponBays(W);
+  const knife = knifeYard(W);
+  const lanes = longLanes(W);
+  const crawl = crawlLane(W);
+  const dodge = dodgeField(W);
+  const veh = vehicleGround(W);
   // Kurs panoları: yol tarafından (+Z) okunur; El Bombası doğudaki yoldan (+X); Keskin Nişancı kulenin üstünde
   const station = (x, z, yaw, y = 0) => {
     const q = Math.round(yaw / Q) & 1;
@@ -417,6 +689,23 @@ export function buildTraining(W) {
     reaction: station(117.5, 73, Math.PI),
     grenade: station(70, 17.5, -Q),
     sniper: station(-141.4, -80.9, Math.PI, 3),
+    // Doğu kanadı: yuvaların panosu atıcının sağ arkasında, yol tarafından okunur
+    pistol: station(170, 69, Math.PI),
+    shotgun: station(184, 69, Math.PI),
+    smg: station(198, 69, Math.PI),
+    rifle: station(212, 69, Math.PI),
+    minigun: station(226, 69, Math.PI),
+    positions: station(240, 69, Math.PI),
+    knife: station(258.5, 75, Math.PI),
+    launcher: station(274, 69, Math.PI),
+    lmg: station(287.5, 69, Math.PI),
+    marksman: station(300.5, 69, Math.PI),
+    crawl: station(166, -2.5, 0),
+    dodge: station(193, -2.5, 0),
+    tank: station(309, 70, Math.PI),
+    convoy: station(327, 70, Math.PI),
+    heli: station(382.5, 93, -Q),
+    gunner: station(382.5, 101, -Q),
   };
   return {
     playerStart: { pos: V(0, 66), yaw: 0 },
@@ -436,7 +725,14 @@ export function buildTraining(W) {
       [-150, 76, 150, 84], [-102, -72, -96, 78], [-137, -73, -96, -67], [85, 12, 91, 78],
       [-31, -56, 31, 76], [-82, 55, -50, 70], [-117, -43, -107, 77], [-141, -43, -131, 77], [-141, -43, -107, -33],
       [50, 30, 80, 60], [113, 61, 129, 75], [52, 4, 78, 22], [-143, -82, -130, -68],
+      [150, 76, 400, 84], [151, -6, 158, 77], [158, -6, 244, 77], [244, 38, 305, 77], [263, -104, 304, 58],
+      [158, -58, 236, -1], [158, -72, 236, -58], [305, -101, 400, 84], [360, 88, 381, 108],
     ],
-    training: { board: { pos: V(0, 71.5), yaw: 0 }, stations, basic, obstacle, house, reaction, grenade, sniper },
+    // Eğitim tankı (mission.js boş araç olarak kurar; training.js yok edilmez yapar)
+    vehicles: [veh.vehicle],
+    training: {
+      board: { pos: V(0, 71.5), yaw: 0 }, stations, basic, obstacle, house, reaction, grenade, sniper,
+      ...bays, knife, ...lanes, crawl, dodge, tank: veh.tank, convoy: veh.convoy, field: veh.field, heli: veh.heli, gunner: veh.gunner,
+    },
   };
 }

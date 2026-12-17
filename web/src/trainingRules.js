@@ -11,9 +11,16 @@ export function courseById(id) {
   return COURSES.find((c) => c.id === id) || null;
 }
 
-// Süreli kurslarda (parkur, baskın evi) küçük değer iyidir; puanlılarda büyük
+// Süreli kurslarda (parkur, baskın evi, çelik düşürme, bıçak, canlı ateş, tank, helikopter) küçük değer iyidir;
+// puanlılarda büyük
+const TIMED = new Set(['run', 'house', 'plates', 'melee', 'fire', 'tank', 'heli']);
 export function lowerIsBetter(course) {
-  return course.type === 'run' || course.type === 'house';
+  return TIMED.has(course.type);
+}
+
+// Kursun hedef takımı: kalkan siluetler birden çok kursla paylaşılabilir (araç sahasının hedef alanı)
+export function setOf(course) {
+  return course.set || course.id;
 }
 
 export function medalRank(m) {
@@ -37,11 +44,54 @@ export function isBetter(course, a, b) {
   return lowerIsBetter(course) ? a < b : a > b;
 }
 
-// Kalkan hedef kursu: isabet + kafa eki + sivil cezası + isabet oranı eki (kursta atılan mermiye göre)
-export function popupScore(course, { hits = 0, heads = 0, civilians = 0, shots = 0 }) {
+// Kalkan hedef kursu: düşen hedef + kafa eki + sivil cezası + isabet oranı eki (kursta atılan mermiye göre) +
+// yüzüstü eki (ağır taramalı) + yanlış duruş cezası (atış pozisyonları). strikes: hedefe değen mermi (çift atışta
+// hedef iki mermide düşer; oran mermiyle ölçülür)
+export function popupScore(course, { hits = 0, heads = 0, civilians = 0, shots = 0, strikes, prone = 0, wrong = 0 }) {
   const P = course.points;
-  const acc = shots > 0 ? Math.min(1, hits / shots) : 0;
-  return Math.round(hits * P.hit + heads * P.head + civilians * P.civilian + acc * P.accuracy);
+  const acc = shots > 0 ? Math.min(1, (strikes ?? hits) / shots) : 0;
+  return Math.round(hits * P.hit + heads * P.head + civilians * P.civilian + acc * (P.accuracy || 0) + prone * (P.prone || 0) + wrong * (P.wrong || 0));
+}
+
+// Çelik düşürme (pompalı): süre + hedef sayısından fazla atılan her fişek cezası
+export function platesTime(course, { time, shots = 0, targets }) {
+  return +(time + Math.max(0, shots - targets) * course.penalty.shot).toFixed(2);
+}
+
+// Halka levha: her isabet halka × puan × levhanın uzaklık çarpanı
+export function ringScore(course, hits) {
+  return Math.round(hits.reduce((s, h) => s + h.ring * course.points.ring * h.mult, 0));
+}
+
+// Halka: kâğıdın ortasından uzaklık (m) → 10 (merkez) … 1; kâğıdın dışı 0
+export function ringOf(r, size, rings = 10) {
+  const step = size / 2 / rings;
+  return r >= size / 2 ? 0 : rings - Math.floor(r / step);
+}
+
+// Zırhlı hedef (bazuka): hedef başına puan + mesafe eki; hepsi vurulduysa artan roket başına ek
+export function hardScore(course, { hits, spare = 0, total }) {
+  const P = course.points;
+  const base = hits.reduce((s, h) => s + P.hit + Math.round(h.dist * P.perMeter), 0);
+  return base + (hits.length >= total ? Math.max(0, spare) * P.spare : 0);
+}
+
+// Canlı ateş: süre + her isabet cezası
+export function fireTime(course, { time, hits = 0 }) {
+  return +(time + hits * course.penalty.hit).toFixed(2);
+}
+
+// Konvoy: siluet + kafa eki + imha edilen araç
+export function convoyScore(course, { hits = 0, heads = 0, wrecks = 0 }) {
+  const P = course.points;
+  return hits * P.hit + heads * P.head + wrecks * P.wreck;
+}
+
+// Atış pozisyonlarında istenen duruş: sıranın üçte biri ayakta, sonra çömelik, sonra yüzüstü
+export function stanceFor(course, i) {
+  const list = course.stances;
+  if (!list?.length) return null;
+  return list[Math.min(list.length - 1, Math.floor((i * list.length) / course.count))];
 }
 
 // Baskın evi: geçen süre + sivil ve kalan düşman cezası (sn)
@@ -63,19 +113,28 @@ export function steelScore(course, hits) {
 
 // Kalkan hedef sırası: her adımda together kadar yuva (aynı anda kalkan), sivil olasılığı; aynı yuva art arda gelmez.
 // rand: [0,1) üreten işlev (oyunda Math.random, testte tohumlu)
-export function popupSequence(course, slots, rand) {
+// lead: ilk hedefe dek bekleme (helikopter kalkışı); stances: duruş değişiminde stanceGap kadar ek ara
+export function popupSequence(course, slots, rand, stanceGap = 3) {
   const out = [];
   let last = new Set();
-  let t = 0;
+  let t = course.lead || 0;
   let left = course.count;
+  let stance = null;
   while (left > 0) {
+    const st = stanceFor(course, course.count - left);
+    if (st !== stance) {
+      if (stance) t += stanceGap;
+      stance = st;
+    }
     const n = Math.min(left, Math.max(1, course.together > 1 && rand() < 0.5 ? course.together : 1), slots);
     const free = [...Array(slots).keys()].filter((i) => !last.has(i));
     const pool = free.length >= n ? free : [...Array(slots).keys()];
     const pick = new Set();
     while (pick.size < n) pick.add(pool[Math.floor(rand() * pool.length) % pool.length]);
     for (const slot of pick) {
-      out.push({ t: +t.toFixed(3), slot, civilian: rand() < course.civilian });
+      const e = { t: +t.toFixed(3), slot, civilian: rand() < course.civilian };
+      if (st) e.stance = st;
+      out.push(e);
       left--;
     }
     last = pick;

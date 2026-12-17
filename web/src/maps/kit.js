@@ -373,7 +373,8 @@ export function bunker(W, cx, cz, w, d, opts = {}) {
 
 // Uzak ufuk: tepe/dağ konileri ve alçak höyükler (çarpışmasız). opts: malzeme, renk, yarıçap
 export function horizon(W, opts = {}) {
-  const { seed = 7, n = 46, r0 = 190, r1 = 90, h0 = 14, h1 = 30, mat = 'sand', tint = 0xe0c9a0, rockTint = 0xa08a70, mounds = true, moundMat = mat, moundTint = 0xe8d2a8, inner = [85, 125], peak = 1 } = opts;
+  // cx/cz: tepe halkasının merkezi (harita orijinde ortalı değilse, ör. doğuya uzayan Eğitim Merkezi)
+  const { seed = 7, n = 46, r0 = 190, r1 = 90, h0 = 14, h1 = 30, mat = 'sand', tint = 0xe0c9a0, rockTint = 0xa08a70, mounds = true, moundMat = mat, moundTint = 0xe8d2a8, inner = [85, 125], peak = 1, cx = 0, cz = 0 } = opts;
   const rnd = mulberry(seed);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
@@ -383,7 +384,7 @@ export function horizon(W, opts = {}) {
     const h = (h0 + rnd() * h1) * peak;
     const g = new THREE.ConeGeometry(40 + rnd() * 40, h, 7, 1);
     g.scale(1, 1, 0.6 + rnd() * 0.6);
-    const m = new THREE.Matrix4().makeTranslation(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r).multiply(new THREE.Matrix4().makeRotationY(rnd() * 6));
+    const m = new THREE.Matrix4().makeTranslation(cx + Math.cos(a) * r, h / 2 - 2, cz + Math.sin(a) * r).multiply(new THREE.Matrix4().makeRotationY(rnd() * 6));
     W.addGeometry(g, i % 3 === 0 ? 'rock' : mat, m, i % 3 === 0 ? rockTint : tint);
   }
   if (!mounds) return;
@@ -393,7 +394,7 @@ export function horizon(W, opts = {}) {
     if (Math.abs(x) < inner[0] && Math.abs(z) < inner[1]) continue;
     const g = new THREE.SphereGeometry(12 + rnd() * 16, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2);
     g.scale(1.6, 0.22 + rnd() * 0.15, 1);
-    W.addGeometry(g, moundMat, new THREE.Matrix4().makeTranslation(x, -0.5, z), moundTint);
+    W.addGeometry(g, moundMat, new THREE.Matrix4().makeTranslation(cx + x, -0.5, cz + z), moundTint);
   }
 }
 

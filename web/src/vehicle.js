@@ -42,6 +42,7 @@ export class VehicleSystem {
 
   // Sahne değişirken: oyuncu araçtan sessizce ayrılır (dünya yeniden kurulduğu için iniş yeri aranmaz)
   clear() {
+    this.lockExit = false;
     if (this.driving) {
       this.game.player.vehicle = null;
       this.driving = null;
@@ -143,6 +144,8 @@ export class VehicleSystem {
     let t = wh ? wh.dist : VEHICLE.aimRange;
     const eh = g.enemies.raycast(cam.position, _fwd, t);
     if (eh) t = eh.dist;
+    const th = g.training?.raycast(cam.position, _fwd, t);
+    if (th) t = th.dist;
     // Kendi gövdesine çarpan ışın (kamera aracın arkasında) nişanı bozmasın: en az kamera–taret mesafesi
     t = Math.max(t, this.camDist + 4);
     _aim.copy(cam.position).addScaledVector(_fwd, t);
@@ -155,7 +158,11 @@ export class VehicleSystem {
     this.placeCamera(cam, v, 0);
     P.trauma = Math.max(0, P.trauma - dt * 1.6);
     P.shakeT += dt;
-    if (I.pressed('interact')) this.exit();
+    // lockExit: Eğitim Merkezi konvoy kursu sürerken araçtan inilmez (kurs bitince açılır)
+    if (I.pressed('interact')) {
+      if (this.lockExit) g.events.emit('message', 'KONVOY SÜRÜYOR · KURS BİTİNCE İNEBİLİRSİN', 'warn');
+      else this.exit();
+    }
     g.audio.updateEngine?.(v.engine, v.pos);
     this.updateHud(dt, v);
   }

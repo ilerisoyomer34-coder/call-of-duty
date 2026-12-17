@@ -1599,6 +1599,9 @@ export const HELI = {
   chaseHeight: 4,
   // Yapay zekâ pilotu (nişancı koltuğundayken): kalk, dön, uzaklaş
   auto: { alt: 26, orbitR: 42, orbitSpeed: 13, orbitSec: 28, speed: 16, leaveSpeed: 30, accel: 1.6, turnRate: 0.9 },
+  // Yapay zekâ pilotunun kalktığı yere inişi (Eğitim Merkezi kapı makinelisi kursu): hız çarpanı, yataydan alçalma
+  // mesafesi (m), iniş sayılması için yatay uzaklık ve tabanın üstündeki pay (m)
+  land: { speedMult: 1.6, descent: 50, done: 2.5, height: 0.8 },
   // Oyuncu pilot: hız komutu (m/s), dönüş hızı (rad/s)
   pilot: { speed: 24, boost: 1.6, climb: 9, accel: 1.8, turnRate: 1.6 },
   // Kapı makinelisi (oyuncu): kapı yayı ±arc rad
@@ -2699,6 +2702,41 @@ export const TRAINING = {
   signY: 1.35, // panonun orta yüksekliği
   boardSize: [4.2, 2.3], // karargâhtaki kroki (m)
   boardY: 0.25,
+  // --- Doğu kanadı (silah yuvaları, ateş altında kurslar, araçlar) ---
+  plateFallRate: 4.5, // devrilen çelik / bıçak mankeni devrilme hızı (1/sn)
+  plateResetSec: 3, // kurs dışında vurulan çelik/manken bu kadar sonra kalkar
+  knifeReach: 0.45, // mankenin yarıçapı: bıçak menziline eklenir (m)
+  knifeCone: 0.62, // bıçak isabeti: bakış ile mankene yön arasındaki açının kosinüsü (≈52°)
+  ringBoard: { size: 0.78, y: 1.42, z: 0.14, rings: 10, holePx: 7 }, // halka levha: kâğıt boyu, yüksekliği, ayaktan öne
+  hardRadius: 2.4, // roket patlaması zırhlı hedefin kutusuna bu kadar yakınsa isabet (m)
+  hardBurnSec: 9, // vurulan enkazın yanma süresi
+  stanceGap: 3, // atış pozisyonlarında duruş değişiminden önceki ara (sn)
+  // Canlı ateş (sürünme ve ilerleme): makineli seri/ara, iz aralığı, isabet sonrası bekleme, vızıltı uzaklığı
+  mg: { interval: 0.075, burst: 2.4, pause: 0.9, tracerEvery: 2, soundEvery: 2, heights: [1.0, 1.6], hitCooldown: 1.0, whizDist: 2.4, range: 95 },
+  // İlerleme kursunun süpüren makinelisi: genlik ve dönem, hüzme yarı açısı, oyuncuya kayma hızı (rad, sn)
+  sweep: { amp: 0.5, period: 3.2, half: 0.055, track: 0.14, fire: 3.0, pause: 1.7 },
+  pitEvery: [3, 6], // sürünme şeridinin yanında patlayan çukurlar (görünüm, sn aralık)
+  hitLineSec: 6, // "vuruldun" telsiz satırı en sık
+  // Araç kursları: duruş hızı (atış kutusu, park), konvoy otomatik sürüşü, helikopter halkası ve inişi
+  stopSpeed: 0.7,
+  convoy: { throttle: 0.72, slow: 0.4, wpDist: 6, steer: 2.4, face: 0.25 }, // face: siluet tanka bu kadar dönükse kalkar
+  heliLand: { height: 1.0, speed: 3.2 },
+  ringTube: 0.32,
+  // --- Oyun tarafı (training.js) ---
+  knockAngle: 1.45, // devrilen çelik/mankenin yatma açısı (rad)
+  plateMinY: 0.5, // devrilen çeliğin bu yüksekliğin altı ayak/taban: isabet sayılmaz (m)
+  ringHoles: 48, // halka levhada bu kadar delikten sonra kâğıt yenilenir (serbest atış)
+  markSmoke: 9, // silahlanan zırhlı hedefin turuncu işaret dumanı (parçacık/sn)
+  wrongLineSec: 4, // "duruşun yanlış" telsiz satırı en sık
+  whizGap: 0.15, // canlı ateşte vızıltı sesleri arası (sn)
+  tracerSpeed: 700, // canlı ateş mermi izinin hızı (m/sn)
+  dustEvery: 6, // sürünme şeridinde her bu kadar mermide bir yerde toz (sekme)
+  gunnerSpeed: 14, // kapı makinelisi kursunda yapay zekâ pilotunun dönüş hızı (m/sn)
+  heliExit: [9, -1], // helikopterden inince oyuncunun yeri: helipistin ortasından (x, z) uzaklık
+  heliSettle: 1.2, // inen helikopterin tekerlekleri yere değene dek süre (sn)
+  rotorSpinDown: 4, // motor kapanınca rotorun durma süresi (sn)
+  ringColors: { now: 0xffa030, next: 0xe9e2c8 }, // helikopter halkaları: sıradaki ve sonrakiler
+  ringOpacity: { now: 0.9, next: 0.3 },
 };
 
 // Mini harita (radar, hud.js → drawMinimap). Kullanıcı isteği "radardan herkes gözüksün": bütün düşman askerleri,

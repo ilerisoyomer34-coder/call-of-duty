@@ -890,7 +890,8 @@ export class Game {
       // Eğitim Merkezi'nin Sketchfab eşyaları (hedefler, kum torbası, çadır, kule…): gelmeyen yedek kutuyla çizilir
       if (mode === 'range') {
         L.step('Eğitim Merkezi kuruluyor', 0.15);
-        await this.loadTrainingProps();
+        // Araç sahasının eğitim tankı da Sketchfab T-90 (kurstan önce yüklü olmalı: tank sahne kurulurken yapılır)
+        await Promise.all([this.loadTrainingProps(), this.loadVehiclesFor('training', false)]);
       }
       L.step('Harita ve düşmanlar yerleştiriliyor', 0.25);
       await nextPaint();
@@ -919,7 +920,7 @@ export class Game {
       // Giriş/deniz sahnesinin araçları (Seahawk, Tiger, gemiler, uçaklar) sonradan sahneye girer: gölgelendiricileri
       // derlenmemişse giriş sinematiğinin ortasında kare donuyordu (telefonda yarım saniyeyi aşar). Her birinin
       // gizli bir kopyası ön derleme süresince sahnede durur
-      const warm = this.warmVehicles(mode === 'mission' ? this.vehiclesFor(level.map, true) : []);
+      const warm = this.warmVehicles(mode === 'mission' ? this.vehiclesFor(level.map, true) : mode === 'range' ? this.vehiclesFor('training', false) : []);
       await this.precompile();
       this.warmFrame(warm);
       warm?.removeFromParent();

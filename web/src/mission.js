@@ -428,7 +428,7 @@ export class Mission {
     // Tanklar: çarpıştırıcıları gezinme ağından önce eklenmeli (askerler etrafından dolansın)
     const tankDefs = this.mode !== 'mission' ? [] : (D.tanks || []).slice(0, this.level.enemies?.tanks || 0);
     // Haritada boş bırakılmış (dost) tanklar: oyuncu binip kullanır (vehicle.js)
-    const freeDefs = this.mode !== 'mission' ? [] : (D.vehicles || []).filter((v) => (v.kind || 'tank') === 'tank').map((v) => ({ ...v, side: 'neutral', group: 'none' }));
+    const freeDefs = this.mode === 'online' ? [] : (D.vehicles || []).filter((v) => (v.kind || 'tank') === 'tank').map((v) => ({ ...v, side: 'neutral', group: 'none' }));
     this.tanks = [...tankDefs, ...freeDefs].map((t, i) => new Tank(g, t, i));
     W.finalize();
     // Çimen öbekleri: haritanın ortamında tanımlıysa (yol, dere gibi alanlardan kaçınarak)
@@ -766,12 +766,16 @@ export class Mission {
     // Eğitim Merkezi: hedef satırı madalya özetini, işaret sıradaki kapıyı ya da madalyasız en yakın kursu gösterir
     this.objectives = [{ id: 'range', text: MAPS.training.name, marker: () => g.training.marker() }];
     this.objIdx = 0;
+    // Eğitim tankı: "Tanka bin" etkileşimi (araç kursları ve serbest sürüş)
+    for (const t of this.tanks) g.vehicles.register(t);
     g.training.setup(D.training);
     g.events.emit('objective', this.currentText());
     const key = interactKey(g);
-    TRAINING_DATA.welcome.forEach((line, i) => this.radio('EĞİTMEN', fillLine(line, { key }), 1 + i * 5, 'system'));
-    this.radio('POLİGON', `${WEAPON_ORDER.length} silahın hepsi hazır: 1–9 tuşları ve fare tekerleğiyle değiştir. B ile atış modunu, dürbünde Shift ile nefesini tut. Minigun'da sağ tık namluları döndürür.`, 17);
-    this.radio('POLİGON', 'Turuncu mankenler hasar sayısını gösterir ve 3 saniyede yeniden kalkar.', 23);
+    const count = TRAINING_DATA.courses.length;
+    TRAINING_DATA.welcome.forEach((line, i) => this.radio('EĞİTMEN', fillLine(line, { key, count }), 1 + i * 5, 'system'));
+    const after = 1 + TRAINING_DATA.welcome.length * 5;
+    this.radio('POLİGON', `${WEAPON_ORDER.length} silahın hepsi hazır: 1–9 tuşları ve fare tekerleğiyle değiştir. B ile atış modunu, dürbünde Shift ile nefesini tut. Minigun'da sağ tık namluları döndürür.`, after);
+    this.radio('POLİGON', 'Turuncu mankenler hasar sayısını gösterir ve 3 saniyede yeniden kalkar.', after + 6);
   }
 
   // Çevrim içi maç: hedef ve telsiz yok; oyuncu sunucunun doğuş olayıyla yerleşir (o ana dek arenanın ortası)

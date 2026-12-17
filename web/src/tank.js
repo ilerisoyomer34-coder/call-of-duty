@@ -332,7 +332,8 @@ export class Tank {
 
   damage(amount, owner) {
     const g = this.game;
-    if (this.destroyed || amount <= 0) return;
+    // Eğitim tankı (Eğitim Merkezi) hasar almaz: kurs kendi topunun sıçramasıyla bitmesin
+    if (this.destroyed || amount <= 0 || this.def.training) return;
     this.hp -= amount;
     this.awake = true;
     if (owner === 'player') {
@@ -370,7 +371,8 @@ export class Tank {
     const D = TANK.drive;
     // Gaz ve dönüş: ileri/geri hız rampası, durunca fren; dönüş yerinde de yapılır (paletler)
     // Klavye, dokunmatik çubuk ve oyun kolu aynı hareket vektöründen
-    const mv = I.move();
+    // Eğitim Merkezi konvoy kursu: yolu tank kendisi gider (autopilot), oyuncu yalnız taret ve silahları kullanır
+    const mv = this.autopilot ? this.autopilot(dt) : I.move();
     const thr = clamp(mv.y, -1, 1);
     const steer = -mv.x;
     const target = thr > 0 ? thr * D.maxFwd : thr * D.maxBack;
@@ -492,9 +494,12 @@ export class Tank {
     const base = _v2.set(0, 0, -1).transformDirection(gun.matrixWorld);
     const d = randomInCone(base, K.errDeg * DEG, _dir, 0.8);
     const wh = g.world.raycast(muzzle, d, K.range, _hit);
-    const eh = g.enemies.raycast(muzzle, d, wh ? wh.dist : K.range);
+    // Eğitim Merkezi hedefi (kalkan siluet): dünyadan önce gelirse mermi orada durur, puanı training.js sayar
+    const th = g.training?.raycast(muzzle, d, wh ? wh.dist : K.range);
+    const lim = th ? th.dist : wh ? wh.dist : K.range;
+    const eh = g.enemies.raycast(muzzle, d, lim);
     // Dost ateşi: önündeki Alfa askerini yaralar (weapons.js'teki mermiyle aynı kural)
-    const ah = g.allies.raycast(muzzle, d, eh ? eh.dist : wh ? wh.dist : K.range);
+    const ah = g.allies.raycast(muzzle, d, eh ? eh.dist : lim);
     let end;
     if (ah) {
       const zone = allyZoneAt(ah.point.y, ah.ally);
@@ -511,6 +516,15 @@ export class Tank {
       if (!out.armorHit) g.effects.bloodSpatter(eh.point, d, g.world, 0.7);
       g.events.emit('hitmarker', out.killed ? 'kill' : 'hit');
       end = eh.point;
+    } else if (th) {
+      this.coaxShots = (this.coaxShots || 0) + 1;
+      const kind = g.training.onHit(th, `coax${this.coaxShots}`);
+      g.effects.impact(th.point, th.normal, th.surface, 0.7);
+      if (kind) {
+        g.events.emit('hitmarker', kind);
+        g.audio.hitmarker(kind);
+      }
+      end = th.point;
     } else if (wh) {
       g.effects.impact(wh.point, wh.normal, wh.surface, 0.7);
       if (wh.collider?.owner?.onShot && wh.collider.owner !== this) wh.collider.owner.onShot();
