@@ -1,0 +1,11 @@
+{
+  "title": "Wrecked Truck (low poly)",
+  "author": "olga_poloukhine (https://sketchfab.com/olga_poloukhine)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/wrecked-truck-low-poly-3b73fdc3fea04dd0b48fc0e86e64419a",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 4983596,
+  "sha256": "7d5db8fcd1a566891e448afb997eeaeaacebbfc0fcd8432c9edd9e9f5158ef07",
+  "faces": 14141,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

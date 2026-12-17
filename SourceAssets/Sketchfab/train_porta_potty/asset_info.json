@@ -1,0 +1,11 @@
+{
+  "title": "Porta Potty | Porta Loo",
+  "author": "Sean Thomas (https://sketchfab.com/foon.)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/porta-potty-porta-loo-b970702ea74a456e89673e73cfb6d873",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 2742148,
+  "sha256": "392ccd7a994ed3530a1e20be9be91cd0aa904e636ce0d70adcc0050801dd1b9e",
+  "faces": 2137,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

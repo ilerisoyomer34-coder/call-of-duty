@@ -1,0 +1,11 @@
+{
+  "title": "Crashed Abandoned Truck - Game Ready",
+  "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-brahimli)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/crashed-abandoned-truck-game-ready-1e9afcb999814bcfa2ea27b22df14059",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 3430176,
+  "sha256": "1b2742874c674ad8d2d4a48c601ff16c1e8224f26508c17591c0b61dea51814b",
+  "faces": 9362,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

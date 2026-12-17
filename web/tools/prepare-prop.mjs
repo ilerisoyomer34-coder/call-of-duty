@@ -197,6 +197,35 @@ const TRAINING = {
   },
   trWatchtower: { source: `${TR}/train_watchtower/original/model.glb`, forward: '-z', height: 9, ratio: 1, textures: tex(512) },
 };
+// 17 Aralık 2026: doğu kanadı (Silah Ustalığı şeritleri, ateş altında sürünme ve ilerleme parkurları); kullanıcı isteği
+// "daha fazla yer … Sketchfab'den çok profesyonel". Hepsi CC BY 4.0. Enkaz araçlar bazuka hedefi ve dekor, M2 ateş altı
+// parkurlarının makinelisi, Hesco/T-duvar ilerleme parkurunun siperi, kütükler sürünme şeridi
+Object.assign(TRAINING, {
+  trWreckCar: { source: `${TR}/train_wreck_car/original/model.glb`, forward: '+z', scale: 0.56, ratio: 0.6, error: 0.002, textures: tex(512) },
+  trWreckPickup: { source: `${TR}/train_wreck_pickup/original/model.glb`, forward: '+z', scale: 0.17, ratio: 0.6, error: 0.002, textures: tex(512) },
+  trWreckSedan: { source: `${TR}/train_wreck_sedan/original/model.glb`, forward: '+z', scale: 0.215, ratio: 0.6, error: 0.002, textures: tex(512) },
+  trWreckTruck: { source: `${TR}/train_wreck_truck/original/model.glb`, forward: '+z', scale: 0.0193, ratio: 0.5, error: 0.002, textures: tex(512) },
+  // Terk edilmiş zırhlı personel taşıyıcı: 108 bin üçgen → ~25 bin, 12 doku 512 px
+  trBtr: { source: `${TR}/train_wreck_btr/original/model.glb`, forward: '+z', scale: 0.85, ratio: 0.22, error: 0.005, textures: tex(512, 0.8) },
+  // Üç ayak üstünde ağır makineli (ateş altı parkurlarının "düşman" makinelisi; namlu ucu training.js'te ölçülür)
+  trM2: { source: `${TR}/train_m2/original/model.glb`, forward: '-z', dropFloor: 0.08, scale: 0.85, ratio: 0.3, error: 0.002, textures: tex(512) },
+  trLogPile: { source: `${TR}/train_log_pile/original/model.glb`, forward: '-z', ratio: 0.6, error: 0.002, textures: tex(512) },
+  // Kütük setinden tek uzun kütük (sürünme şeridinin kenarı)
+  trLog: { source: `${TR}/train_logs/original/model.glb`, keepMatch: '^Object_(16|17)$', forward: '+x', scale: 0.3, ratio: 1, textures: tex(512) },
+  trHesco: { source: `${TR}/train_hesco/original/model.glb`, forward: '-z', height: 1.37, ratio: 0.5, error: 0.002, textures: tex(512) },
+  trTwall: { source: `${TR}/train_twall/original/model.glb`, forward: '-z', height: 3.66, ratio: 1, textures: tex(512) },
+  trSupplyCrate: { source: `${TR}/train_supply_crate/original/model.glb`, forward: '-z', height: 0.45, ratio: 0.3, error: 0.002, textures: tex(512) },
+  trSearchlight: { source: `${TR}/train_searchlight/original/model.glb`, forward: '+x', height: 1.6, ratio: 0.4, error: 0.002, textures: tex(512) },
+  trPallet: { source: `${TR}/train_pallets/original/model.glb`, keepMatch: '^Pallet_1', forward: '-z', scale: 0.6, ratio: 1, textures: tex(512) },
+  trBleacher: { source: `${TR}/train_bleacher/original/model.glb`, forward: '+x', height: 2.2, ratio: 1, textures: tex(512) },
+  trFuelTank: { source: `${TR}/train_fuel_tank/original/model.glb`, forward: '+z', height: 1.9, ratio: 0.6, error: 0.002, textures: tex(512) },
+  // Kapı +x yüzünde; gerçek seyyar tuvalet ~2,25 m
+  trPortaPotty: { source: `${TR}/train_porta_potty/original/model.glb`, forward: '+x', height: 2.25, ratio: 0.6, error: 0.002, textures: tex(512) },
+  // Etiketteki şablon yazısı genel askerî işaret (marka değil)
+  trAmmoCans: { source: `${TR}/train_ammo_cans/original/model.glb`, forward: '-z', height: 0.26, ratio: 0.5, error: 0.002, textures: tex(512) },
+  // Beton zemin plakası atılır, dört bidon kalır (bidon ~47 cm)
+  trJerryCans: { source: `${TR}/train_jerry_cans/original/model.glb`, keepMatch: '^Object_(6|8|10|12)$', forward: '-z', height: 0.47, ratio: 0.4, error: 0.002, textures: tex(512) },
+});
 for (const v of Object.values(TRAINING)) v.kind = 'static';
 
 const SOURCES = {
@@ -353,6 +382,59 @@ if (cfg.kind === 'static') {
   });
   for (const c of sc.listChildren()) sc.removeChild(c);
   for (const n of flat) sc.addChild(n);
+  // dropFloor: kaynağın sergi zemini (modelin altındaki ince plaka) atılır. Plaka tek düzlem değil (ayaklar içine gömülü,
+  // köşeler birkaç mm oynak): üçgenler konumu ortak köşelerle adalara ayrılır, ince (boyun dropFloor oranından alçak) ve
+  // geniş (modelin genişliğinin üçte birinden büyük) ada atılır
+  if (cfg.dropFloor) {
+    const fb = getBounds(sc);
+    const H = fb.max[1] - fb.min[1];
+    const Wd = Math.max(fb.max[0] - fb.min[0], fb.max[2] - fb.min[2]);
+    let gone = 0;
+    for (const n of flat) {
+      for (const p of n.getMesh().listPrimitives()) {
+        const pos = p.getAttribute('POSITION');
+        const idx = p.getIndices();
+        if (!idx) continue;
+        // Aynı konumdaki köşeler (UV dikişi) tek düğüm: 0,1 mm ızgara
+        const key = new Map();
+        const vid = new Int32Array(pos.getCount());
+        const v = [];
+        for (let i = 0; i < pos.getCount(); i++) {
+          pos.getElement(i, v);
+          const k = v.map((c) => Math.round(c * 1e4)).join(',');
+          if (!key.has(k)) key.set(k, key.size);
+          vid[i] = key.get(k);
+        }
+        const par = Int32Array.from({ length: key.size }, (_, i) => i);
+        const find = (a) => (par[a] === a ? a : (par[a] = find(par[a])));
+        const tris = idx.getCount() / 3;
+        for (let t = 0; t < tris; t++) {
+          const a = find(vid[idx.getScalar(t * 3)]);
+          for (let j = 1; j < 3; j++) par[find(vid[idx.getScalar(t * 3 + j)])] = a;
+        }
+        const box = new Map();
+        for (let i = 0; i < pos.getCount(); i++) {
+          pos.getElement(i, v);
+          const r = find(vid[i]);
+          const b = box.get(r) || { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+          for (let c = 0; c < 3; c++) (b.min[c] = Math.min(b.min[c], v[c])), (b.max[c] = Math.max(b.max[c], v[c]));
+          box.set(r, b);
+        }
+        const flatIsland = (r) => {
+          const b = box.get(r);
+          return b.max[1] - b.min[1] < H * cfg.dropFloor && b.min[1] - fb.min[1] < H * cfg.dropFloor && Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]) > Wd / 3;
+        };
+        const keep = [];
+        for (let t = 0; t < tris; t++) {
+          const tri = [idx.getScalar(t * 3), idx.getScalar(t * 3 + 1), idx.getScalar(t * 3 + 2)];
+          if (flatIsland(find(vid[tri[0]]))) gone++;
+          else keep.push(...tri);
+        }
+        idx.setArray(new Uint32Array(keep));
+      }
+    }
+    console.log(`zemin plakası: ${gone} üçgen atıldı`);
+  }
   // Oyun çerçevesi: önce yön + ölçek, sonra taban y 0 ve x/z ortası orijin (sınırlar köşelerden)
   const yaw = { '-z': 0, '+z': Math.PI, '+x': Math.PI / 2, '-x': -Math.PI / 2 }[cfg.forward || '-z'];
   const rot = [Math.cos(yaw), 0, -Math.sin(yaw), 0, 0, 1, 0, 0, Math.sin(yaw), 0, Math.cos(yaw), 0, 0, 0, 0, 1];

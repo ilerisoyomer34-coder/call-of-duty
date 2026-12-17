@@ -1688,5 +1688,626 @@
     },
     "tris": 2106,
     "bytes": 349364
+  },
+  "trWreckCar": {
+    "file": "assets/props/trWreckCar.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.44,
+        0,
+        -2.138
+      ],
+      "max": [
+        1.44,
+        1.637,
+        2.138
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.88,
+      1.637,
+      4.277
+    ],
+    "credit": {
+      "title": "Crashed Abandoned Car - Game Ready",
+      "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-ibrahimli)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/crashed-abandoned-car-game-ready-66ef51a84c9843dda53bf0b4b9020011"
+    },
+    "tris": 5869,
+    "bytes": 410136
+  },
+  "trWreckPickup": {
+    "file": "assets/props/trWreckPickup.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.89,
+        0,
+        -2.654
+      ],
+      "max": [
+        1.882,
+        1.876,
+        2.654
+      ]
+    },
+    "tint": {},
+    "size": [
+      3.772,
+      1.876,
+      5.309
+    ],
+    "credit": {
+      "title": "Crashed Abandoned Truck - Game Ready",
+      "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-ibrahimli)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/crashed-abandoned-truck-game-ready-1e9afcb999814bcfa2ea27b22df14059"
+    },
+    "tris": 7164,
+    "bytes": 388392
+  },
+  "trWreckSedan": {
+    "file": "assets/props/trWreckSedan.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.369,
+        0,
+        -2.293
+      ],
+      "max": [
+        1.369,
+        1.665,
+        2.294
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.738,
+      1.665,
+      4.587
+    ],
+    "credit": {
+      "title": "Abandoned Generic Sedan 1 - Game Ready",
+      "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-ibrahimli)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/abandoned-generic-sedan-1-game-ready-6a2169dafc254f399387a679305bb1bf"
+    },
+    "tris": 6396,
+    "bytes": 387960
+  },
+  "trWreckTruck": {
+    "file": "assets/props/trWreckTruck.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.082,
+        0,
+        -2.753
+      ],
+      "max": [
+        1.084,
+        1.828,
+        2.753
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.166,
+      1.828,
+      5.506
+    ],
+    "credit": {
+      "title": "Wrecked Truck (low poly)",
+      "author": "olga_poloukhine (https://sketchfab.com/olga_poloukhine)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/wrecked-truck-low-poly-3b73fdc3fea04dd0b48fc0e86e64419a"
+    },
+    "tris": 7082,
+    "bytes": 726636
+  },
+  "trBtr": {
+    "file": "assets/props/trBtr.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.532,
+        0.004,
+        -3.833
+      ],
+      "max": [
+        1.533,
+        4.068,
+        3.838
+      ]
+    },
+    "tint": {},
+    "size": [
+      3.064,
+      4.064,
+      7.672
+    ],
+    "credit": {
+      "title": "Abandoned Soviet BTR - 80",
+      "author": "GameDev Nick (https://sketchfab.com/GameDevNick)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/abandoned-soviet-btr-80-32145d6303e5487e9d92097b9845ef02"
+    },
+    "tris": 37502,
+    "bytes": 2107496
+  },
+  "trM2": {
+    "file": "assets/props/trM2.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.24,
+        0,
+        -0.759
+      ],
+      "max": [
+        0.24,
+        0.409,
+        0.759
+      ]
+    },
+    "tint": {},
+    "size": [
+      0.48,
+      0.409,
+      1.518
+    ],
+    "credit": {
+      "title": "M2 Browning",
+      "author": "Charlie Tinley (https://sketchfab.com/Tnkii)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/m2-browning-7b83ca60e6c9451f9f23d2d0bc0e4710"
+    },
+    "tris": 9488,
+    "bytes": 652296
+  },
+  "trLogPile": {
+    "file": "assets/props/trLogPile.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.554,
+        0,
+        -0.557
+      ],
+      "max": [
+        1.554,
+        0.585,
+        0.557
+      ]
+    },
+    "tint": {},
+    "size": [
+      3.108,
+      0.585,
+      1.113
+    ],
+    "credit": {
+      "title": "Log pile (game ready asset)",
+      "author": "Pixel Life (https://sketchfab.com/pixellife)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/log-pile-game-ready-asset-0bad9fd158ab4cc187857609f710a440"
+    },
+    "tris": 1188,
+    "bytes": 338216
+  },
+  "trLog": {
+    "file": "assets/props/trLog.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.564,
+        0,
+        -0.248
+      ],
+      "max": [
+        1.564,
+        0.429,
+        0.248
+      ]
+    },
+    "tint": {},
+    "size": [
+      3.127,
+      0.429,
+      0.495
+    ],
+    "credit": {
+      "title": "Wooden Logs - Asset Pack",
+      "author": "Samuel Francis Johnson (Oneironauticus) (https://sketchfab.com/oneironauticus)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/wooden-logs-asset-pack-441fb13a0bf24f9aa8c4a219e5ab9be3"
+    },
+    "tris": 700,
+    "bytes": 309188
+  },
+  "trHesco": {
+    "file": "assets/props/trHesco.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.757,
+        0,
+        -0.754
+      ],
+      "max": [
+        0.757,
+        1.37,
+        0.754
+      ]
+    },
+    "tint": {},
+    "height": 1.37,
+    "size": [
+      1.514,
+      1.37,
+      1.507
+    ],
+    "credit": {
+      "title": "Hesco Barrier PBR",
+      "author": "polbrainstorm (https://sketchfab.com/polbrainstorm)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/hesco-barrier-pbr-ab21217481094e9a84f989e71fd56a59"
+    },
+    "tris": 3894,
+    "bytes": 316872
+  },
+  "trTwall": {
+    "file": "assets/props/trTwall.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.7,
+        0,
+        -0.376
+      ],
+      "max": [
+        0.7,
+        3.66,
+        0.376
+      ]
+    },
+    "tint": {},
+    "height": 3.66,
+    "size": [
+      1.401,
+      3.66,
+      0.752
+    ],
+    "credit": {
+      "title": "T wall barrier",
+      "author": "NonoG5 (https://sketchfab.com/NonoG5)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/t-wall-barrier-11f4ab1032904f66991a16c32e35f79a"
+    },
+    "tris": 490,
+    "bytes": 135696
+  },
+  "trSupplyCrate": {
+    "file": "assets/props/trSupplyCrate.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.783,
+        0,
+        -0.347
+      ],
+      "max": [
+        0.783,
+        0.45,
+        0.347
+      ]
+    },
+    "tint": {},
+    "height": 0.45,
+    "size": [
+      1.565,
+      0.45,
+      0.695
+    ],
+    "credit": {
+      "title": "Army Green Supply Crate",
+      "author": "Glowbox 3D (https://sketchfab.com/ra3id)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/army-green-supply-crate-3a1d6ffce80a4f7789aee5fabe627b83"
+    },
+    "tris": 5264,
+    "bytes": 367420
+  },
+  "trSearchlight": {
+    "file": "assets/props/trSearchlight.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.556,
+        0,
+        -0.44
+      ],
+      "max": [
+        0.555,
+        1.6,
+        0.44
+      ]
+    },
+    "tint": {},
+    "height": 1.6,
+    "size": [
+      1.111,
+      1.6,
+      0.88
+    ],
+    "credit": {
+      "title": "Searchlight",
+      "author": "Kuba Wójcik (https://sketchfab.com/KWojcik)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/searchlight-45dc771c96e44e438c1d92f70858be19"
+    },
+    "tris": 6484,
+    "bytes": 391036
+  },
+  "trPallet": {
+    "file": "assets/props/trPallet.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.6,
+        0,
+        -0.6
+      ],
+      "max": [
+        0.6,
+        0.146,
+        0.6
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.2,
+      0.146,
+      1.2
+    ],
+    "credit": {
+      "title": "Wooden Pallets",
+      "author": "Erroratten (https://sketchfab.com/erroratten)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/wooden-pallets-dba5c00928cd400796d9f6fffdd724b3"
+    },
+    "tris": 228,
+    "bytes": 180792
+  },
+  "trBleacher": {
+    "file": "assets/props/trBleacher.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.468,
+        0,
+        -1.259
+      ],
+      "max": [
+        1.468,
+        2.2,
+        1.259
+      ]
+    },
+    "tint": {},
+    "height": 2.2,
+    "size": [
+      2.937,
+      2.2,
+      2.518
+    ],
+    "credit": {
+      "title": "Seating | Bleacher",
+      "author": "Baskot (https://sketchfab.com/BaskotFN)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/seating-bleacher-6e0e88fa79c84ae082ef06908ca77650"
+    },
+    "tris": 632,
+    "bytes": 158276
+  },
+  "trFuelTank": {
+    "file": "assets/props/trFuelTank.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.503,
+        0,
+        -1.744
+      ],
+      "max": [
+        1.503,
+        1.9,
+        1.744
+      ]
+    },
+    "tint": {},
+    "height": 1.9,
+    "size": [
+      3.006,
+      1.9,
+      3.488
+    ],
+    "credit": {
+      "title": "Rusty airbase fuel tank",
+      "author": "LuddePudde (https://sketchfab.com/ludde5000)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/rusty-airbase-fuel-tank-5ac257aee23e47e0a0f91a4e07a40692"
+    },
+    "tris": 1519,
+    "bytes": 165272
+  },
+  "trPortaPotty": {
+    "file": "assets/props/trPortaPotty.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.55,
+        0,
+        -0.545
+      ],
+      "max": [
+        0.55,
+        2.248,
+        0.545
+      ]
+    },
+    "tint": {},
+    "height": 2.25,
+    "size": [
+      1.1,
+      2.248,
+      1.089
+    ],
+    "credit": {
+      "title": "Porta Potty | Porta Loo",
+      "author": "Sean Thomas (https://sketchfab.com/foon.)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/porta-potty-porta-loo-b970702ea74a456e89673e73cfb6d873"
+    },
+    "tris": 1282,
+    "bytes": 225692
+  },
+  "trAmmoCans": {
+    "file": "assets/props/trAmmoCans.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.19,
+        0,
+        -0.102
+      ],
+      "max": [
+        0.19,
+        0.26,
+        0.102
+      ]
+    },
+    "tint": {},
+    "height": 0.26,
+    "size": [
+      0.38,
+      0.26,
+      0.204
+    ],
+    "credit": {
+      "title": "AmmoCans_GameReady_Animated_PBR_FREE!",
+      "author": "Alexandr Chub (https://sketchfab.com/DT7)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ammocans-gameready-animated-pbr-free-4d14272e44bd4bb6898d91b223296606"
+    },
+    "tris": 1368,
+    "bytes": 168808
+  },
+  "trJerryCans": {
+    "file": "assets/props/trJerryCans.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.742,
+        0.001,
+        -0.227
+      ],
+      "max": [
+        0.742,
+        0.47,
+        0.228
+      ]
+    },
+    "tint": {},
+    "height": 0.47,
+    "size": [
+      1.484,
+      0.47,
+      0.456
+    ],
+    "credit": {
+      "title": "Jerry Cans Model Free",
+      "author": "Nicholas-3D (https://sketchfab.com/Nicholas01)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/jerry-cans-model-free-7b79616bd4534970a4dd6b25e28c38eb"
+    },
+    "tris": 4524,
+    "bytes": 489352
   }
 }

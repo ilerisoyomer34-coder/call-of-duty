@@ -179,6 +179,25 @@ export class Menus {
       trQuonset: 'Eğitim Merkezi: karargâh hangarı',
       trTruck: 'Eğitim Merkezi: askeri kamyon',
       trWatchtower: 'Eğitim Merkezi: gözetleme kuleleri',
+      // Doğu kanadı (Silah Ustalığı, ateş altında kurslar)
+      trWreckCar: 'Eğitim Merkezi: yanmış araç enkazı',
+      trWreckPickup: 'Eğitim Merkezi: kamyonet enkazı',
+      trWreckSedan: 'Eğitim Merkezi: sedan enkazı',
+      trWreckTruck: 'Eğitim Merkezi: kamyon enkazı',
+      trBtr: 'Eğitim Merkezi: zırhlı araç enkazı',
+      trM2: 'Eğitim Merkezi: ağır makineli tüfek (ateş altında kurslar)',
+      trLogPile: 'Eğitim Merkezi: kütük yığını',
+      trLog: 'Eğitim Merkezi: tek kütük',
+      trHesco: 'Eğitim Merkezi: Hesco istinat sepeti',
+      trTwall: 'Eğitim Merkezi: T-duvar',
+      trSupplyCrate: 'Eğitim Merkezi: ikmal sandığı',
+      trSearchlight: 'Eğitim Merkezi: projektörler',
+      trPallet: 'Eğitim Merkezi: paletler',
+      trBleacher: 'Eğitim Merkezi: seyirci tribünleri',
+      trFuelTank: 'Eğitim Merkezi: yakıt tankı',
+      trPortaPotty: 'Eğitim Merkezi: seyyar tuvalet',
+      trAmmoCans: 'Eğitim Merkezi: cephane sandıkları',
+      trJerryCans: 'Eğitim Merkezi: bidonlar',
     });
     // Sketchfab silahları: oyundaki kurgusal adıyla
     for (const d of Object.values(WEAPONS)) if (d.source === 'sketchfab') names[d.asset || d.id] = weaponName(d.id);
