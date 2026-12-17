@@ -1,0 +1,11 @@
+{
+  "title": "Oil Drums",
+  "author": "Oliver Triplett (https://sketchfab.com/OliverTriplett)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/oil-drums-f98003d19cd247f8aa4daad50c28512a",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 13203244,
+  "sha256": "c4ce43c4c21219b06d3aa845525ea88e156a3d9579ec1aa23f0476e70d9bc8b8",
+  "faces": 7324,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

@@ -287,7 +287,8 @@ writeFileSync(join(pwaDir, 'manifest.webmanifest'), JSON.stringify(manifest, nul
 // ilk açıldıklarında hizmet çalışanı önbelleğe alır (yoksa her oyuncuya ~45 MB fazladan iner)
 // Düz (SIMD'siz) fizik derlemesi yalnız SIMD'siz tarayıcıda iner: kurulumda değil ilk kullanımda önbelleğe
 // Telsiz sesleri (assets/voice) de kurulumda inmez: ilk okunuşta önbelleğe
-const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey)\.glb|vendor\/rapier\.js|assets\/voice\/.*\.ogg)$/;
+// Eğitim Merkezi eşyaları (assets/props/tr*.glb) yalnız poligonda iner: kurulum boyutunu ~8,5 MB büyütmesin
+const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey|tr[A-Z]\w*)\.glb|vendor\/rapier\.js|assets\/voice\/.*\.ogg)$/;
 const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_SIMD_FILE, RAPIER_FILE, ...listAssets()];
 const pwaFiles = allPwa.filter((f) => !LAZY_ASSET.test(f));
 const pwaLazy = allPwa.filter((f) => LAZY_ASSET.test(f));

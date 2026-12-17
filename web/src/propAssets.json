@@ -763,5 +763,930 @@
     },
     "tris": 143772,
     "bytes": 8250488
+  },
+  "trSilhouette": {
+    "file": "assets/props/trSilhouette.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.585,
+        0,
+        -0.009
+      ],
+      "max": [
+        0.585,
+        1.365,
+        0.009
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.17,
+      1.365,
+      0.018
+    ],
+    "credit": {
+      "title": "Standard Firing Target",
+      "author": "Prem Mane (https://sketchfab.com/premane)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/standard-firing-target-52202449a36a4672bcdda712f509822d"
+    },
+    "tris": 12,
+    "bytes": 56312
+  },
+  "trBullseye": {
+    "file": "assets/props/trBullseye.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.584,
+        0,
+        -0.028
+      ],
+      "max": [
+        0.584,
+        1.75,
+        0.028
+      ]
+    },
+    "tint": {},
+    "height": 1.75,
+    "size": [
+      1.167,
+      1.75,
+      0.056
+    ],
+    "credit": {
+      "title": "Target Shooting Training",
+      "author": "Nader.Kaseb (https://sketchfab.com/Nader.Kaseb)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/target-shooting-training-2dece53db7fc4c1083669392107176dd"
+    },
+    "tris": 84,
+    "bytes": 223684
+  },
+  "trPopper": {
+    "file": "assets/props/trPopper.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.17,
+        0.001,
+        -0.573
+      ],
+      "max": [
+        0.17,
+        1.207,
+        0.573
+      ]
+    },
+    "tint": {},
+    "size": [
+      0.34,
+      1.206,
+      1.146
+    ],
+    "credit": {
+      "title": "Spring-Return Target | Animated 4K PBR",
+      "author": "Eve Bat Studios (https://sketchfab.com/EveBatStudios)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/spring-return-target-animated-4k-pbr-04a95932925a4a95bd0c3f69fffdab15"
+    },
+    "tris": 2790,
+    "bytes": 217212
+  },
+  "trGong": {
+    "file": "assets/props/trGong.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.762,
+        0,
+        -0.511
+      ],
+      "max": [
+        0.762,
+        2.736,
+        0.511
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.524,
+      2.736,
+      1.022
+    ],
+    "credit": {
+      "title": "Steel Targets Pack",
+      "author": "linx_567 (https://sketchfab.com/linx_567)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/steel-targets-pack-9ef775068616406aa38bf431e58db342"
+    },
+    "tris": 718,
+    "bytes": 179284
+  },
+  "trPlates": {
+    "file": "assets/props/trPlates.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -2.477,
+        0,
+        -1.645
+      ],
+      "max": [
+        2.477,
+        2.806,
+        1.645
+      ]
+    },
+    "tint": {},
+    "size": [
+      4.954,
+      2.806,
+      3.29
+    ],
+    "credit": {
+      "title": "Steel Targets Pack",
+      "author": "linx_567 (https://sketchfab.com/linx_567)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/steel-targets-pack-9ef775068616406aa38bf431e58db342"
+    },
+    "tris": 1178,
+    "bytes": 281844
+  },
+  "trSteelSil": {
+    "file": "assets/props/trSteelSil.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.623,
+        0,
+        -0.441
+      ],
+      "max": [
+        0.623,
+        2.885,
+        0.441
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.246,
+      2.885,
+      0.882
+    ],
+    "credit": {
+      "title": "Steel Targets Pack",
+      "author": "linx_567 (https://sketchfab.com/linx_567)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/steel-targets-pack-9ef775068616406aa38bf431e58db342"
+    },
+    "tris": 858,
+    "bytes": 187628
+  },
+  "trDummy": {
+    "file": "assets/props/trDummy.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.347,
+        0,
+        -0.348
+      ],
+      "max": [
+        0.347,
+        1.8,
+        0.348
+      ]
+    },
+    "tint": {},
+    "height": 1.8,
+    "size": [
+      0.695,
+      1.8,
+      0.696
+    ],
+    "credit": {
+      "title": "Dummy target",
+      "author": "Andrew_Fox (https://sketchfab.com/Andrew_Fox)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/dummy-target-522f2674b4ac44d0a72f12860b5f669e"
+    },
+    "tris": 3313,
+    "bytes": 294540
+  },
+  "trBooth": {
+    "file": "assets/props/trBooth.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.016,
+        0,
+        -0.662
+      ],
+      "max": [
+        1.016,
+        2.229,
+        0.662
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.032,
+      2.229,
+      1.323
+    ],
+    "credit": {
+      "title": "Gun Targets",
+      "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/gun-targets-eb9fbe283faa41ef8685359a0769d303"
+    },
+    "tris": 178,
+    "bytes": 134404
+  },
+  "trFrame": {
+    "file": "assets/props/trFrame.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.327,
+        0,
+        -0.116
+      ],
+      "max": [
+        1.327,
+        2.027,
+        0.116
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.655,
+      2.027,
+      0.232
+    ],
+    "credit": {
+      "title": "Gun Targets",
+      "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/gun-targets-eb9fbe283faa41ef8685359a0769d303"
+    },
+    "tris": 173,
+    "bytes": 135208
+  },
+  "trBoard": {
+    "file": "assets/props/trBoard.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.573,
+        0,
+        -0.116
+      ],
+      "max": [
+        0.573,
+        2.027,
+        0.116
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.146,
+      2.027,
+      0.232
+    ],
+    "credit": {
+      "title": "Gun Targets",
+      "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/gun-targets-eb9fbe283faa41ef8685359a0769d303"
+    },
+    "tris": 78,
+    "bytes": 130724
+  },
+  "trTable": {
+    "file": "assets/props/trTable.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.973,
+        0,
+        -0.394
+      ],
+      "max": [
+        0.973,
+        0.806,
+        0.394
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.946,
+      0.805,
+      0.788
+    ],
+    "credit": {
+      "title": "Folding Table",
+      "author": "AK STUDIO (https://sketchfab.com/inven2000)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/folding-table-dba1b4270fee431290c464742f5fd4f5"
+    },
+    "tris": 1944,
+    "bytes": 117084
+  },
+  "trAmmo": {
+    "file": "assets/props/trAmmo.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.162,
+        0,
+        -0.081
+      ],
+      "max": [
+        0.162,
+        0.24,
+        0.081
+      ]
+    },
+    "tint": {},
+    "size": [
+      0.325,
+      0.24,
+      0.161
+    ],
+    "credit": {
+      "title": "Ammo Box",
+      "author": "murilojones (https://sketchfab.com/murilojones)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917"
+    },
+    "tris": 3205,
+    "bytes": 277036
+  },
+  "trSandbags": {
+    "file": "assets/props/trSandbags.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -2.294,
+        0.004,
+        -0.369
+      ],
+      "max": [
+        2.294,
+        1.028,
+        0.367
+      ]
+    },
+    "tint": {},
+    "size": [
+      4.588,
+      1.024,
+      0.737
+    ],
+    "credit": {
+      "title": "Sandbag Barrier (Ready for Unreal Engine)",
+      "author": "G4AGamingLabs (https://sketchfab.com/G4AGamingLabs)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sandbag-barrier-ready-for-unreal-engine-593800671c8e45eca93b8b7c765c0f77"
+    },
+    "tris": 4992,
+    "bytes": 268860
+  },
+  "trJersey": {
+    "file": "assets/props/trJersey.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.875,
+        0,
+        -0.287
+      ],
+      "max": [
+        1.875,
+        1.131,
+        0.287
+      ]
+    },
+    "tint": {},
+    "size": [
+      3.75,
+      1.131,
+      0.574
+    ],
+    "credit": {
+      "title": "Concrete Armored Barrier",
+      "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/concrete-armored-barrier-e6e5258646b34569943828bdd05f4246"
+    },
+    "tris": 948,
+    "bytes": 81012
+  },
+  "trWire": {
+    "file": "assets/props/trWire.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -2.58,
+        0,
+        -0.787
+      ],
+      "max": [
+        2.58,
+        1.693,
+        0.787
+      ]
+    },
+    "tint": {},
+    "size": [
+      5.16,
+      1.693,
+      1.575
+    ],
+    "credit": {
+      "title": "Barrier _ Wooden_ Barbed_ Wire Protection_13_MB",
+      "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/barrier---wooden--barbed--wire-protection-13-mb-a99f8daa113a4439b24869e41643ecb4"
+    },
+    "tris": 1068,
+    "bytes": 603668
+  },
+  "trFence": {
+    "file": "assets/props/trFence.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.442,
+        0,
+        -0.133
+      ],
+      "max": [
+        1.442,
+        2.4,
+        0.133
+      ]
+    },
+    "tint": {},
+    "height": 2.4,
+    "size": [
+      2.885,
+      2.4,
+      0.266
+    ],
+    "credit": {
+      "title": "Modular Chain Link Fence Set",
+      "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/modular-chain-link-fence-set-bd85a8005ff0403cab2f1e9845016b8f"
+    },
+    "tris": 300,
+    "bytes": 467736
+  },
+  "trTires": {
+    "file": "assets/props/trTires.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.631,
+        0,
+        -0.63
+      ],
+      "max": [
+        0.631,
+        1.472,
+        0.63
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.261,
+      1.472,
+      1.26
+    ],
+    "credit": {
+      "title": "Old, dirty, stacked tires, PBR textures [free]",
+      "author": "ZiemniaQ (https://sketchfab.com/ZiemniaQ)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/old-dirty-stacked-tires-pbr-textures-free-f9d64bd1fdde49fe8571f83f59114663"
+    },
+    "tris": 1932,
+    "bytes": 227008
+  },
+  "trDrums": {
+    "file": "assets/props/trDrums.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.903,
+        0,
+        -0.867
+      ],
+      "max": [
+        0.903,
+        1.083,
+        0.867
+      ]
+    },
+    "tint": {},
+    "size": [
+      1.805,
+      1.083,
+      1.735
+    ],
+    "credit": {
+      "title": "Oil Drums",
+      "author": "Oliver Triplett (https://sketchfab.com/OliverTriplett)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/oil-drums-f98003d19cd247f8aa4daad50c28512a"
+    },
+    "tris": 3844,
+    "bytes": 713860
+  },
+  "trPipe": {
+    "file": "assets/props/trPipe.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1,
+        0,
+        -0.317
+      ],
+      "max": [
+        1,
+        0.635,
+        0.317
+      ]
+    },
+    "tint": {},
+    "size": [
+      2,
+      0.635,
+      0.635
+    ],
+    "credit": {
+      "title": "Concrete pipe (Game ready)",
+      "author": "PT34 (https://sketchfab.com/PT34)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/concrete-pipe-game-ready-92d1cbc20e8c440aad9be60586d5efa6"
+    },
+    "tris": 768,
+    "bytes": 92540
+  },
+  "trHedgehog": {
+    "file": "assets/props/trHedgehog.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.789,
+        0,
+        -0.746
+      ],
+      "max": [
+        0.789,
+        1.3,
+        0.747
+      ]
+    },
+    "tint": {},
+    "height": 1.3,
+    "size": [
+      1.579,
+      1.3,
+      1.493
+    ],
+    "credit": {
+      "title": "Tank Trap",
+      "author": "Killian_Delias (https://sketchfab.com/Killian_Delias)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tank-trap-483a5b9634b541c18180936ef434a522"
+    },
+    "tris": 938,
+    "bytes": 146240
+  },
+  "trBarricade": {
+    "file": "assets/props/trBarricade.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.331,
+        0,
+        -0.213
+      ],
+      "max": [
+        0.331,
+        0.987,
+        0.213
+      ]
+    },
+    "tint": {},
+    "size": [
+      0.663,
+      0.987,
+      0.426
+    ],
+    "credit": {
+      "title": "Wooden barricade",
+      "author": "BlackMike (https://sketchfab.com/BlackMike)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/wooden-barricade-4de45fef6da2497c828ef76d195e9f7f"
+    },
+    "tris": 96,
+    "bytes": 277236
+  },
+  "trLightTower": {
+    "file": "assets/props/trLightTower.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+x",
+    "length": null,
+    "bounds": {
+      "min": [
+        -2.417,
+        0,
+        -1.609
+      ],
+      "max": [
+        2.408,
+        5.5,
+        1.609
+      ]
+    },
+    "tint": {},
+    "height": 5.5,
+    "size": [
+      4.825,
+      5.5,
+      3.218
+    ],
+    "credit": {
+      "title": "Light Tower",
+      "author": "krambulini (https://sketchfab.com/krambulini)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec"
+    },
+    "tris": 8461,
+    "bytes": 521724
+  },
+  "trSpeaker": {
+    "file": "assets/props/trSpeaker.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -0.981,
+        0,
+        -0.985
+      ],
+      "max": [
+        0.981,
+        7,
+        0.985
+      ]
+    },
+    "tint": {},
+    "height": 7,
+    "size": [
+      1.962,
+      7,
+      1.971
+    ],
+    "credit": {
+      "title": "Loudspeaker Tower",
+      "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/loudspeaker-tower-3fc77e2c976246ba9c950fc935a7ab24"
+    },
+    "tris": 4289,
+    "bytes": 324824
+  },
+  "trTent": {
+    "file": "assets/props/trTent.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -4.724,
+        0,
+        -5.049
+      ],
+      "max": [
+        4.724,
+        2.66,
+        5.049
+      ]
+    },
+    "tint": {},
+    "size": [
+      9.447,
+      2.661,
+      10.098
+    ],
+    "credit": {
+      "title": "Tent",
+      "author": "VENIKAMEN (https://sketchfab.com/venik42)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tent-979c0784868b4fdeb2b4563f65e0b5b4"
+    },
+    "tris": 5360,
+    "bytes": 681744
+  },
+  "trQuonset": {
+    "file": "assets/props/trQuonset.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -5.876,
+        0,
+        -9.792
+      ],
+      "max": [
+        5.876,
+        5.988,
+        9.792
+      ]
+    },
+    "tint": {},
+    "size": [
+      11.753,
+      5.987,
+      19.584
+    ],
+    "credit": {
+      "title": "Military Style Building (with animations)",
+      "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e"
+    },
+    "tris": 9022,
+    "bytes": 1028136
+  },
+  "trTruck": {
+    "file": "assets/props/trTruck.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "+z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -1.369,
+        0,
+        -3.388
+      ],
+      "max": [
+        1.369,
+        3.268,
+        3.387
+      ]
+    },
+    "tint": {},
+    "size": [
+      2.738,
+      3.268,
+      6.775
+    ],
+    "credit": {
+      "title": "Military Truck 1/2 Ton",
+      "author": "Arion Digital (https://sketchfab.com/andrewswihart)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/military-truck-12-ton-5d19c751b12849eeb390d637b2b686a1"
+    },
+    "tris": 10369,
+    "bytes": 575048
+  },
+  "trWatchtower": {
+    "file": "assets/props/trWatchtower.glb",
+    "kind": "static",
+    "rotors": null,
+    "axes": null,
+    "forward": "-z",
+    "length": null,
+    "bounds": {
+      "min": [
+        -2.217,
+        0,
+        -2.216
+      ],
+      "max": [
+        2.217,
+        9,
+        2.216
+      ]
+    },
+    "tint": {},
+    "height": 9,
+    "size": [
+      4.434,
+      9,
+      4.432
+    ],
+    "credit": {
+      "title": "Watchtower",
+      "author": "adventurer (https://sketchfab.com/ahmagh2e)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/watchtower-bda39e79dbfa4976b1791b6b1f58259c"
+    },
+    "tris": 2106,
+    "bytes": 349364
   }
 }

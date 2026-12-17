@@ -1,0 +1,11 @@
+{
+  "title": "Steel Targets Pack",
+  "author": "kino (https://sketchfab.com/linx_567)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/steel-targets-pack-9ef775068616406aa38bf431e58db342",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 19353632,
+  "sha256": "1303282d0382025824e19fbf489edbf0a665238c0ae10a5507c21b487027b219",
+  "faces": 6120,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

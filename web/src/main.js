@@ -28,6 +28,7 @@ import { loadVehicle, vehicleReady, buildVehicle } from './vehicleProps.js';
 import { PostFX } from './postfx.js';
 import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from './framePacing.js';
 import { setMaxAnisotropy, setTextureCap, loadPropAsset, PROP_ASSETS } from './assets.js';
+import { STATIC_PROP_IDS, getStaticProp, setStaticProp } from './staticProps.js';
 import { AllyManager } from './ally.js';
 import { rainStreaks } from './rain.js';
 import { setHelicopterProp, setPropEnvironment, setTreeProp, setContainerProp, setFpsArmProp, setMunicipalityProp, updateWind, setArmSleeve } from './models.js';
@@ -38,6 +39,7 @@ import { EconomySystem } from './economy.js';
 import { GunsmithSystem } from './gunsmith.js';
 import { LoadoutSystem } from './loadout.js';
 import { KitSystem } from './kit.js';
+import { TrainingSystem } from './training.js';
 import { setRealNames } from './weaponInfo.js';
 import { levelMission, MissionTracker, computeRewards, mergeRecord } from './missionSystem.js';
 import { MissionHud } from './missionUi.js';
@@ -252,6 +254,8 @@ export class Game {
     // Teçhizat (silahlar, zırh, kask, sarf yuvaları) kayıtta; kurallar loadout.js. Sarf yuvaları görevde kit.js.
     this.loadouts = new LoadoutSystem(this.save);
     this.kit = new KitSystem(this);
+    // Eğitim Merkezi kursları (poligonda; mission.buildRangeMode kurar)
+    this.training = new TrainingSystem(this);
     this.hud = new HUD(this);
     // Bonus görevler (missionSystem.js) ve takipçisi; görev başında kurulur, sonunda ödül hesaplanır
     this.missionHud = new MissionHud(this);
@@ -364,6 +368,16 @@ export class Game {
     } catch (err) {
       warnOnce('container-model', `Konteyner modeli yüklenemedi, basit konteyner kullanılıyor (${err.message})`);
     }
+  }
+
+  // Durağan eşyalar (staticProps.js) yalnız Eğitim Merkezi'nde: ilk açılışta bir kez iner, sonra önbellekte
+  async loadTrainingProps() {
+    const missing = STATIC_PROP_IDS.filter((id) => !getStaticProp(id));
+    if (!missing.length) return;
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('zaman aşımı')), CHARACTER_TIMEOUT_MS));
+    await Promise.all(missing.map((id) => Promise.race([loadPropAsset(id), timeout])
+      .then((scene) => setStaticProp(id, scene))
+      .catch((err) => warnOnce(`static-${id}`, `${id} modeli yüklenemedi, basit kutu çiziliyor (${err.message})`))));
   }
 
   // Gölgelendiricileri yükleme ekranı açıkken derle: ilk karede telefonda saniyelerce donma olmasın.
@@ -615,11 +629,12 @@ export class Game {
   mapKey(mode) {
     if (mode === 'online') return ARENAS[this.net?.welcome?.map]?.env || 'harbor';
     // Seviye aynı haritayı başka bir ortamda oynatabilir (gece, fırtına: config.js → LEVELS[].env)
-    return mode === 'mission' ? this.level.env || this.level.map || 'kizilkum' : 'kizilkum';
+    return mode === 'mission' ? this.level.env || this.level.map || 'kizilkum' : 'training';
   }
 
   buildScene(mode) {
     this.intro?.dispose();
+    this.training?.clear();
     if (this.scene) this.disposeScene();
     const env = this.applyEnvironment(this.mapKey(mode));
     const scene = new THREE.Scene();
@@ -859,7 +874,7 @@ export class Game {
     releaseStudio();
     const L = loadingScreen();
     const level = LEVELS.find((l) => l.id === levelId) || LEVELS[0];
-    const mapName = mode === 'mission' ? MAPS[level.map]?.name : 'Atış Poligonu';
+    const mapName = mode === 'mission' ? MAPS[level.map]?.name : MAPS.training.name;
     L.show(`${(mapName || 'Harita').toLocaleUpperCase('tr-TR')} İNŞA EDİLİYOR`);
     this.state = 'loading';
     try {
@@ -871,6 +886,11 @@ export class Game {
       if (mode === 'mission') {
         L.step('Araç modelleri yükleniyor', 0.2);
         await this.loadVehiclesFor(level.map, true);
+      }
+      // Eğitim Merkezi'nin Sketchfab eşyaları (hedefler, kum torbası, çadır, kule…): gelmeyen yedek kutuyla çizilir
+      if (mode === 'range') {
+        L.step('Eğitim Merkezi kuruluyor', 0.15);
+        await this.loadTrainingProps();
       }
       L.step('Harita ve düşmanlar yerleştiriliyor', 0.25);
       await nextPaint();
@@ -1164,7 +1184,8 @@ export class Game {
     this.enemies.onNoise(pos, radius, type);
   }
 
-  explode(pos, radius, damage, owner, scale = 1) {
+  // source: patlayanın türü (yalnız 'frag' el bombası; Eğitim Merkezi'nin bomba kursu roketi saymaz)
+  explode(pos, radius, damage, owner, scale = 1, source = null) {
     this.stats.explosions++;
     this.effects.explosion(pos, scale);
     this.audio.explosion(pos, scale);
@@ -1173,6 +1194,7 @@ export class Game {
     this.physics.blast(pos, radius);
     this.effects.blastChunks(pos, scale, this.world.groundSurface(pos.x, pos.z));
     this.mission?.onExplosion?.(pos, radius, damage, owner);
+    this.training?.onExplosion(pos, owner, source);
     this.makeNoise(pos, 90, 'explosion');
     // Yakındaki patlama görüşü beyazlatır
     const d = pos.distanceTo(this.player.pos);
@@ -1490,6 +1512,7 @@ export class Game {
     this.grenades.update(dt);
     // Giriş sinematiğinde görev saati durur: bonus süresi ve açılış telsizi girişten sonra başlar
     if (!this.intro.active) this.mission.update(dt);
+    if (this.mode === 'range') this.training.update(dt);
     this.intro.update(dt);
     this.mission.naval?.update(dt);
     this.physics.update(dt);

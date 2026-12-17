@@ -3357,6 +3357,112 @@ console.log('Atış poligonu');
   check((await page.evaluate(() => window.__game.stats.grenades)) === 1, 'El bombası atıldı');
   await waitGame(page, 3.2);
   await page.screenshot({ path: join(shots, '10-range-grenade.png') });
+  // Eğitim Merkezi (training.js): Sketchfab eşyaları ve hedefler kuruldu; kurs panoda F ile başlar, kurslar doğrudan
+  // çağrılarla hızlandırılır (yazılımsal GPU'da oyun saati yavaş)
+  const tr = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    return {
+      props: g.world.props.length, pops: T.pops.basic.length + T.pops.reaction.length, house: T.houseTargets.length, steel: T.steel.length,
+      signs: T.signs.size, inter: g.mission.interactables.filter((i) => i.id.startsWith('train-')).length, tex: !!T.pops.basic[0].meshes[0]?.material.map,
+      obj: g.mission.currentText().detail,
+    };
+  });
+  check(tr.props > 300 && tr.tex && tr.pops === 18 && tr.house === 12 && tr.steel === 5 && tr.signs === 6 && tr.inter === 6 && tr.obj.includes('Madalya 0/6'), `Eğitim Merkezi kuruldu (${JSON.stringify(tr)})`);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__look = (x, y, z, tx, ty, tz) => {
+      const P = g.player;
+      P.teleport(g.world.newVec(x, y, z), 0);
+      P.yaw = Math.atan2(-(tx - x), -(tz - z));
+      P.pitch = Math.atan2(ty - y - 1.65, Math.hypot(tx - x, tz - z));
+    };
+    window.__step = (sec, dt = 0.05) => {
+      for (let t = 0; t < sec; t += dt) g.training.update(dt);
+    };
+    // Serbest pratik: kurs dışında kalkan hedefler ayakta, vurulan devrilir
+    const st = g.training.D.stations.basic;
+    const fx = -Math.sin(st.yaw);
+    const fz = -Math.cos(st.yaw);
+    __look(st.pos.x + fx * 1.3, st.pos.y, st.pos.z + fz * 1.3, st.pos.x, st.pos.y + 1.35, st.pos.z);
+  });
+  await page.waitForFunction(() => document.getElementById('interact').classList.contains('on'), null, { timeout: 60000, polling: 100 }).catch(() => {});
+  const prompt = await page.evaluate(() => ({ text: document.getElementById('interactText').textContent, info: !document.getElementById('trainInfo').hidden }));
+  await page.keyboard.press('KeyF');
+  await page.waitForFunction(() => !!window.__game.training.run, null, { timeout: 30000, polling: 100 }).catch(() => {});
+  const basicRun = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    if (!T.run) return null;
+    const count = !document.getElementById('trainCount').hidden;
+    __step(3.3);
+    const live = T.run.phase;
+    __step(0.6);
+    const s = T.run.live[0];
+    s.update(0);
+    s.root.updateMatrixWorld(true);
+    const o = g.world.newVec(-66, 1.65, 61.3);
+    const d = g.world.newVec(s.root.position.x, 1.1, s.root.position.z).sub(o).normalize();
+    const r = g.weapons.trace(o, d, 200, o, 0.5);
+    const kind = r.target ? T.onHit(r.target, 9001) : null;
+    T.onShot();
+    const hits = T.run.stats.hits;
+    __step(80);
+    return { count, live, kind, hits, rec: g.save.data.training.basic, result: !document.getElementById('trainResult').hidden, run: !!T.run };
+  });
+  check(prompt.text.includes('Temel Atış') && prompt.info, `Kurs panosu: etkileşim yazısı ve dersler kartı (${prompt.text})`);
+  check(basicRun && basicRun.count && basicRun.live === 'live' && basicRun.kind && basicRun.hits === 1 && basicRun.rec?.runs === 1 && basicRun.result && !basicRun.run, `Temel Atış: geri sayım, kalkan hedefe isabet, sonuç ve kayıt (${JSON.stringify(basicRun)})`);
+  const courses = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    const kr0 = g.save.data.credits;
+    // El bombası: üç sığınağın dibinde patlayan oyuncu bombası (roket sayılmaz)
+    const N = T.D.grenade;
+    __look(N.thrower.x, 0, N.thrower.z, N.bunkers[0].x, 0, N.bunkers[0].z);
+    T.start('grenade');
+    __step(3.3);
+    const nades = g.weapons.grenades;
+    g.explode(g.world.newVec(N.bunkers[0].x, 0.2, N.bunkers[0].z), 7.5, 0, 'player', 1, null);
+    const rocketCounted = T.bunkers.filter((b) => b.silenced).length;
+    for (const b of N.bunkers) g.explode(g.world.newVec(b.x + 0.5, 0.2, b.z), 7.5, 0, 'player', 1, 'frag');
+    __step(2);
+    const grenade = g.save.data.training.grenade;
+    // Keskin nişancı: kuleden beş çelik hedef (ışın + isabet; "dıng" gecikmeli)
+    const tw = T.D.sniper.tower;
+    __look(tw.x + 1.5, 3, tw.z, 0, 2, -80);
+    T.start('sniper');
+    __step(3.3);
+    let n = 0;
+    for (const s of T.steel) {
+      const sh = s.shapes[0];
+      const c = Math.cos(s.yaw);
+      const sn = Math.sin(s.yaw);
+      const o = g.world.newVec(tw.x + 1.5, 4.65, tw.z);
+      const d = g.world.newVec(s.pos.x + sh.x * c + sh.z * sn, sh.y, s.pos.z - sh.x * sn + sh.z * c).sub(o).normalize();
+      const r = g.weapons.trace(o, d, 520, o, 0.9);
+      if (r.target) {
+        T.onHit(r.target, 9100 + n++);
+        T.onShot();
+      }
+    }
+    __step(2);
+    return { nades, rocketCounted, grenade, sniper: g.save.data.training.sniper, n, kr: g.save.data.credits - kr0, obj: g.mission.currentText().detail };
+  });
+  check(courses.nades === 4 && courses.rocketCounted === 0 && courses.grenade?.medal === 'gold', `El Bombası kursu: 4 bomba, roket sayılmaz, üç sığınak → altın (${JSON.stringify(courses.grenade)})`);
+  check(courses.n === 5 && courses.sniper?.medal === 'gold' && courses.kr >= 1200 && courses.obj.includes('altın'), `Keskin Nişancı: beş çelik isabet → altın, kredi ve hedef satırı (${JSON.stringify(courses)})`);
+  await page.screenshot({ path: join(shots, '10b-training-result.png') });
+  // Kurs dışı: alan dışına çıkınca kurs yarıda kalır
+  const leave = await page.evaluate(() => {
+    const g = window.__game;
+    const T = g.training;
+    const st = T.D.stations.reaction;
+    __look(st.pos.x, 0, st.pos.z - 1.3, st.pos.x, 1, st.pos.z - 20);
+    T.start('reaction');
+    __look(0, 0, 66, 0, 1, 0);
+    __step(1.5);
+    return { run: !!T.run, runs: g.save.data.training.reaction?.runs ?? 0 };
+  });
+  check(!leave.run && leave.runs === 0, `Alandan çıkınca kurs yarıda kaldı, kayda yazılmadı (${JSON.stringify(leave)})`);
   const lastErr = await page.evaluate(() => (window.__game.lastError ? String(window.__game.lastError.stack || window.__game.lastError) : null));
   check(!lastErr, `Döngüde istisna yok${lastErr ? `: ${lastErr}` : ''}`);
   await page.close();

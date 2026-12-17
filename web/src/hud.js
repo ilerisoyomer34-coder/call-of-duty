@@ -399,7 +399,8 @@ export class HUD {
     c.classList.add('on');
   }
 
-  damageNumber(point, dmg, head) {
+  // text: sayı yerine yazı (Eğitim Merkezi: "+250 · 150 m", "SİVİL")
+  damageNumber(point, dmg, head, text = null) {
     let n = this.numPool.find((x) => x.t <= 0);
     if (!n) {
       if (this.numPool.length > 20) return;
@@ -412,8 +413,8 @@ export class HUD {
     n.t = 0.9;
     n.p.copy(point);
     n.p.x += (Math.random() - 0.5) * 0.3;
-    n.el.textContent = Math.round(dmg);
-    n.el.className = head ? 'dnum head' : 'dnum';
+    n.el.textContent = text ?? Math.round(dmg);
+    n.el.className = head ? 'dnum head' : text ? 'dnum note' : 'dnum';
   }
 
   project(p, out) {

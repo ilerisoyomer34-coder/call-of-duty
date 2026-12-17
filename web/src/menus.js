@@ -150,6 +150,36 @@ export class Menus {
     if (!box) return;
     box.innerHTML = '';
     const names = { fpsArms: 'Birinci şahıs elleri', municipality: 'Belediye binası', helicopter: 'Tahliye helikopteri', knife: 'Yakın dövüş bıçağı', pine: 'Ağaçlar', containers: 'Konteynerler', op_gear: 'Alfa Timi askeri (Alfa-1)', op_suit: 'Alfa Timi askeri (Alfa-2)', op_tac: 'Alfa Timi askeri (Alfa-3)', op_swat: 'Bora Timi askerleri', robot: 'Savaş robotu' };
+    // Eğitim Merkezi eşyaları (prepare-prop.mjs → TRAINING)
+    Object.assign(names, {
+      trSilhouette: 'Eğitim Merkezi: kâğıt siluet hedefler (kalkan hedef, baskın evi)',
+      trBullseye: 'Eğitim Merkezi: daire hedef panoları',
+      trPopper: 'Eğitim Merkezi: yaylı çelik hedef (süs)',
+      trGong: 'Eğitim Merkezi: çelik gong (keskin nişancı)',
+      trPlates: 'Eğitim Merkezi: çelik plaka dizisi (keskin nişancı)',
+      trSteelSil: 'Eğitim Merkezi: çelik siluet (keskin nişancı)',
+      trDummy: 'Eğitim Merkezi: manken (el bombası sığınakları)',
+      trBooth: 'Eğitim Merkezi: atış kabinleri',
+      trFrame: 'Eğitim Merkezi: hedef çerçevesi',
+      trBoard: 'Eğitim Merkezi: tek hedef ayağı',
+      trTable: 'Eğitim Merkezi: katlanır masa',
+      trAmmo: 'Eğitim Merkezi: cephane kutusu',
+      trSandbags: 'Eğitim Merkezi: kum torbası siperleri',
+      trJersey: 'Eğitim Merkezi: beton bariyerler',
+      trWire: 'Eğitim Merkezi: dikenli tel engeli',
+      trFence: 'Eğitim Merkezi: tel çit',
+      trTires: 'Eğitim Merkezi: lastik yığınları',
+      trDrums: 'Eğitim Merkezi: variller',
+      trPipe: 'Eğitim Merkezi: beton borular (parkur)',
+      trHedgehog: 'Eğitim Merkezi: tank kirpileri',
+      trBarricade: 'Eğitim Merkezi: ahşap barikat',
+      trLightTower: 'Eğitim Merkezi: ışık kuleleri',
+      trSpeaker: 'Eğitim Merkezi: hoparlör direği',
+      trTent: 'Eğitim Merkezi: çadırlar',
+      trQuonset: 'Eğitim Merkezi: karargâh hangarı',
+      trTruck: 'Eğitim Merkezi: askeri kamyon',
+      trWatchtower: 'Eğitim Merkezi: gözetleme kuleleri',
+    });
     // Sketchfab silahları: oyundaki kurgusal adıyla
     for (const d of Object.values(WEAPONS)) if (d.source === 'sketchfab') names[d.asset || d.id] = weaponName(d.id);
     // Karakterler: kaynak model başına bir satır (renk çeşitleri, ör. Bora Timi, aynı modelden)

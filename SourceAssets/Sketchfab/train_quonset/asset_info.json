@@ -1,0 +1,11 @@
+{
+  "title": "Military Style Building (with animations)",
+  "author": "TampaJoey (https://sketchfab.com/TampaJoey)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 40614156,
+  "sha256": "34ace31d0039e51d64d65c991929e7ef165838a64b1fe4e021642537a3394fc2",
+  "faces": 16796,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

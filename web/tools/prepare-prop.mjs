@@ -10,7 +10,7 @@
 // Kullanım (web/ içinden):  node tools/prepare-prop.mjs helicopter | pine | containers
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, quantize, metalRough } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, quantize, metalRough, join as joinPrims, transformMesh } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from 'node:fs';
@@ -133,8 +133,75 @@ Object.assign(VEHICLES, {
 });
 for (const v of Object.values(VEHICLES)) v.kind = 'vehicle3';
 
+// 16 Aralık 2026: Eğitim Merkezi (yeni poligon) eşyaları. Kullanıcı isteği "asetlerini Sketchfab'den en iyilerini al";
+// hepsi indirilebilir CC BY 4.0 (tools/sketchfab.mjs get; özgünler git dışı, özet asset_info.json'da).
+// kind: 'static' → World.addProp ile örnek ağı (InstancedMesh) olarak çizilir; model oyun çerçevesine çevrilir:
+//   ön yüz -Z (forward: kaynakta ön yüzün baktığı eksen), taban y 0, x/z ortası orijin, birim metre (scale ya da height)
+//   parçalar malzeme başına birleşir (dünya matrisi köşelere işlenir + join): örnek başına çizim çağrısı az kalsın
+//   keepMatch: yalnız adı kalıba uyan mesh düğümleri kalır (bir model setinden tek eşya)
+//   dropMaterial: o malzemeli parçalar atılır (setin ikinci çeşidi)
+//   opaque: kaynakta gereksiz BLEND olan malzemeler opak (saydam sıralama/gölge sorunu, doku JPEG olur)
+//   mask: saydam kâğıt/tel malzemeler alphaTest'e (kesme eşiği; sıralama gerekmez, gölge deliklidir)
+const TR = 'SourceAssets/Sketchfab';
+const tex = (max = 512, quality = 0.82, extra = {}) => ({ max, quality, ...extra });
+const TRAINING = {
+  // Kâğıt insan silueti (ön ve arka yüz aynı dokuda): açılır-kapanır hedefler (training.js)
+  trSilhouette: { source: `${TR}/train_firing_target/original/model.glb`, forward: '+x', ratio: 1, mask: 0.5, textures: tex(512) },
+  // Halkalı hedef panosu (sabit atış hattı)
+  trBullseye: { source: `${TR}/train_paper_target/original/model.glb`, forward: '+z', height: 1.75, ratio: 1, textures: tex(512) },
+  // Turuncu yaylı çelik hedef: vurulunca devrilir (iki çeşitten sağlamı)
+  trPopper: { source: `${TR}/train_spring_target/original/model.glb`, dropMaterial: ['Damaged_Atlas_PBR.001'], forward: '-z', ratio: 0.15, error: 0.002, textures: tex(512) },
+  // Çelik setinden üç eşya (karton kutular firma adı taşıdığı için alınmadı)
+  trGong: { source: `${TR}/train_steel_targets/original/model.glb`, keepMatch: '^(s_gong|gong_mount)', forward: '+x', ratio: 0.5, error: 0.002, textures: tex(512) },
+  trPlates: { source: `${TR}/train_steel_targets/original/model.glb`, keepMatch: '^(Plate_Mount|Steel Targets_)', forward: '+x', ratio: 0.5, error: 0.002, textures: tex(512) },
+  trSteelSil: { source: `${TR}/train_steel_targets/original/model.glb`, keepMatch: '^(Silhouette  target\\.001|Silhouette_mount)', forward: '+x', ratio: 0.5, error: 0.002, textures: tex(512) },
+  // Manken gövdesi (baskın evi ve tepki atışı arka plânı)
+  trDummy: { source: `${TR}/train_dummy_target/original/model.glb`, forward: '+z', height: 1.8, ratio: 0.4, error: 0.002, textures: tex(512) },
+  // Ahşap atış kabini ve hedef çerçeveleri (aynı setten; kaynak birimi ~5 cm)
+  trBooth: { source: `${TR}/train_gun_targets/original/model.glb`, keepMatch: '^Object_(20|22)$', forward: '+z', scale: 0.05, ratio: 1, textures: tex(512) },
+  trFrame: { source: `${TR}/train_gun_targets/original/model.glb`, keepMatch: '^Object_(8|10|12)$', forward: '+z', scale: 0.05, ratio: 1, textures: tex(512) },
+  trBoard: { source: `${TR}/train_gun_targets/original/model.glb`, keepMatch: '^Object_(4|6)$', forward: '+z', scale: 0.05, ratio: 1, textures: tex(512) },
+  trTable: { source: `${TR}/train_table/original/model.glb`, forward: '-z', ratio: 0.35, error: 0.002, textures: tex(512) },
+  // Cephane kutusu: kapaktaki şablon yazısı (parti/seri no, mühimmat kodu) düz boyayla örtülür
+  trAmmo: {
+    source: `${TR}/train_ammo_box/original/model.glb`, forward: '-z', scale: 0.01, ratio: 0.5, error: 0.002,
+    textures: tex(512, 0.82, { paint: [{ from: [80, 380, 190, 60], to: [[75, 270], [75, 325]] }, { from: [545, 380, 190, 60], to: [[545, 262], [545, 318]] }] }),
+  },
+  trSandbags: { source: `${TR}/train_sandbags/original/model.glb`, forward: '-z', ratio: 0.25, error: 0.003, textures: tex(512) },
+  trJersey: { source: `${TR}/train_concrete_barrier/original/model.glb`, forward: '-z', ratio: 0.6, error: 0.002, textures: tex(512) },
+  trWire: { source: `${TR}/train_barbed_barrier/original/model.glb`, forward: '-z', ratio: 1, mask: 0.4, textures: tex(512) },
+  trFence: { source: `${TR}/train_chainlink/original/model.glb`, keepMatch: '^Object_12$', forward: '+x', height: 2.4, ratio: 1, mask: 0.4, textures: tex(512) },
+  trTires: { source: `${TR}/train_tires/original/model.glb`, forward: '-z', ratio: 0.6, error: 0.002, textures: tex(512) },
+  trDrums: { source: `${TR}/train_oil_drums/original/model.glb`, forward: '-z', ratio: 0.5, error: 0.002, textures: tex(512) },
+  trPipe: { source: `${TR}/train_concrete_pipe/original/model.glb`, forward: '+x', ratio: 1, textures: tex(512) },
+  trHedgehog: { source: `${TR}/train_tank_trap/original/model.glb`, forward: '-z', height: 1.3, minPart: 0.03, ratio: 0.5, error: 0.002, textures: tex(512) },
+  trBarricade: { source: `${TR}/train_barricade/original/model.glb`, forward: '-z', scale: 0.01, ratio: 1, textures: tex(512) },
+  // Seyyar aydınlatma kulesi: yan paneldeki "SYSTEM" yazısı ve simgesi sarı boyayla örtülür
+  trLightTower: {
+    source: `${TR}/train_light_tower/original/model.glb`, forward: '+x', height: 5.5, ratio: 0.4, error: 0.002, opaque: true,
+    textures: tex(512, 0.82, { paint: [{ from: [700, 250, 200, 46], to: [[800, 422]] }, { from: [700, 250, 40, 40], to: [[868, 482]] }] }),
+  },
+  trSpeaker: { source: `${TR}/train_loudspeaker/original/model.glb`, forward: '-z', height: 7, ratio: 0.35, error: 0.003, textures: tex(512) },
+  trTent: { source: `${TR}/train_tent/original/model.glb`, forward: '-z', scale: 0.01, ratio: 1, opaque: true, textures: tex(384, 0.78) },
+  // Komuta binası (yarım silindir): İngilizce uyarı tabelaları ve girilmeyen iç mekân (tavan, iç duvar, lambalar) atılır, saydam olmayan malzemeler opak
+  trQuonset: { source: `${TR}/train_quonset/original/model.glb`, dropMatch: '^(Signs_|Ceiling_|Front_Inside|Back_Inside|DoorFrames_Inside|Fuse_Box|Fluorescent|Brackets_|Tracks_|Keypads_)', forward: '+z', ratio: 0.6, error: 0.002, opaque: 'Window_Glass', textures: tex(256, 0.78) },
+  // Askerî kamyon: kaputtaki seri numarası, tampon kodları ve kapıdaki yıldız boyanır
+  trTruck: {
+    source: `${TR}/train_truck/original/model.glb`, forward: '+z', scale: 0.01, ratio: 0.45, error: 0.002,
+    textures: tex(512, 0.82, { paint: [
+      { material: '27608a35.dds', from: [255, 520, 23, 63], to: [[221, 520], [431, 520]] },
+      { material: '27608a35.dds', from: [815, 255, 35, 28], to: [[703, 255], [728, 255], [775, 255]] },
+      { material: '27608a35.dds', from: [935, 255, 20, 28], to: [[955, 255], [970, 255], [980, 255]] },
+      { material: 'ac2965d8.dds', from: [100, 757, 67, 33], to: [[102, 795], [102, 815]] },
+    ] }),
+  },
+  trWatchtower: { source: `${TR}/train_watchtower/original/model.glb`, forward: '-z', height: 9, ratio: 1, textures: tex(512) },
+};
+for (const v of Object.values(TRAINING)) v.kind = 'static';
+
 const SOURCES = {
   ...VEHICLES,
+  ...TRAINING,
   helicopter: {
     source: 'SourceAssets/Sketchfab/helicopter_pranav27/original/helicopter.glb',
     ratio: 0.16,
@@ -239,6 +306,65 @@ for (const name of cfg.drop || []) {
   if (!n) throw new Error(`${name} düğümü bulunamadı`);
   n.dispose();
 }
+// Bir model setinden tek eşya: kalıba uymayan mesh'ler atılır (malzeme ve dokuları prune budar)
+if (cfg.keepMatch) {
+  const re = new RegExp(cfg.keepMatch);
+  let kept = 0;
+  for (const n of R.listNodes()) {
+    if (!n.getMesh()) continue;
+    if (re.test(n.getName())) kept++;
+    else n.setMesh(null);
+  }
+  if (!kept) throw new Error(`${cfg.keepMatch} kalıbına uyan mesh yok`);
+}
+if (cfg.dropMaterial) {
+  const names = new Set(cfg.dropMaterial);
+  for (const m of R.listMeshes()) for (const p of m.listPrimitives()) if (names.has(p.getMaterial()?.getName())) p.dispose();
+}
+// Saydamlık: kaynakta gereksiz BLEND olan malzemeler opak (opaque: true ya da saydam kalacakların ad kalıbı),
+// kâğıt/tel gibi delikli yüzeyler alphaTest (mask: kesme eşiği). Doku biçimi (JPEG/PNG) bundan sonra seçilir
+if (cfg.opaque) {
+  const keep = typeof cfg.opaque === 'string' ? new RegExp(cfg.opaque) : null;
+  for (const m of R.listMaterials()) if (m.getAlphaMode() !== 'OPAQUE' && !keep?.test(m.getName())) m.setAlphaMode('OPAQUE');
+}
+if (cfg.mask) for (const m of R.listMaterials()) if (m.getAlphaMode() !== 'OPAQUE') m.setAlphaMode('MASK').setAlphaCutoff(cfg.mask);
+
+// Eğitim Merkezi eşyası: oyun çerçevesine çevir (ön yüz -Z, metre, taban y 0, x/z ortası orijin), sonra bütün düğüm
+// dönüşümlerini köşelere işle ve malzeme başına birleştir: oyunda her eşya birkaç örnek ağıyla çizilir
+if (cfg.kind === 'static') {
+  // Eşya durağandır: kaynaktaki canlandırmalar (açılan kapı/kepenk) ve teğetler (three.js türevle hesaplar) dosyayı şişirmesin
+  for (const a of R.listAnimations()) a.dispose();
+  // Deri bağı (kapı kemikleri): örnek ağı deri okumaz, köşeler bağlanma pozunda kalır
+  for (const n of R.listNodes()) n.getSkin() && n.setSkin(null);
+  for (const sk of R.listSkins()) sk.dispose();
+  for (const m of R.listMeshes()) for (const p of m.listPrimitives()) for (const k of ['TANGENT', 'COLOR_0', 'TEXCOORD_1', 'JOINTS_0', 'WEIGHTS_0']) p.getAttribute(k) && p.setAttribute(k, null);
+  // Her mesh düğümünün dünya matrisi köşelere işlenir (transformMesh; tam matris: Sketchfab kök dönüşü altındaki
+  // eşit olmayan ölçek kesmeye dönüşür, TRS'e ayrıştıran flatten bunu kaybediyordu), düğümler sahnenin köküne düz dizilir
+  const sc = R.listScenes()[0];
+  const flat = [];
+  const usedMesh = new Set();
+  sc.traverse((n) => {
+    let mesh = n.getMesh();
+    if (!mesh) return;
+    if (usedMesh.has(mesh)) mesh = mesh.clone();
+    usedMesh.add(mesh);
+    transformMesh(mesh, n.getWorldMatrix());
+    flat.push(doc.createNode(n.getName()).setMesh(mesh));
+  });
+  for (const c of sc.listChildren()) sc.removeChild(c);
+  for (const n of flat) sc.addChild(n);
+  // Oyun çerçevesi: önce yön + ölçek, sonra taban y 0 ve x/z ortası orijin (sınırlar köşelerden)
+  const yaw = { '-z': 0, '+z': Math.PI, '+x': Math.PI / 2, '-x': -Math.PI / 2 }[cfg.forward || '-z'];
+  const rot = [Math.cos(yaw), 0, -Math.sin(yaw), 0, 0, 1, 0, 0, Math.sin(yaw), 0, Math.cos(yaw), 0, 0, 0, 0, 1];
+  for (const n of flat) transformMesh(n.getMesh(), rot);
+  let b = getBounds(sc);
+  const s = cfg.scale || (cfg.height ? cfg.height / (b.max[1] - b.min[1]) : 1);
+  for (const n of flat) transformMesh(n.getMesh(), [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
+  b = getBounds(sc);
+  const t = [-(b.min[0] + b.max[0]) / 2, -b.min[1], -(b.min[2] + b.max[2]) / 2];
+  for (const n of flat) transformMesh(n.getMesh(), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, t[0], t[1], t[2], 1]);
+  await doc.transform(prune(), joinPrims({ keepNamed: false }));
+}
 
 // 2) Kuyruk pervanesinin dönme ekseni: pervane diskinin en ince olduğu eksen (sahne uzayında)
 const axisOf = (name) => {
@@ -332,6 +458,8 @@ all[id] = {
   lengthRegion: cfg.lengthRegion,
   draft: cfg.draft,
   height: cfg.height,
+  // Eğitim Merkezi eşyası: oyundaki boyut (m; x genişlik, y boy, z derinlik, ön yüz -Z)
+  size: cfg.kind === 'static' ? [0, 1, 2].map((i) => +(sceneBounds.max[i] - sceneBounds.min[i]).toFixed(3)) : undefined,
   credit: { title: credit.title || id, author: credit.author || '', license: credit.license || '', source: credit.source || '' },
   tris: Math.round(trisAfter),
   bytes,

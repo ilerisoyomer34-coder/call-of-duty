@@ -1,0 +1,11 @@
+{
+  "title": "Ammo Box",
+  "author": "murilojones (https://sketchfab.com/murilojones)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 2440068,
+  "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2",
+  "faces": 6422,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

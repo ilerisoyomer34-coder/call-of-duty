@@ -8,6 +8,7 @@
 import { storage as browserStorage } from './util.js';
 import STORE from './data/store.json' with { type: 'json' };
 import { freshProgression, normalizeProgression } from './progression.js';
+import { freshTraining, normalizeTraining } from './trainingRules.js';
 import { DEFAULT_LOADOUT } from './config.js';
 import { offlineBackup, selectResilientSave, SAVE_BACKUP_KEY } from './saveBackup.js';
 
@@ -44,6 +45,8 @@ export function freshSave(startCredits = STORE.startCredits) {
     profile: freshProfile(),
     // Rütbe/XP, günlük ödül serisi ve günün görevleri (progression.js)
     progression: freshProgression(),
+    // Eğitim Merkezi: kurs → { best, medal, runs } (trainingRules.js)
+    training: freshTraining(),
   };
 }
 
@@ -87,6 +90,7 @@ function normalize(raw, startCredits) {
   s.econLog = Array.isArray(raw.econLog) ? raw.econLog : [];
   s.profile = normalizeProfile(raw.profile);
   s.progression = normalizeProgression(raw.progression);
+  s.training = normalizeTraining(raw.training);
   // Bir kerelik geçiş: eski varsayılan kod modelli silahlar (AR-7, P-9) ayrıntılı hazır modellere geçer. Bayrak
   // kayda yazılır; oyuncu AR-7'yi sonradan yeniden seçerse dokunulmaz
   s.migrated = isObj(raw.migrated) ? { ...raw.migrated } : {};

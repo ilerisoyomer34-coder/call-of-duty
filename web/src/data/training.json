@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "rewards": { "bronze": 150, "silver": 300, "gold": 600 },
+  "countdown": 3,
+  "welcome": [
+    "Eğitim Merkezi'ne hoş geldin asker. Altı kurs var: her birinin panosuna yaklaş, {key} ile başlat.",
+    "Batıda Temel Atış ve Engel Parkuru, doğuda Baskın Evi, Tepki Atışı ve El Bombası çukuru, kuzeyde Keskin Nişancı kulesi.",
+    "Ortadaki serbest atış hattında mankenlerle her silahı dene. Her kursta madalya topla: yeni madalya kredi kazandırır."
+  ],
+  "courses": [
+    {
+      "id": "basic",
+      "name": "Temel Atış",
+      "type": "popup",
+      "weapon": "ak74",
+      "desc": "Kalkan siluetleri inmeden vur: 10, 25, 50 ve 75 metre. Kafaya isabet ek puan, isabet oranı bonus.",
+      "lessons": [
+        "Nişan al (sağ tık): kalçadan atış uzakta dağılır.",
+        "Kısa seri at: tetiği bırakınca geri tepme toparlanır.",
+        "Yere yat (çömele iki kez bas): saçılma ve geri tepme azalır."
+      ],
+      "count": 14,
+      "upTime": 4.2,
+      "gap": 0.6,
+      "together": 1,
+      "civilian": 0,
+      "points": { "hit": 100, "head": 50, "civilian": -200, "accuracy": 400 },
+      "medals": { "bronze": 1000, "silver": 1500, "gold": 1900 }
+    },
+    {
+      "id": "obstacle",
+      "name": "Engel Parkuru",
+      "type": "run",
+      "desc": "Kapıları sırayla geç: lastikler, alçak duvar, tel altından sürünme, kule, engeller, eğilerek geçiş.",
+      "lessons": [
+        "Koşu tuşuyla depar at; zıplayarak alçak duvarı aş.",
+        "Dikenli telin altına ancak yere yatarak girilir: çömele iki kez bas, sürün.",
+        "Alçak kirişin altından çömelerek geç."
+      ],
+      "timeLimit": 240,
+      "medals": { "bronze": 130, "silver": 100, "gold": 80 }
+    },
+    {
+      "id": "house",
+      "name": "Baskın Evi",
+      "type": "house",
+      "weapon": "mp7",
+      "desc": "Binayı oda oda temizle: düşman siluetlerini vur, sivillere (beyaz) ateş etme, çıkış kapısına ulaş.",
+      "lessons": [
+        "Kapıdan geçerken köşeleri tek tek kontrol et (dilimleme).",
+        "Önce hedefi tanı: beyaz siluet sivil, vurursan ceza.",
+        "Kalan düşman da ceza: odadan çıkmadan çevrene bak."
+      ],
+      "timeLimit": 180,
+      "penalty": { "civilian": 10, "missed": 5 },
+      "medals": { "bronze": 75, "silver": 52, "gold": 38 }
+    },
+    {
+      "id": "reaction",
+      "name": "Tepki Atışı",
+      "type": "popup",
+      "weapon": "d50",
+      "desc": "Hedefler bir an kalkar: hızlı tanı, hızlı vur. Siviller (beyaz) de kalkar, onlara ateş etme.",
+      "lessons": [
+        "Nişangâhı göğüs hizasında tut: hedef kalkınca az çevirirsin.",
+        "Tabanca hızlı nişan alır: yakın mesafede tüfekten çabuk.",
+        "Önce tanı sonra vur: sivil cezası isabetten ağır."
+      ],
+      "count": 20,
+      "upTime": 1.8,
+      "gap": 0.45,
+      "together": 2,
+      "civilian": 0.25,
+      "points": { "hit": 100, "head": 50, "civilian": -200, "accuracy": 400 },
+      "medals": { "bronze": 1000, "silver": 1550, "gold": 2000 }
+    },
+    {
+      "id": "grenade",
+      "name": "El Bombası",
+      "type": "grenade",
+      "desc": "Üç sığınağı el bombasıyla susturmak için dört bomban var. Bombayı sığınağın içine ya da dibine düşür.",
+      "lessons": [
+        "G basılı: pim çekilir, yay ve düşeceği yer görünür.",
+        "Basılı tutarsan fitil işler: geç bırakırsan bomba havada patlar, kaçamazlar.",
+        "Kendi yarıçapındaysan halka kırmızı: siperin arkasında kal."
+      ],
+      "grenades": 4,
+      "timeLimit": 75,
+      "radius": 3.2,
+      "points": { "bunker": 300, "spare": 100 },
+      "medals": { "bronze": 600, "silver": 900, "gold": 1000 }
+    },
+    {
+      "id": "sniper",
+      "name": "Keskin Nişancı",
+      "type": "steel",
+      "weapon": "awm",
+      "desc": "Kuleden beş çelik hedef: 100 ile 285 metre arası. Sekiz mermin var; ıskalamadan vurduğun hedef ek puan.",
+      "lessons": [
+        "Dürbünde nefesini tut (Shift): sallantı durur.",
+        "Tetiği sallantının ortasında, yavaşça çek: ani çekiş nişanı kaydırır.",
+        "Yüzüstü yat: dürbün daha az sallanır."
+      ],
+      "shots": 8,
+      "timeLimit": 150,
+      "points": { "hit": 100, "perMeter": 1, "first": 50 },
+      "medals": { "bronze": 700, "silver": 1150, "gold": 1550 }
+    }
+  ],
+  "lines": {
+    "start": "{course} başlıyor. Hazır ol.",
+    "go": "Başla!",
+    "abort": "{course} yarıda kaldı: {reason}.",
+    "leftArea": "kurs alanından çıktın",
+    "down": "yere düştün",
+    "timeUp": "süre doldu",
+    "medal": {
+      "gold": "Altın! {course} kusursuzdu, asker.",
+      "silver": "Gümüş. İyi iş, biraz daha hızlı olabilirsin.",
+      "bronze": "Bronz. Temel tamam, tekrar dene.",
+      "none": "Madalya yok. Dersleri oku ve yeniden dene."
+    },
+    "best": "Yeni rekor!",
+    "civilian": "Sivil! Ateş etmeden önce tanı.",
+    "crawl": "Telin altına yat ve sürün: çömele iki kez bas.",
+    "crouchBeam": "Kirişin altından çömelerek geç."
+  }
+}

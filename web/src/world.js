@@ -7,6 +7,7 @@ import { getTreeProp, getContainerProp, buildMunicipality, addWind, addAlphaBoos
 import { vehicleReady, buildVehicle } from './vehicleProps.js';
 import { TREES, RENDER, GRASS, WIND } from './config.js';
 import { simplifyGeometry, lodAvailable } from './lod.js';
+import { getStaticProp, buildStaticInstances } from './staticProps.js';
 
 let grassGeo = null; // çimen öbeği geometrisi (haritalar arasında paylaşılır)
 
@@ -87,6 +88,7 @@ export class World extends CollisionWorld {
     this.containers = []; // hazır konteyner modelinin örnekleri { x, y, z, w, h, d, alongX, mat }
     this.helis = []; // park etmiş helikopterler (kit.js → parkedHeli) { x, z, yaw, kind }
     this.backdrops = []; // yalnız görünen uzak modeller (kit.js → backdrop: açıktaki gemi) { id, x, y, z, yaw }
+    this.props = []; // durağan Sketchfab eşyaları (staticProps.js; Eğitim Merkezi) { id, x, y, z, yaw, s }
   }
 
   addMunicipality(x, z) {
@@ -116,6 +118,14 @@ export class World extends CollisionWorld {
   // Çarpışmasız uzak model (Sketchfab gemisi): model inmediyse hiçbir şey çizilmez
   addBackdrop(id, x, y, z, yaw, opts = {}) {
     this.backdrops.push({ id, x, y, z, yaw, shadow: !!opts.shadow, shadowAbove: opts.shadowAbove, key: opts.key });
+    return true;
+  }
+
+  // Durağan eşya (staticProps.js): model yüklendiyse yalnız konum kaydedilir, çizim finalize'da örnek ağıyla.
+  // Model yoksa (ya da Node'da) false: harita yedek kutusunu çizer. Çarpıştırıcıyı harita her durumda ekler
+  addProp(id, x, y, z, yaw = 0, s = 1) {
+    if (!getStaticProp(id)) return false;
+    this.props.push({ id, x, y, z, yaw, s });
     return true;
   }
 
@@ -325,6 +335,7 @@ export class World extends CollisionWorld {
     if (this.trees.length) this.buildTrees();
     if (this.containers.length) this.buildContainers();
     if (this.helis.length) this.buildHelis();
+    if (this.props.length) this.meshes.push(...buildStaticInstances(this.scene, this.props));
     for (const b of this.backdrops) this.buildBackdrop(b);
   }
 

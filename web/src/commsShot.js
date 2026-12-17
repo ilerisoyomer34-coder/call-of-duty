@@ -8,7 +8,8 @@ export function speakerShot(who, kind, ally) {
   if (ally) return 'ally';
   if (kind === 'warn' || kind === 'enemy') return 'enemy';
   const w = String(who || '').toLocaleUpperCase('tr-TR');
-  if (w.startsWith('YUVA') || w.startsWith('KARARGÂH')) return 'hq';
+  // Eğitmen de stüdyo köşesinden konuşur (Eğitim Merkezi)
+  if (w.startsWith('YUVA') || w.startsWith('KARARGÂH') || w.startsWith('EĞİTMEN')) return 'hq';
   if (w.startsWith('PİLOT')) return 'pilot';
   return null;
 }

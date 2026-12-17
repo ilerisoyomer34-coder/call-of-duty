@@ -230,7 +230,7 @@ export class GrenadeSystem {
         this.list.splice(i, 1);
         g.mesh.removeFromParent();
         if (g.kind === 'smoke') this.popSmoke(g.pos);
-        else this.game.explode(g.pos.clone().setY(g.pos.y + 0.1), GRENADE.radius, GRENADE.damage, g.owner, 1);
+        else this.game.explode(g.pos.clone().setY(g.pos.y + 0.1), GRENADE.radius, GRENADE.damage, g.owner, 1, 'frag');
         continue;
       }
       if (g.rest) continue;

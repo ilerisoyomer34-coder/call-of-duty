@@ -8,7 +8,9 @@ import { nestRing } from './maps/kit.js';
 import { ARENA_BUILDERS, MAP_BUILDERS } from './maps/index.js';
 import { HeliFlight } from './heliFlight.js';
 import { buildAAGun, buildFuelPump, buildPowerUnit, buildBarrel, buildLaptop, buildAmmoCrate, buildPouch, buildC4, buildHelicopter, hasHelicopterProp, buildWeapon, mat, bakeStatic } from './models.js';
-import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT, NAVAL } from './config.js';
+import { C4, SCORE, WEAPONS, WEAPON_ORDER, DEFAULT_LOADOUT, LEVELS, HMG, AA_GUN, TANK, EXTRACT, NAVAL, MAPS } from './config.js';
+import { TRAINING_DATA, fillLine } from './trainingRules.js';
+import { interactKey } from './training.js';
 import { HeavyNest } from './hmg.js';
 import { SupportDrops } from './support.js';
 import { NavalBattle } from './naval.js';
@@ -761,11 +763,15 @@ export class Mission {
     const D = this.data;
     D.dummies.forEach((d, i) => g.enemies.spawn({ ...d, id: `d${i}`, type: 'dummy', dummy: true }));
     g.player.reset(D.playerStart.pos, D.playerStart.yaw);
-    this.objectives = [{ id: 'range', text: 'Atış poligonu — hedefler 10 / 25 / 50 / 100 m', marker: () => null }];
+    // Eğitim Merkezi: hedef satırı madalya özetini, işaret sıradaki kapıyı ya da madalyasız en yakın kursu gösterir
+    this.objectives = [{ id: 'range', text: MAPS.training.name, marker: () => g.training.marker() }];
     this.objIdx = 0;
+    g.training.setup(D.training);
     g.events.emit('objective', this.currentText());
-    this.radio('POLİGON', `${WEAPON_ORDER.length} silahın hepsi hazır: 1–9 tuşları ve fare tekerleğiyle değiştir. B ile atış modunu, dürbünde Shift ile nefesini tut. Minigun'da sağ tık namluları döndürür.`, 1);
-    this.radio('POLİGON', 'Turuncu mankenler hasar sayısını gösterir ve 3 saniyede yeniden kalkar.', 6);
+    const key = interactKey(g);
+    TRAINING_DATA.welcome.forEach((line, i) => this.radio('EĞİTMEN', fillLine(line, { key }), 1 + i * 5, 'system'));
+    this.radio('POLİGON', `${WEAPON_ORDER.length} silahın hepsi hazır: 1–9 tuşları ve fare tekerleğiyle değiştir. B ile atış modunu, dürbünde Shift ile nefesini tut. Minigun'da sağ tık namluları döndürür.`, 17);
+    this.radio('POLİGON', 'Turuncu mankenler hasar sayısını gösterir ve 3 saniyede yeniden kalkar.', 23);
   }
 
   // Çevrim içi maç: hedef ve telsiz yok; oyuncu sunucunun doğuş olayıyla yerleşir (o ana dek arenanın ortası)
@@ -791,6 +797,7 @@ export class Mission {
       detail = [r.robots && `${r.robots} robot`, r.soldiers && `${r.soldiers} asker`, r.tanks && `${r.tanks} tank`].filter(Boolean).join(' · ') || 'Temiz';
     }
     else if (o.id === 'capture') detail = 'Tankın yanına git, E basılı tut';
+    else if (o.id === 'range') detail = g.training?.objectiveDetail() || '';
     else if (o.id === 'aa') detail = `${this.destroyed.size}/${this.aa.length} imha edildi`;
     else if (o.id === 'defend') detail = `Helikopter: ${Math.max(0, Math.ceil(this.defendTime - this.defendT))} sn`;
     else if (o.id === 'extract' && this.bombT != null) detail = `BOMBA: ${Math.max(0, Math.ceil(this.bombT))} sn · ${this.heli?.landed ? 'helikopter bekliyor' : 'helikopter yolda'}`;

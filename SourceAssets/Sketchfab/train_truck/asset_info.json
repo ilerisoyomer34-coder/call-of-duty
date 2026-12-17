@@ -1,0 +1,11 @@
+{
+  "title": "Military Truck 1/2 Ton",
+  "author": "Arion Digital (https://sketchfab.com/andrewswihart)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/military-truck-12-ton-5d19c751b12849eeb390d637b2b686a1",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 5286780,
+  "sha256": "126cc8eb5a50de0600354cf8100966d834f60b7bf7a7499f9f979667e0c04fe0",
+  "faces": 16667,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

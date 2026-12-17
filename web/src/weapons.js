@@ -572,6 +572,15 @@ export class PlayerWeapons {
         g.effects.impact(res.point, _tmp.copy(_d).negate(), surf, pellets > 1 ? 0.5 : 1);
         if (p === 0) g.audio.impact(surf, res.point);
         if (surf === 'flesh') g.effects.bloodSpatter(res.point, _d, g.world, pellets > 1 ? 0.6 : 1);
+      } else if (res.target) {
+        // Eğitim Merkezi hedefi (kâğıt siluet, çelik): puanı training.js sayar; aynı atışın saçmaları bir kez
+        const kind = g.training.onHit(res.target, g.stats.shots);
+        g.effects.impact(res.point, res.normal, res.surface, pellets > 1 ? 0.4 : 1);
+        if (p === 0) g.audio.impact(res.surface, res.point);
+        if (kind) {
+          anyHit = true;
+          if (kind === 'head') headHit = true;
+        }
       } else if (res.point) {
         g.effects.impact(res.point, res.normal, res.surface, pellets > 1 ? 0.4 : 1);
         if (p % 3 === 0) g.audio.impact(res.surface, res.point);
@@ -675,7 +684,7 @@ export class PlayerWeapons {
   // r.mult ile düşer, geçilen katmanlar r.layers (giriş/çıkış delikleri)
   trace(o, d, range, muzzle, power = -1) {
     const g = this.game;
-    const r = { point: null, normal: null, surface: 'concrete', dist: range, enemy: null, ally: null, zone: null, collider: null, mult: 1, layers: null };
+    const r = { point: null, normal: null, surface: 'concrete', dist: range, enemy: null, ally: null, zone: null, collider: null, mult: 1, layers: null, target: null };
     let wh = null;
     if (power >= 0) {
       const t = traceThrough(g.world, o, d, range, power, _pen, _hit);
@@ -720,6 +729,20 @@ export class PlayerWeapons {
       r.dist = wh.dist;
       r.collider = wh.collider;
     }
+    // Eğitim Merkezi hedefleri çarpışma dünyasında değil (kalkar/iner): daha yakınsa isabet onundur
+    const th = g.training?.raycast(o, d, r.point ? r.dist : range);
+    if (th) {
+      r.mult = r.layers ? multAt(_pen, th.dist) : 1;
+      r.target = th;
+      r.enemy = null;
+      r.ally = null;
+      r.zone = null;
+      r.collider = null;
+      r.point = th.point;
+      r.normal = th.normal;
+      r.surface = th.surface;
+      r.dist = maxD = th.dist;
+    }
     // Namlu ile hedef arasında engel var mı? (köşeden duvar içinden vurmayı engeller)
     if (r.point && maxD > 1.2) {
       _tmp.subVectors(r.point, muzzle);
@@ -730,6 +753,7 @@ export class PlayerWeapons {
       if (block && !r.layers?.some((L) => L.collider === block.collider)) {
         r.enemy = null;
         r.ally = null;
+        r.target = null;
         r.zone = null;
         r.point = block.point.clone();
         r.normal = block.normal.clone();

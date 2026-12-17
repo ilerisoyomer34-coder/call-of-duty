@@ -618,6 +618,18 @@ export class Audio {
     this.tone(dest, t + 0.18, 0.12, { freq: 55, freqEnd: 38, gain: 0.6 });
   }
 
+  // Uzak çelik hedefin "dıng"ı (Eğitim Merkezi): konumsuz (atıcı 100–285 m'den duyar; uzamsal ses o mesafede susar),
+  // mesafeyle kısılır; iki kısmi ton uzun çınlar. Gecikmeyi (ses hızı) training.js verir
+  steelRing(dist = 100) {
+    if (!this.ctx || !this.voice(0.9)) return;
+    const t = this.now;
+    const dest = this.out(0);
+    dest.gain.value = clamp(1.3 - dist / 320, 0.35, 1) * 0.45;
+    this.tone(dest, t, 0.9, { freq: rand(1120, 1220), freqEnd: 1100, gain: 0.5 });
+    this.tone(dest, t, 0.55, { freq: rand(2650, 2800), freqEnd: 2600, gain: 0.22 });
+    this.noiseBurst(dest, t, 0.03, { type: 'highpass', freq: 2500, gain: 0.3 });
+  }
+
   beep(freq = 1800, dur = 0.06, gain = 0.25, pos = null) {
     if (!this.ctx) return;
     const sp = this.spatial(pos, 4, 40);

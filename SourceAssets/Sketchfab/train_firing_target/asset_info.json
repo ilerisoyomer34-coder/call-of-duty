@@ -1,0 +1,11 @@
+{
+  "title": "Standard Firing Target",
+  "author": "Prem Mane (https://sketchfab.com/premane)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/standard-firing-target-52202449a36a4672bcdda712f509822d",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 109428,
+  "sha256": "62c17354a40ef85210db7c319c3c9da7776b2e1a836ec9e978a18d2a21397129",
+  "faces": 12,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

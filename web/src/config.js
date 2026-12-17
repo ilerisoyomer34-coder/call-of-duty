@@ -1774,6 +1774,7 @@ export const RADIO_VOICE = {
     YUVA: { pitch: 0.82, rate: 0.98, slot: 3 },
     KARARGÂH: { pitch: 0.82, rate: 0.98, slot: 3 },
     PİLOT: { pitch: 1.0, rate: 1.12, slot: 4 },
+    EĞİTMEN: { pitch: 0.88, rate: 1.0, slot: 3 }, // Eğitim Merkezi'nin eğitmeni (training.js)
     enemy: { pitch: 0.72, rate: 1.15, slot: 5 },
     system: { pitch: 1.0, rate: 1.05, slot: 3 },
   },
@@ -2275,6 +2276,18 @@ MAPS.coreNight = {
   name: MAPS.core.name, desc: 'Son Kale, gece',
   env: { ...MAPS.core.env, ...NIGHT, grade: { saturation: 1.0, tint: [0.98, 0.98, 1.06], vignette: 0.3 }, fog: [26, 230], sunDir: [0.3, 0.55, 0.5], perception: 0.82 },
 };
+// Eğitim Merkezi (atış poligonu, maps/training.js): açık öğle, uzak sis (keskin nişancı hedefleri 285 m'de seçilsin)
+MAPS.training = {
+  name: 'Eğitim Merkezi', desc: 'Atış poligonu ve eğitim kursları, açık öğle',
+  env: {
+    grade: { saturation: 1.05, tint: [1.01, 1.0, 0.98] },
+    sky: { zenith: 0x4f80b4, horizon: 0xcfd6d4, ground: 0xa49478, glow: [0.95, 0.85, 0.62], disc: [1.0, 0.96, 0.86], band: [0.08, 0.06, 0.03], stars: 0 },
+    fog: [150, 720], sunDir: [0.42, 0.78, -0.36], sun: [0xfff0d8, 3.0], hemi: [0xc4d4e6, 0x958a72, 2.8], exposure: 1.03,
+    reflect: [0x4f80b4, 0xcfd6d4, 0x958a72], view: [0xd8e2ec, 0x76684e, 1.6, 0xfff0d8, 2.3],
+    dust: 0xc4ad88, ambient: { wind: 400, gain: 0.14, distant: 0.5 }, perception: 1, weather: null,
+    grass: { density: 7, color: 0xa4a066, height: 0.7 },
+  },
+};
 // Seviyeler (kolaydan zora). İlk iki seviye Kızılkum'un bölümleri; sonrakiler başka haritalarda, her biri
 // tek bir operasyon. tuning: seçilen zorluğun (Acemi/Asker/Gazi) üstüne uygulanan çarpanlar.
 //   reaction ↑ = düşman geç tepki verir, aim ↑ = daha çok ıskalar, damage = mermi hasarı,
@@ -2659,6 +2672,33 @@ export const RENDER = {
   // Silah ve asker dokularının en büyük boyu (px; 0 = dosyadaki gibi, en çok 2048). Telefonda bellek dörtte bir
   textureCap: { high: 0, medium: 0, low: 1024 },
   touchTextureCap: 1024,
+};
+
+// Eğitim Merkezi kursları (training.js; kurallar ve madalya eşikleri data/training.json). Siluet hedef Sketchfab
+// "firing target" kâğıdı (1,17 × 1,37 m)
+export const TRAINING = {
+  popScale: 0.95, // kalkan kâğıt siluetin ölçeği (1,365 m'lik model → 1,3 m: tümseğin ardından göğüs hizası)
+  popHinge: 0.3, // kalkan hedefin menteşe yüksekliği (kum torbası 0,41 m: yatıkken görünmez)
+  houseScale: 1.0, // baskın evindeki ayaklı siluet
+  houseHinge: 0.45,
+  headFrac: 0.79, // siluetin bu boy oranının üstü kafa (kâğıttaki baş çizgisinden ölçüldü)
+  alphaCut: 0.5, // dokunun saydam yeri (siluetin dışı) isabet sayılmaz
+  popRate: 7, // kalkma/devrilme hızı (1/sn)
+  dummyFallRate: 2.2, // susturulan sığınak mankeninin devrilme hızı
+  leaveGrace: 1.0, // alan dışında bu kadar kalınca kurs yarıda kalır (kapı eşiğinde titreme iptal etmesin)
+  tagDist: 150, // pano etiketi bu mesafeye dek görünür (m)
+  infoDist: 6, // panoya bu kadar yaklaşınca dersler kartı açılır (m)
+  resultSec: 9, // sonuç kartının ekranda kalma süresi
+  finishDelay: 0.8, // son hedeften sonra sonuç gelmeden önce bekleme
+  houseResetSec: 4, // vurulan ev ya da pratik hedefinin yeniden kalkması
+  idleRiseSec: 1.5, // kurs bitince kalkan hedeflerin pratiğe dönmesi
+  ringSpeed: 343, // ses hızı: çeliğin "dıng"ı mesafeyle gecikir (m/sn)
+  civilianTint: 0xe6edf3, // sivil siluet: aynı kâğıt, ışımalı beyaz
+  civilianGlow: 0.92,
+  signSize: [1.3, 0.9], // kurs panosu (m)
+  signY: 1.35, // panonun orta yüksekliği
+  boardSize: [4.2, 2.3], // karargâhtaki kroki (m)
+  boardY: 0.25,
 };
 
 // Mini harita (radar, hud.js → drawMinimap). Kullanıcı isteği "radardan herkes gözüksün": bütün düşman askerleri,

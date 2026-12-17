@@ -1,0 +1,11 @@
+{
+  "title": "Watchtower",
+  "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/watchtower-bda39e79dbfa4976b1791b6b1f58259c",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 3912408,
+  "sha256": "0855ca3d665dd12cfc1fbf183afbe4c3af6651fec22397a49608e4598dcf833e",
+  "faces": 2106,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}
