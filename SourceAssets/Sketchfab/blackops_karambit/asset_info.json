@@ -1,0 +1,38 @@
+{
+  "title": "KARAMBIT",
+  "author": "AvnisT (https://sketchfab.com/AvnisT)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/karambit-bd5b24edd9c54f6a908490f246cb45ff",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0,
+      0
+    ],
+    "IK_R": [
+      0,
+      -0.01,
+      0.005
+    ],
+    "MUZZLE": [
+      0,
+      -0.0175,
+      -0.166
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0063,
+      -0.0345,
+      -0.156
+    ],
+    "max": [
+      0.0063,
+      0.0345,
+      0.044
+    ]
+  }
+}

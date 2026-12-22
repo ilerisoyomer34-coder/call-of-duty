@@ -1,0 +1,38 @@
+{
+  "title": "Fly",
+  "author": "nname (https://sketchfab.com/nname)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/fly-6c5154f0fce44ef4a3e59cea8aab2012",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      -0.028,
+      -0.33
+    ],
+    "IK_R": [
+      0,
+      -0.01,
+      0.005
+    ],
+    "MUZZLE": [
+      0,
+      0.0693,
+      -0.758
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0426,
+      -0.1058,
+      -0.748
+    ],
+    "max": [
+      0.0426,
+      0.1586,
+      0.352
+    ]
+  }
+}

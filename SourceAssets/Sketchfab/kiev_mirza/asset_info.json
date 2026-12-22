@@ -1,0 +1,10 @@
+{
+  "title": "KIEV CLASS AIRCRAFT CARRIER",
+  "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/kiev-class-aircraft-carrier-f854eda1eab54a40aae8628e6456ae78",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 6345676,
+  "sha256": "6109fec4d265b29de6de2d3792f2a235c17b53e18f8fd7bc04f7b6929f2dbb0c",
+  "changes": "web/tools/prepare-prop.mjs: sadeleştirme, dokular küçültüldü (JPEG/PNG), nicemleme; rotorlar oyunda üçgen bölgesinden ayrılır (vehicleProps.js). Gerçek amblem/yazı varsa dokuda boyanır."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Wooden barricade",
+  "author": "BlackMike (https://sketchfab.com/BlackMike)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/wooden-barricade-4de45fef6da2497c828ef76d195e9f7f",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 3751632,
+  "sha256": "3631008846831df10c5bcf2561e3aaada97229c2de2c5d771ac9b1e2d00b6f15",
+  "faces": 96,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Spring-Return Target | Animated 4K PBR",
+  "author": "Eve Bat Studios (https://sketchfab.com/EveBatStudios)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/spring-return-target-animated-4k-pbr-04a95932925a4a95bd0c3f69fffdab15",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 5057880,
+  "sha256": "5d90cae31d53803b8a614fc9a6ef9bfe013f6c892800b2dd18058b9e99475b10",
+  "faces": 37200,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

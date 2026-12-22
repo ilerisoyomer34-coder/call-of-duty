@@ -1,0 +1,10 @@
+{
+  "title": "SH-60B Seahawk Helicopter",
+  "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/sh-60b-seahawk-helicopter-558373489bc145e292342efbe4b982ed",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 11842904,
+  "sha256": "1965049841449a18db206a2d3a42d8d8fdb2c20d390a0a59560706bc68441a9a",
+  "changes": "web/tools/prepare-prop.mjs: sadeleştirme, dokular küçültüldü (JPEG/PNG), nicemleme; rotorlar oyunda üçgen bölgesinden ayrılır (vehicleProps.js). Gerçek amblem/yazı varsa dokuda boyanır."
+}

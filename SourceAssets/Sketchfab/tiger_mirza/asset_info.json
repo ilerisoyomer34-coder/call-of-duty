@@ -1,0 +1,10 @@
+{
+  "title": "Eurocopter Tiger Attack Helicopter",
+  "author": "Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/eurocopter-tiger-attack-helicopter-a8ae9b61995a49a1a2fa2de57e8ce4ef",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 1718456,
+  "sha256": "b280d290781dddd0745059a6cf504a08772f15ba830ed85ec7c4838d1ca97876",
+  "changes": "web/tools/prepare-prop.mjs: sadeleştirme, dokular küçültüldü (JPEG/PNG), nicemleme; rotorlar oyunda üçgen bölgesinden ayrılır (vehicleProps.js). Gerçek amblem/yazı varsa dokuda boyanır."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Dummy target",
+  "author": "Andrew_Fox (https://sketchfab.com/Andrew_Fox)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/dummy-target-522f2674b4ac44d0a72f12860b5f669e",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 3788752,
+  "sha256": "bf95a20f76a07f62d78c00354e7c16dc6686d8656fbcd5c500ebc8a543e82a12",
+  "faces": 8283,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

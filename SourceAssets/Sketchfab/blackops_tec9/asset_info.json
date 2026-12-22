@@ -1,0 +1,28 @@
+{
+  "title": "Tec-9",
+  "author": "neyr (https://sketchfab.com/neyr)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/tec-9-4150563248d94261acc3217c5158193b",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      -0.12,
+      -0.28,
+      0.05
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0248,
+      -0.1453,
+      -0.2652
+    ],
+    "max": [
+      0.0248,
+      0.093,
+      0.0518
+    ]
+  }
+}

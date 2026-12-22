@@ -1,0 +1,11 @@
+{
+  "title": "Gun Targets",
+  "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/gun-targets-eb9fbe283faa41ef8685359a0769d303",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 2513328,
+  "sha256": "28208f43d410556f07dfa838225bb27d7d926352cdeecd738d582aeb67d795f0",
+  "faces": 2346,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

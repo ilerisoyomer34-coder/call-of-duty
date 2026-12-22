@@ -1,0 +1,28 @@
+{
+  "title": "Steyr AUG A3",
+  "author": "Dmitriev Evgeny (https://sketchfab.com/mobzver3d)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      -0.02,
+      -0.26
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0442,
+      -0.0969,
+      -0.424
+    ],
+    "max": [
+      0.0442,
+      0.2203,
+      0.366
+    ]
+  }
+}

@@ -1,0 +1,2400 @@
+{
+  "mg43": {
+    "file": "assets/weapons/mg43.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.063,
+        -0.706
+      ],
+      "sight": [
+        0,
+        0.1458,
+        0.002
+      ],
+      "front": [
+        0,
+        0.1062,
+        -0.614
+      ],
+      "leftHand": [
+        0,
+        -0.005,
+        -0.371
+      ],
+      "eject": [
+        0.03,
+        0.045,
+        -0.086
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.106,
+        -0.109,
+        -0.706
+      ],
+      "max": [
+        0.051,
+        0.145,
+        0.327
+      ]
+    },
+    "length": 1.033,
+    "tris": 35992,
+    "bytes": 1212032,
+    "materials": {
+      "Metal_Black": {
+        "map": "assets/weapons/mg43_t0.jpg",
+        "normalMap": "assets/weapons/mg43_t1.jpg",
+        "ormMap": "assets/weapons/mg43_t2.jpg"
+      },
+      "Polymer_Black": {
+        "map": "assets/weapons/mg43_t3.jpg",
+        "normalMap": "assets/weapons/mg43_t4.jpg",
+        "ormMap": "assets/weapons/mg43_t5.jpg"
+      }
+    }
+  },
+  "mar556": {
+    "file": "assets/weapons/mar556.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0423,
+        -0.7006
+      ],
+      "sight": [
+        0,
+        0.0901,
+        -0.0227
+      ],
+      "leftHand": [
+        0,
+        -0.0274,
+        -0.4005
+      ],
+      "eject": [
+        0.0313,
+        0.047,
+        -0.1113
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag",
+      "optic"
+    ],
+    "bounds": {
+      "min": [
+        -0.027,
+        -0.15,
+        -0.699
+      ],
+      "max": [
+        0.035,
+        0.098,
+        0.281
+      ]
+    },
+    "length": 0.98,
+    "tris": 29256,
+    "bytes": 671332
+  },
+  "m82": {
+    "file": "assets/weapons/m82.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.04,
+        -1.05
+      ],
+      "sight": [
+        0,
+        0.112,
+        0.082
+      ],
+      "leftHand": [
+        0,
+        0.005,
+        -0.23
+      ],
+      "eject": [
+        0.03,
+        0.052,
+        -0.1
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.118,
+        -0.263,
+        -1.048
+      ],
+      "max": [
+        0.118,
+        0.153,
+        0.377
+      ]
+    },
+    "length": 1.425,
+    "tris": 17276,
+    "bytes": 454024
+  },
+  "d50": {
+    "file": "assets/weapons/d50.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0405,
+        -0.218
+      ],
+      "sight": [
+        0,
+        0.0772,
+        0.023
+      ],
+      "leftHand": [
+        -0.0187,
+        -0.0374,
+        0.023
+      ],
+      "eject": [
+        0.015,
+        0.0467,
+        -0.0922
+      ]
+    },
+    "parts": [
+      "mag",
+      "slide"
+    ],
+    "bounds": {
+      "min": [
+        -0.019,
+        -0.108,
+        -0.219
+      ],
+      "max": [
+        0.019,
+        0.08,
+        0.061
+      ]
+    },
+    "length": 0.28,
+    "tris": 10596,
+    "bytes": 276360
+  },
+  "k8": {
+    "file": "assets/weapons/k8.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0525,
+        -0.574
+      ],
+      "sight": [
+        0,
+        0.127,
+        0.001
+      ],
+      "leftHand": [
+        0,
+        0.022,
+        -0.325
+      ],
+      "eject": [
+        0.03,
+        0.05,
+        -0.075
+      ],
+      "front": [
+        0,
+        0.127,
+        -0.348
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.048,
+        -0.145,
+        -0.575
+      ],
+      "max": [
+        0.04,
+        0.133,
+        0.325
+      ]
+    },
+    "length": 0.9,
+    "tris": 21113,
+    "bytes": 837604,
+    "credit": {
+      "title": "low-poly C8 IUR",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-c8-iur-0204eaad7005420cb0694d4af81f1485"
+    }
+  },
+  "kr4": {
+    "file": "assets/weapons/kr4.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0525,
+        -0.537
+      ],
+      "sight": [
+        0,
+        0.1242,
+        0.029
+      ],
+      "leftHand": [
+        0,
+        0.018,
+        -0.275
+      ],
+      "eject": [
+        0.03,
+        0.05,
+        -0.075
+      ],
+      "front": [
+        0,
+        0.1167,
+        -0.3585
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.033,
+        -0.143,
+        -0.534
+      ],
+      "max": [
+        0.039,
+        0.13,
+        0.306
+      ]
+    },
+    "length": 0.84,
+    "tris": 20817,
+    "bytes": 832644,
+    "credit": {
+      "title": "low-poly Colt M4A1",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-colt-m4a1-c0313e9f6c164de8903615c4297a2485"
+    }
+  },
+  "kt9": {
+    "file": "assets/weapons/kt9.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.043,
+        -0.61
+      ],
+      "sight": [
+        0,
+        0.144,
+        0.07
+      ],
+      "leftHand": [
+        0,
+        0.002,
+        -0.31
+      ],
+      "eject": [
+        0.035,
+        0.042,
+        -0.13
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.059,
+        -0.175,
+        -0.61
+      ],
+      "max": [
+        0.059,
+        0.219,
+        0.31
+      ]
+    },
+    "length": 0.92,
+    "tris": 21660,
+    "bytes": 420580,
+    "materials": {
+      "Material__180": {
+        "map": "assets/weapons/kt9_t0.jpg",
+        "normalMap": "assets/weapons/kt9_t2.jpg",
+        "ormMap": "assets/weapons/kt9_t1.jpg",
+        "aoMap": "assets/weapons/kt9_t1.jpg"
+      },
+      "Material__183": {
+        "map": "assets/weapons/kt9_t3.jpg",
+        "normalMap": "assets/weapons/kt9_t5.jpg",
+        "ormMap": "assets/weapons/kt9_t4.jpg",
+        "aoMap": "assets/weapons/kt9_t4.jpg"
+      },
+      "Material__184": {
+        "map": "assets/weapons/kt9_t6.jpg",
+        "normalMap": "assets/weapons/kt9_t8.jpg",
+        "ormMap": "assets/weapons/kt9_t7.jpg",
+        "aoMap": "assets/weapons/kt9_t7.jpg"
+      }
+    },
+    "credit": {
+      "title": "Gun",
+      "author": "Dries Deryckere (https://sketchfab.com/deryckeredries)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/gun-a66b52ede9af472a9a9e0946154d603c"
+    }
+  },
+  "mk4": {
+    "file": "assets/weapons/mk4.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.062,
+        -0.515
+      ],
+      "sight": [
+        0,
+        0.128,
+        -0.03
+      ],
+      "leftHand": [
+        0,
+        -0.015,
+        -0.27
+      ],
+      "eject": [
+        0.03,
+        0.06,
+        -0.07
+      ]
+    },
+    "parts": [
+      "mag",
+      "optic"
+    ],
+    "bounds": {
+      "min": [
+        -0.033,
+        -0.13,
+        -0.515
+      ],
+      "max": [
+        0.038,
+        0.15,
+        0.325
+      ]
+    },
+    "length": 0.84,
+    "tris": 137680,
+    "bytes": 4506728,
+    "materials": {
+      "Material__35": {
+        "map": "assets/weapons/mk4_t0.jpg",
+        "ormMap": "assets/weapons/mk4_t1.jpg",
+        "aoMap": "assets/weapons/mk4_t1.jpg",
+        "emissiveMap": "assets/weapons/mk4_t2.jpg"
+      }
+    },
+    "credit": {
+      "title": "m4 Carbine Rifle",
+      "author": "Pieter Ferreira (https://sketchfab.com/Badboy17Aiden)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/m4-carbine-rifle-37cafb82ae144484a26e9ab71a0f8f0e"
+    }
+  },
+  "knife": {
+    "file": "assets/weapons/knife.glb",
+    "points": {
+      "tip": [
+        0,
+        0.005,
+        -0.231
+      ],
+      "guard": [
+        0,
+        0.001,
+        -0.056
+      ]
+    },
+    "parts": [],
+    "bounds": {
+      "min": [
+        -0.017,
+        -0.028,
+        -0.232
+      ],
+      "max": [
+        0.017,
+        0.029,
+        0.07
+      ]
+    },
+    "length": 0.3,
+    "tris": 1142,
+    "bytes": 19984,
+    "materials": {
+      "tesst": {
+        "map": "assets/weapons/knife_t0.jpg",
+        "normalMap": "assets/weapons/knife_t2.jpg",
+        "ormMap": "assets/weapons/knife_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Knife",
+      "author": "CG Lab34 (https://sketchfab.com/tuandesigner.mtc)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/knife-8374ea78a11c4be5a2f145448c17c90e"
+    }
+  },
+  "minigun": {
+    "file": "assets/weapons/minigun.glb",
+    "points": {
+      "muzzle": [
+        0,
+        -0.2178,
+        -1.0262
+      ],
+      "sight": [
+        0,
+        -0.092,
+        -0.3388
+      ],
+      "leftHand": [
+        0,
+        -0.0339,
+        -0.455
+      ],
+      "eject": [
+        0.0581,
+        -0.2904,
+        -0.3485
+      ]
+    },
+    "parts": [
+      "mag",
+      "spin"
+    ],
+    "bounds": {
+      "min": [
+        -0.105,
+        -0.717,
+        -1.019
+      ],
+      "max": [
+        0.171,
+        -0.024,
+        -0.019
+      ]
+    },
+    "length": 1,
+    "tris": 25402,
+    "bytes": 809320
+  },
+  "ak74": {
+    "file": "assets/weapons/ak74.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.044,
+        -0.675
+      ],
+      "sight": [
+        0,
+        0.1225,
+        -0.05
+      ],
+      "leftHand": [
+        0,
+        0.013,
+        -0.28
+      ],
+      "eject": [
+        0.022,
+        0.06,
+        -0.12
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag",
+      "optic"
+    ],
+    "bounds": {
+      "min": [
+        -0.037,
+        -0.177,
+        -0.675
+      ],
+      "max": [
+        0.046,
+        0.146,
+        0.265
+      ]
+    },
+    "length": 0.94,
+    "tris": 35305,
+    "bytes": 1365720,
+    "credit": {
+      "title": "low-poly AK-74M Zenitco",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-ak-74m-zenitco-35ad8e37a513453cbbbd04064fa5fb79"
+    }
+  },
+  "bren2": {
+    "file": "assets/weapons/bren2.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.032,
+        -0.46
+      ],
+      "sight": [
+        0,
+        0.111,
+        0.012
+      ],
+      "leftHand": [
+        0,
+        0.018,
+        -0.275
+      ],
+      "eject": [
+        0.026,
+        0.05,
+        -0.105
+      ],
+      "front": [
+        0,
+        0.1087,
+        -0.275
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.035,
+        -0.141,
+        -0.46
+      ],
+      "max": [
+        0.029,
+        0.114,
+        0.24
+      ]
+    },
+    "length": 0.7,
+    "tris": 16975,
+    "bytes": 654284,
+    "credit": {
+      "title": "low-poly CZ Bren 2",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-cz-bren-2-90b2de2d55e9458f9c7d8ffeac9003af"
+    }
+  },
+  "awm": {
+    "file": "assets/weapons/awm.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0537,
+        -0.955
+      ],
+      "sight": [
+        0,
+        0.11,
+        -0.041
+      ],
+      "leftHand": [
+        0,
+        0.01,
+        -0.365
+      ],
+      "eject": [
+        0.02,
+        0.045,
+        -0.145
+      ],
+      "boltAxis": [
+        0,
+        0.053,
+        -0.155
+      ],
+      "boltHandle": [
+        0.043,
+        0.012,
+        -0.098
+      ]
+    },
+    "parts": [
+      "bolt",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.03,
+        -0.084,
+        -0.955
+      ],
+      "max": [
+        0.05,
+        0.146,
+        0.245
+      ]
+    },
+    "length": 1.2,
+    "tris": 13087,
+    "bytes": 298456,
+    "materials": {
+      "sniper": {
+        "map": "assets/weapons/awm_t0.jpg",
+        "normalMap": "assets/weapons/awm_t2.jpg",
+        "ormMap": "assets/weapons/awm_t1.jpg",
+        "aoMap": "assets/weapons/awm_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Sniper",
+      "author": "DJMaesen (https://sketchfab.com/bumstrum)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sniper-cdefd833b4b5407ba32c53c9e7f50cae"
+    }
+  },
+  "bazooka": {
+    "file": "assets/weapons/bazooka.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.059,
+        -0.72
+      ],
+      "sight": [
+        -0.072,
+        0.11,
+        0.14
+      ],
+      "leftHand": [
+        0,
+        0.005,
+        -0.28
+      ],
+      "eject": [
+        0,
+        0.059,
+        0.63
+      ]
+    },
+    "parts": [],
+    "bounds": {
+      "min": [
+        -0.061,
+        -0.172,
+        -0.719
+      ],
+      "max": [
+        0.06,
+        0.12,
+        0.631
+      ]
+    },
+    "length": 1.35,
+    "tris": 4438,
+    "bytes": 77028,
+    "materials": {
+      "default": {
+        "map": "assets/weapons/bazooka_t0.jpg",
+        "normalMap": "assets/weapons/bazooka_t1.jpg",
+        "ormMap": "assets/weapons/bazooka_t3.jpg"
+      }
+    },
+    "credit": {
+      "title": "Bazooka M20",
+      "author": "Melvin Stubbe (https://sketchfab.com/MelvinEbbuts)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/bazooka-m20-a53d6716c9c24302a6fdd71ff70a7d63"
+    }
+  },
+  "ak47": {
+    "file": "assets/weapons/ak47.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0525,
+        -0.588
+      ],
+      "sight": [
+        0,
+        0.0965,
+        -0.2054
+      ],
+      "front": [
+        0,
+        0.1025,
+        -0.5688
+      ],
+      "leftHand": [
+        0,
+        0.031,
+        -0.303
+      ],
+      "eject": [
+        0.0267,
+        0.061,
+        -0.148
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.02,
+        -0.157,
+        -0.588
+      ],
+      "max": [
+        0.038,
+        0.107,
+        0.292
+      ]
+    },
+    "length": 0.88,
+    "tris": 9152,
+    "bytes": 237068,
+    "materials": {
+      "AK_47_MAT": {
+        "map": "assets/weapons/ak47_t0.jpg",
+        "normalMap": "assets/weapons/ak47_t2.jpg",
+        "ormMap": "assets/weapons/ak47_t1.jpg",
+        "aoMap": "assets/weapons/ak47_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "AK-47  - Game Ready Assault Rifle Weapon",
+      "author": "Billy Jackman (https://sketchfab.com/billyjackman3d)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ak-47-game-ready-assault-rifle-weapon-dc58144409534abbb60970638d171f9f"
+    }
+  },
+  "adar215": {
+    "file": "assets/weapons/adar215.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0523,
+        -0.605
+      ],
+      "sight": [
+        0,
+        0.113,
+        -0.042
+      ],
+      "front": [
+        0,
+        0.111,
+        -0.396
+      ],
+      "leftHand": [
+        0,
+        0.02,
+        -0.33
+      ],
+      "eject": [
+        0.028,
+        0.07,
+        -0.135
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.029,
+        -0.101,
+        -0.605
+      ],
+      "max": [
+        0.038,
+        0.125,
+        0.265
+      ]
+    },
+    "length": 0.87,
+    "tris": 16549,
+    "bytes": 666816,
+    "credit": {
+      "title": "low-poly ADAR 2-15",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-adar-2-15-fb58636c7cf74912b86f0dab6fe63099"
+    }
+  },
+  "g95": {
+    "file": "assets/weapons/g95.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.0518,
+        -0.6323
+      ],
+      "sight": [
+        0,
+        0.116,
+        -0.025
+      ],
+      "front": [
+        0,
+        0.116,
+        -0.493
+      ],
+      "leftHand": [
+        0,
+        0.018,
+        -0.35
+      ],
+      "eject": [
+        0.03,
+        0.067,
+        -0.145
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.035,
+        -0.146,
+        -0.632
+      ],
+      "max": [
+        0.037,
+        0.129,
+        0.258
+      ]
+    },
+    "length": 0.89,
+    "tris": 26650,
+    "bytes": 1055628,
+    "credit": {
+      "title": "low-poly G95 A1",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-g95-a1-6e66f2cb28234868b06940669c7d388a"
+    }
+  },
+  "mp7": {
+    "file": "assets/weapons/mp7.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.072,
+        -0.419
+      ],
+      "sight": [
+        0,
+        0.156,
+        0.115
+      ],
+      "front": [
+        0,
+        0.156,
+        -0.245
+      ],
+      "leftHand": [
+        0,
+        0.015,
+        -0.222
+      ],
+      "eject": [
+        0.027,
+        0.095,
+        -0.075
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.039,
+        -0.177,
+        -0.419
+      ],
+      "max": [
+        0.037,
+        0.174,
+        0.22
+      ]
+    },
+    "length": 0.638,
+    "tris": 14332,
+    "bytes": 563132,
+    "credit": {
+      "title": "low-poly HK MP7 A1",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-hk-mp7-a1-4715a09c0d054bdba7c0fbf0929a9878"
+    }
+  },
+  "stm556": {
+    "file": "assets/weapons/stm556.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.051,
+        -0.6433
+      ],
+      "sight": [
+        0,
+        0.119,
+        -0.09
+      ],
+      "leftHand": [
+        0,
+        0.02,
+        -0.35
+      ],
+      "eject": [
+        0.03,
+        0.067,
+        -0.135
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag",
+      "optic"
+    ],
+    "bounds": {
+      "min": [
+        -0.03,
+        -0.128,
+        -0.643
+      ],
+      "max": [
+        0.035,
+        0.149,
+        0.247
+      ]
+    },
+    "length": 0.89,
+    "tris": 24625,
+    "bytes": 987492,
+    "credit": {
+      "title": "low-poly STM-556",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-stm-556-bd1b7c5385724474b6efff71b0b0bb1a"
+    }
+  },
+  "m4super90": {
+    "file": "assets/weapons/m4super90.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.071,
+        -0.691
+      ],
+      "sight": [
+        0,
+        0.1,
+        -0.069
+      ],
+      "front": [
+        0,
+        0.1,
+        -0.647
+      ],
+      "leftHand": [
+        0,
+        0.03,
+        -0.362
+      ],
+      "eject": [
+        0.026,
+        0.07,
+        -0.167
+      ]
+    },
+    "parts": [
+      "charging"
+    ],
+    "bounds": {
+      "min": [
+        -0.022,
+        -0.097,
+        -0.691
+      ],
+      "max": [
+        0.039,
+        0.112,
+        0.324
+      ]
+    },
+    "length": 1.015,
+    "tris": 24354,
+    "bytes": 701428,
+    "materials": {
+      "TTI_Benelli_M4": {
+        "map": "assets/weapons/m4super90_t0.jpg",
+        "normalMap": "assets/weapons/m4super90_t3.jpg",
+        "ormMap": "assets/weapons/m4super90_t1.jpg",
+        "aoMap": "assets/weapons/m4super90_t1.jpg",
+        "emissiveMap": "assets/weapons/m4super90_t2.jpg"
+      },
+      "matchsaverz": {
+        "map": "assets/weapons/m4super90_t4.jpg",
+        "normalMap": "assets/weapons/m4super90_t6.jpg",
+        "ormMap": "assets/weapons/m4super90_t5.jpg",
+        "aoMap": "assets/weapons/m4super90_t5.jpg"
+      }
+    },
+    "credit": {
+      "title": "M4 Super 90 (JW2) Brand-Friendly version",
+      "author": "8sianDude (https://sketchfab.com/haoliu95)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/m4-super-90-jw2-brand-friendly-version-7e472e24152246708cac8b6f1613c7a8"
+    }
+  },
+  "ar10t": {
+    "file": "assets/weapons/ar10t.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.039,
+        -0.752
+      ],
+      "sight": [
+        0,
+        0.131,
+        -0.026
+      ],
+      "front": [
+        0,
+        0.131,
+        -0.538
+      ],
+      "leftHand": [
+        0,
+        0.015,
+        -0.3685
+      ],
+      "eject": [
+        0.027,
+        0.066,
+        -0.11
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.03,
+        -0.08,
+        -0.752
+      ],
+      "max": [
+        0.03,
+        0.149,
+        0.268
+      ]
+    },
+    "length": 1.02,
+    "tris": 29655,
+    "bytes": 923740,
+    "materials": {
+      "ar-10b_magazine": {
+        "map": "assets/weapons/ar10t_t0.jpg",
+        "normalMap": "assets/weapons/ar10t_t2.jpg",
+        "ormMap": "assets/weapons/ar10t_t1.jpg",
+        "aoMap": "assets/weapons/ar10t_t1.jpg"
+      },
+      "kac_flip_sights": {
+        "map": "assets/weapons/ar10t_t3.jpg",
+        "normalMap": "assets/weapons/ar10t_t5.jpg",
+        "ormMap": "assets/weapons/ar10t_t4.jpg",
+        "aoMap": "assets/weapons/ar10t_t4.jpg"
+      },
+      "ar-10t_receivers": {
+        "map": "assets/weapons/ar10t_t6.jpg",
+        "normalMap": "assets/weapons/ar10t_t8.jpg",
+        "ormMap": "assets/weapons/ar10t_t7.jpg",
+        "aoMap": "assets/weapons/ar10t_t7.jpg"
+      },
+      "ar-10t_furniture": {
+        "map": "assets/weapons/ar10t_t9.jpg",
+        "normalMap": "assets/weapons/ar10t_t11.jpg",
+        "ormMap": "assets/weapons/ar10t_t10.jpg",
+        "aoMap": "assets/weapons/ar10t_t10.jpg"
+      }
+    },
+    "credit": {
+      "title": "Armalite AR-10(T) Battle Rifle",
+      "author": "8sianDude (https://sketchfab.com/haoliu95)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/armalite-ar-10t-battle-rifle-415a20e0f50c4e1a9c2da542857c4737"
+    }
+  },
+  "ithaca37": {
+    "file": "assets/weapons/ithaca37.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.06,
+        -0.655
+      ],
+      "sight": [
+        0,
+        0.077,
+        -0.095
+      ],
+      "front": [
+        0,
+        0.077,
+        -0.635
+      ],
+      "leftHand": [
+        0,
+        -0.008,
+        -0.385
+      ],
+      "eject": [
+        0,
+        0.005,
+        -0.132
+      ]
+    },
+    "parts": [
+      "pump"
+    ],
+    "bounds": {
+      "min": [
+        -0.025,
+        -0.11,
+        -0.655
+      ],
+      "max": [
+        0.025,
+        0.078,
+        0.345
+      ]
+    },
+    "length": 1,
+    "tris": 18066,
+    "bytes": 535688,
+    "materials": {
+      "ithaca_m37_riot": {
+        "map": "assets/weapons/ithaca37_t0.jpg",
+        "normalMap": "assets/weapons/ithaca37_t2.jpg",
+        "ormMap": "assets/weapons/ithaca37_t1.jpg",
+        "aoMap": "assets/weapons/ithaca37_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Ithaca Model 37 \"Riot\" Shotgun",
+      "author": "8sianDude (https://sketchfab.com/haoliu95)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ithaca-model-37-riot-shotgun-8caca0af16a74184bb63758f7b58c22a"
+    }
+  },
+  "uar10": {
+    "file": "assets/weapons/uar10.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.052,
+        -0.678
+      ],
+      "sight": [
+        0,
+        0.118,
+        0
+      ],
+      "leftHand": [
+        0,
+        0.024,
+        -0.37
+      ],
+      "eject": [
+        0.03,
+        0.05,
+        -0.124
+      ]
+    },
+    "parts": [
+      "charging",
+      "mag",
+      "optic"
+    ],
+    "bounds": {
+      "min": [
+        -0.035,
+        -0.112,
+        -0.678
+      ],
+      "max": [
+        0.04,
+        0.161,
+        0.302
+      ]
+    },
+    "length": 0.98,
+    "tris": 21532,
+    "bytes": 842612,
+    "credit": {
+      "title": "low-poly UAR-10",
+      "author": "D_U (https://sketchfab.com/DU1701)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/low-poly-uar-10-759c7788575c468d908a59c7a7405c05"
+    }
+  },
+  "huntsman": {
+    "file": "assets/weapons/huntsman.glb",
+    "points": {
+      "tip": [
+        0,
+        0.025,
+        -0.236
+      ],
+      "guard": [
+        0,
+        0,
+        -0.077
+      ]
+    },
+    "parts": [],
+    "bounds": {
+      "min": [
+        -0.01,
+        -0.038,
+        -0.237
+      ],
+      "max": [
+        0.008,
+        0.038,
+        0.085
+      ]
+    },
+    "length": 0.32,
+    "tris": 6032,
+    "bytes": 165576,
+    "materials": {
+      "lambert1": {
+        "map": "assets/weapons/huntsman_t0.jpg",
+        "normalMap": "assets/weapons/huntsman_t2.jpg",
+        "ormMap": "assets/weapons/huntsman_t1.jpg",
+        "aoMap": "assets/weapons/huntsman_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Huntsman Knife",
+      "author": "Lucas Lauer Gallo (https://sketchfab.com/L_lauer)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/huntsman-knife-349aca4009c1430ebbb95d7205d2aa31"
+    }
+  },
+  "usps": {
+    "file": "assets/weapons/usps.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.018,
+        -0.222
+      ],
+      "sight": [
+        0,
+        0.033,
+        0.071
+      ],
+      "front": [
+        0,
+        0.033,
+        -0.067
+      ],
+      "eject": [
+        0.015,
+        0.02,
+        0.006
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.015,
+        -0.087,
+        -0.222
+      ],
+      "max": [
+        0.015,
+        0.032,
+        0.088
+      ]
+    },
+    "length": 0.31,
+    "tris": 11998,
+    "bytes": 308844,
+    "materials": {
+      "material_0": {
+        "map": "assets/weapons/usps_t0.jpg"
+      }
+    },
+    "credit": {
+      "title": "USP-S 200IQ",
+      "author": "un1que (https://sketchfab.com/un1que)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/usp-s-200iq-17833ddf55ef42e9b7d0efe9f56a9314"
+    }
+  },
+  "glock": {
+    "file": "assets/weapons/glock.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.013,
+        -0.117
+      ],
+      "sight": [
+        0,
+        0.0318,
+        0.048
+      ],
+      "front": [
+        0,
+        0.0318,
+        -0.104
+      ],
+      "eject": [
+        0.015,
+        0.02,
+        -0.004
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.018,
+        -0.101,
+        -0.118
+      ],
+      "max": [
+        0.018,
+        0.031,
+        0.07
+      ]
+    },
+    "length": 0.187,
+    "tris": 14198,
+    "bytes": 327740,
+    "materials": {
+      "GL19_Plastic": {
+        "map": "assets/weapons/glock_t2.jpg",
+        "normalMap": "assets/weapons/glock_t0.jpg",
+        "ormMap": "assets/weapons/glock_t1.jpg",
+        "aoMap": "assets/weapons/glock_t1.jpg"
+      },
+      "GL19_Metal": {
+        "map": "assets/weapons/glock_t5.jpg",
+        "normalMap": "assets/weapons/glock_t3.jpg",
+        "ormMap": "assets/weapons/glock_t4.jpg",
+        "aoMap": "assets/weapons/glock_t4.jpg"
+      }
+    },
+    "credit": {
+      "title": "Pistol 9mm - semi auto",
+      "author": "Hitansh 3D (https://sketchfab.com/Hitansh_3DArtist)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/pistol-9mm-semi-auto-7d363c3cf2f74a9a9fb0cab9874898eb"
+    }
+  },
+  "p250": {
+    "file": "assets/weapons/p250.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.015,
+        -0.1288
+      ],
+      "sight": [
+        0,
+        0.0386,
+        0.041
+      ],
+      "front": [
+        0,
+        0.0386,
+        -0.114
+      ],
+      "eject": [
+        0.015,
+        0.023,
+        -0.014
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.019,
+        -0.105,
+        -0.13
+      ],
+      "max": [
+        0.019,
+        0.038,
+        0.07
+      ]
+    },
+    "length": 0.198,
+    "tris": 7334,
+    "bytes": 184492,
+    "materials": {
+      "Detcher": {
+        "normalMap": "assets/weapons/p250_t0.jpg",
+        "ormMap": "assets/weapons/p250_t1.jpg",
+        "aoMap": "assets/weapons/p250_t1.jpg"
+      },
+      "Bolt_release": {
+        "normalMap": "assets/weapons/p250_t2.jpg",
+        "ormMap": "assets/weapons/p250_t3.jpg",
+        "aoMap": "assets/weapons/p250_t3.jpg"
+      },
+      "Pusher": {
+        "map": "assets/weapons/p250_t6.jpg",
+        "normalMap": "assets/weapons/p250_t4.jpg",
+        "ormMap": "assets/weapons/p250_t5.jpg",
+        "aoMap": "assets/weapons/p250_t5.jpg"
+      },
+      "Front_sight": {
+        "map": "assets/weapons/p250_t9.jpg",
+        "normalMap": "assets/weapons/p250_t7.jpg",
+        "ormMap": "assets/weapons/p250_t8.jpg",
+        "aoMap": "assets/weapons/p250_t8.jpg"
+      },
+      "Rear_sight": {
+        "map": "assets/weapons/p250_t11.jpg",
+        "ormMap": "assets/weapons/p250_t10.jpg",
+        "aoMap": "assets/weapons/p250_t10.jpg"
+      },
+      "Screws": {
+        "normalMap": "assets/weapons/p250_t12.jpg",
+        "ormMap": "assets/weapons/p250_t13.jpg",
+        "aoMap": "assets/weapons/p250_t13.jpg"
+      },
+      "Back": {
+        "map": "assets/weapons/p250_t16.jpg",
+        "normalMap": "assets/weapons/p250_t14.jpg",
+        "ormMap": "assets/weapons/p250_t15.jpg",
+        "aoMap": "assets/weapons/p250_t15.jpg"
+      },
+      "Mag_cap": {
+        "map": "assets/weapons/p250_t19.jpg",
+        "normalMap": "assets/weapons/p250_t17.jpg",
+        "ormMap": "assets/weapons/p250_t18.jpg",
+        "aoMap": "assets/weapons/p250_t18.jpg"
+      },
+      "Detacher_round": {
+        "normalMap": "assets/weapons/p250_t20.jpg",
+        "ormMap": "assets/weapons/p250_t21.jpg",
+        "aoMap": "assets/weapons/p250_t21.jpg"
+      },
+      "Barrel": {
+        "map": "assets/weapons/p250_t24.jpg",
+        "normalMap": "assets/weapons/p250_t22.jpg",
+        "ormMap": "assets/weapons/p250_t23.jpg",
+        "aoMap": "assets/weapons/p250_t23.jpg"
+      },
+      "Mag_release": {
+        "normalMap": "assets/weapons/p250_t25.jpg",
+        "ormMap": "assets/weapons/p250_t26.jpg",
+        "aoMap": "assets/weapons/p250_t26.jpg"
+      },
+      "Trigger": {
+        "normalMap": "assets/weapons/p250_t27.jpg",
+        "ormMap": "assets/weapons/p250_t28.jpg",
+        "aoMap": "assets/weapons/p250_t28.jpg"
+      },
+      "Hammer": {
+        "normalMap": "assets/weapons/p250_t29.jpg",
+        "ormMap": "assets/weapons/p250_t30.jpg",
+        "aoMap": "assets/weapons/p250_t30.jpg"
+      },
+      "Upper": {
+        "map": "assets/weapons/p250_t33.jpg",
+        "normalMap": "assets/weapons/p250_t31.jpg",
+        "ormMap": "assets/weapons/p250_t32.jpg",
+        "aoMap": "assets/weapons/p250_t32.jpg"
+      },
+      "Spring_rod": {
+        "normalMap": "assets/weapons/p250_t34.jpg",
+        "ormMap": "assets/weapons/p250_t35.jpg",
+        "aoMap": "assets/weapons/p250_t35.jpg"
+      },
+      "Lower": {
+        "map": "assets/weapons/p250_t38.jpg",
+        "normalMap": "assets/weapons/p250_t36.jpg",
+        "ormMap": "assets/weapons/p250_t37.jpg",
+        "aoMap": "assets/weapons/p250_t37.jpg"
+      },
+      "Mag_body": {
+        "map": "assets/weapons/p250_t41.jpg",
+        "normalMap": "assets/weapons/p250_t39.jpg",
+        "ormMap": "assets/weapons/p250_t40.jpg",
+        "aoMap": "assets/weapons/p250_t40.jpg"
+      }
+    },
+    "credit": {
+      "title": "Sig Sauer p250",
+      "author": "yarogor (https://sketchfab.com/yarogor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sig-sauer-p250-66fd4a4ffcb64edfac68131c5ff4973c"
+    }
+  },
+  "fiveseven": {
+    "file": "assets/weapons/fiveseven.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.016,
+        -0.144
+      ],
+      "sight": [
+        0,
+        0.0388,
+        0.041
+      ],
+      "front": [
+        0,
+        0.0388,
+        -0.137
+      ],
+      "eject": [
+        0.015,
+        0.023,
+        -0.024
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.019,
+        -0.105,
+        -0.144
+      ],
+      "max": [
+        0.019,
+        0.038,
+        0.064
+      ]
+    },
+    "length": 0.208,
+    "tris": 6847,
+    "bytes": 163416,
+    "materials": {
+      "Scene_-_Root": {
+        "map": "assets/weapons/fiveseven_t2.jpg",
+        "normalMap": "assets/weapons/fiveseven_t0.jpg",
+        "ormMap": "assets/weapons/fiveseven_t1.jpg",
+        "aoMap": "assets/weapons/fiveseven_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "FN Five-seveN",
+      "author": "simon_fischer (https://sketchfab.com/simon_fischer)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/fn-five-seven-4583bf36ff2644e2800b6719fac274dc"
+    }
+  },
+  "tec9": {
+    "file": "assets/weapons/tec9.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.02,
+        -0.239
+      ],
+      "sight": [
+        0,
+        0.0486,
+        0.038
+      ],
+      "front": [
+        0,
+        0.0486,
+        -0.219
+      ],
+      "eject": [
+        0.02,
+        0.025,
+        -0.064
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.025,
+        -0.191,
+        -0.24
+      ],
+      "max": [
+        0.025,
+        0.048,
+        0.078
+      ]
+    },
+    "length": 0.317,
+    "tris": 25982,
+    "bytes": 489248,
+    "materials": {
+      "DefaultMaterial": {
+        "map": "assets/weapons/tec9_t1.jpg",
+        "normalMap": "assets/weapons/tec9_t0.jpg",
+        "ormMap": "assets/weapons/tec9_t2.jpg"
+      }
+    },
+    "credit": {
+      "title": "Tec-9",
+      "author": "neyr (https://sketchfab.com/neyr)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tec-9-4150563248d94261acc3217c5158193b"
+    }
+  },
+  "mac10": {
+    "file": "assets/weapons/mac10.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.04,
+        -0.149
+      ],
+      "sight": [
+        0,
+        0.083,
+        0.096
+      ],
+      "front": [
+        0,
+        0.083,
+        -0.129
+      ],
+      "leftHand": [
+        0,
+        0.005,
+        -0.089
+      ],
+      "eject": [
+        0.025,
+        0.055,
+        -0.004
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.032,
+        -0.317,
+        -0.149
+      ],
+      "max": [
+        0.032,
+        0.087,
+        0.116
+      ]
+    },
+    "length": 0.265,
+    "tris": 6287,
+    "bytes": 172836,
+    "materials": {
+      "lambert1": {
+        "map": "assets/weapons/mac10_t1.jpg",
+        "normalMap": "assets/weapons/mac10_t0.jpg",
+        "ormMap": "assets/weapons/mac10_t2.jpg"
+      }
+    },
+    "credit": {
+      "title": "Mac-10",
+      "author": "iamezu (https://sketchfab.com/iamezu17)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mac-10-d0cb71c7aee94905ab84c746e2b92c33"
+    }
+  },
+  "mp9": {
+    "file": "assets/weapons/mp9.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.083,
+        -0.182
+      ],
+      "sight": [
+        0,
+        0.1177,
+        0.056
+      ],
+      "front": [
+        0,
+        0.1177,
+        -0.134
+      ],
+      "leftHand": [
+        0,
+        0.015,
+        -0.124
+      ],
+      "eject": [
+        0.02,
+        0.095,
+        -0.004
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.024,
+        -0.124,
+        -0.182
+      ],
+      "max": [
+        0.024,
+        0.123,
+        0.338
+      ]
+    },
+    "length": 0.52,
+    "tris": 13851,
+    "bytes": 477136,
+    "materials": {
+      "Material__91": {
+        "map": "assets/weapons/mp9_t0.jpg",
+        "ormMap": "assets/weapons/mp9_t1.jpg",
+        "aoMap": "assets/weapons/mp9_t1.jpg",
+        "emissiveMap": "assets/weapons/mp9_t0.jpg"
+      }
+    },
+    "credit": {
+      "title": "MP9",
+      "author": "altncaglar (https://sketchfab.com/altncaglar)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mp9-9e6fa52550f84b2096905a7bde56d63a"
+    }
+  },
+  "ump45": {
+    "file": "assets/weapons/ump45.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.031,
+        -0.37
+      ],
+      "sight": [
+        0,
+        0.0924,
+        0.046
+      ],
+      "front": [
+        0,
+        0.0924,
+        -0.289
+      ],
+      "leftHand": [
+        0,
+        0.003,
+        -0.226
+      ],
+      "eject": [
+        0.03,
+        0.055,
+        -0.074
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.033,
+        -0.209,
+        -0.37
+      ],
+      "max": [
+        0.033,
+        0.101,
+        0.32
+      ]
+    },
+    "length": 0.69,
+    "tris": 17279,
+    "bytes": 401436,
+    "materials": {
+      "U45_1": {
+        "map": "assets/weapons/ump45_t1.jpg",
+        "normalMap": "assets/weapons/ump45_t0.jpg",
+        "ormMap": "assets/weapons/ump45_t2.jpg"
+      },
+      "U45_2": {
+        "map": "assets/weapons/ump45_t4.jpg",
+        "normalMap": "assets/weapons/ump45_t3.jpg",
+        "ormMap": "assets/weapons/ump45_t5.jpg"
+      }
+    },
+    "credit": {
+      "title": "UMP_45mm",
+      "author": "TORI106 (https://sketchfab.com/TORI106)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ump-45mm-9f1c89e7d4764ff4bceffb6c67839c7a"
+    }
+  },
+  "p90": {
+    "file": "assets/weapons/p90.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0,
+        -0.174
+      ],
+      "sight": [
+        0,
+        0.107,
+        -0.064
+      ],
+      "leftHand": [
+        0,
+        -0.035,
+        -0.1
+      ],
+      "eject": [
+        0,
+        -0.045,
+        0.076
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.034,
+        -0.095,
+        -0.175
+      ],
+      "max": [
+        0.034,
+        0.117,
+        0.325
+      ]
+    },
+    "length": 0.5,
+    "tris": 38082,
+    "bytes": 780708,
+    "materials": {
+      "blinn1": {
+        "map": "assets/weapons/p90_t2.jpg",
+        "normalMap": "assets/weapons/p90_t1.jpg",
+        "ormMap": "assets/weapons/p90_t3.jpg",
+        "emissiveMap": "assets/weapons/p90_t0.jpg"
+      }
+    },
+    "credit": {
+      "title": "P90",
+      "author": "Rotuma (https://sketchfab.com/Rotuma)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/p90-82d8b9f1e02b48f9b012698dcfa3352b"
+    }
+  },
+  "galil": {
+    "file": "assets/weapons/galil.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.04,
+        -0.659
+      ],
+      "sight": [
+        0,
+        0.1019,
+        -0.009
+      ],
+      "front": [
+        0,
+        0.1019,
+        -0.479
+      ],
+      "leftHand": [
+        0,
+        -0.002,
+        -0.297
+      ],
+      "eject": [
+        0.03,
+        0.045,
+        -0.074
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.031,
+        -0.168,
+        -0.66
+      ],
+      "max": [
+        0.031,
+        0.102,
+        0.311
+      ]
+    },
+    "length": 0.97,
+    "tris": 43146,
+    "bytes": 870484,
+    "materials": {
+      "material": {
+        "map": "assets/weapons/galil_t1.jpg",
+        "normalMap": "assets/weapons/galil_t0.jpg",
+        "ormMap": "assets/weapons/galil_t2.jpg"
+      },
+      "material_1": {
+        "map": "assets/weapons/galil_t4.jpg",
+        "normalMap": "assets/weapons/galil_t3.jpg",
+        "ormMap": "assets/weapons/galil_t5.jpg"
+      },
+      "mask": {
+        "map": "assets/weapons/galil_t7.jpg",
+        "normalMap": "assets/weapons/galil_t6.jpg",
+        "ormMap": "assets/weapons/galil_t8.jpg"
+      },
+      "material_4": {
+        "map": "assets/weapons/galil_t10.jpg",
+        "normalMap": "assets/weapons/galil_t9.jpg",
+        "ormMap": "assets/weapons/galil_t11.jpg"
+      },
+      "material_5": {
+        "map": "assets/weapons/galil_t13.jpg",
+        "normalMap": "assets/weapons/galil_t12.jpg",
+        "ormMap": "assets/weapons/galil_t14.jpg"
+      },
+      "material_6": {
+        "map": "assets/weapons/galil_t16.jpg",
+        "normalMap": "assets/weapons/galil_t15.jpg",
+        "ormMap": "assets/weapons/galil_t17.jpg"
+      },
+      "magazine": {
+        "map": "assets/weapons/galil_t19.jpg",
+        "normalMap": "assets/weapons/galil_t18.jpg",
+        "ormMap": "assets/weapons/galil_t20.jpg"
+      }
+    },
+    "credit": {
+      "title": "IMI Galil weapon",
+      "author": "MilotoR1 (https://sketchfab.com/m1lotor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/imi-galil-weapon-c04464da23af47458533a8a8c74f4b4b"
+    }
+  },
+  "famas": {
+    "file": "assets/weapons/famas.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.036,
+        -0.39
+      ],
+      "sight": [
+        0,
+        0.1221,
+        0.056
+      ],
+      "front": [
+        0,
+        0.1221,
+        -0.244
+      ],
+      "leftHand": [
+        0,
+        0.01,
+        -0.176
+      ],
+      "eject": [
+        0.035,
+        0.035,
+        0.086
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.036,
+        -0.145,
+        -0.39
+      ],
+      "max": [
+        0.036,
+        0.13,
+        0.367
+      ]
+    },
+    "length": 0.757,
+    "tris": 24010,
+    "bytes": 789604,
+    "materials": {
+      "Material.001": {
+        "map": "assets/weapons/famas_t0.jpg",
+        "ormMap": "assets/weapons/famas_t1.jpg"
+      },
+      "Material.002": {
+        "map": "assets/weapons/famas_t2.jpg",
+        "ormMap": "assets/weapons/famas_t3.jpg"
+      },
+      "Material.003": {
+        "map": "assets/weapons/famas_t4.jpg",
+        "ormMap": "assets/weapons/famas_t5.jpg"
+      }
+    },
+    "credit": {
+      "title": "FAMAS",
+      "author": "Frostoise (https://sketchfab.com/Frostoise)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/famas-7d35e14ad8874d148ce9cc46e5765a6b"
+    }
+  },
+  "aug": {
+    "file": "assets/weapons/aug.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.059,
+        -0.398
+      ],
+      "sight": [
+        0,
+        0.143,
+        -0.024
+      ],
+      "leftHand": [
+        0,
+        -0.025,
+        -0.234
+      ],
+      "eject": [
+        0.04,
+        0.055,
+        0.126
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.044,
+        -0.142,
+        -0.398
+      ],
+      "max": [
+        0.044,
+        0.175,
+        0.392
+      ]
+    },
+    "length": 0.79,
+    "tris": 14223,
+    "bytes": 395332,
+    "materials": {
+      "01_-_Default": {
+        "map": "assets/weapons/aug_t2.jpg",
+        "normalMap": "assets/weapons/aug_t0.jpg",
+        "ormMap": "assets/weapons/aug_t1.jpg",
+        "aoMap": "assets/weapons/aug_t1.jpg"
+      },
+      "02_-_Default": {
+        "map": "assets/weapons/aug_t3.jpg",
+        "ormMap": "assets/weapons/aug_t4.jpg"
+      }
+    },
+    "credit": {
+      "title": "Steyr AUG A3",
+      "author": "Dmitriev Evgeny (https://sketchfab.com/mobzver3d)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc"
+    }
+  },
+  "nova": {
+    "file": "assets/weapons/nova.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.017,
+        -0.727
+      ],
+      "sight": [
+        0,
+        0.043,
+        -0.164
+      ],
+      "leftHand": [
+        0,
+        -0.045,
+        -0.424
+      ],
+      "eject": [
+        0.02,
+        0.015,
+        -0.124
+      ]
+    },
+    "parts": [
+      "pump"
+    ],
+    "bounds": {
+      "min": [
+        -0.026,
+        -0.143,
+        -0.728
+      ],
+      "max": [
+        0.026,
+        0.057,
+        0.253
+      ]
+    },
+    "length": 0.98,
+    "tris": 9441,
+    "bytes": 255764,
+    "materials": {
+      "25_l__0": {
+        "map": "assets/weapons/nova_t2.jpg",
+        "normalMap": "assets/weapons/nova_t0.jpg",
+        "ormMap": "assets/weapons/nova_t1.jpg",
+        "aoMap": "assets/weapons/nova_t1.jpg"
+      },
+      "Material.004": {
+        "map": "assets/weapons/nova_t4.jpg",
+        "normalMap": "assets/weapons/nova_t0.jpg",
+        "ormMap": "assets/weapons/nova_t3.jpg",
+        "aoMap": "assets/weapons/nova_t3.jpg"
+      }
+    },
+    "credit": {
+      "title": "Remington 870 with Magpul furniture",
+      "author": "Medji (https://sketchfab.com/Medji)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/remington-870-with-magpul-furniture-07d1fce010ef4127931e8ddd516713f8"
+    }
+  },
+  "ssg08": {
+    "file": "assets/weapons/ssg08.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.029,
+        -0.722
+      ],
+      "sight": [
+        0,
+        0.073,
+        -0.024
+      ],
+      "leftHand": [
+        0,
+        -0.025,
+        -0.304
+      ],
+      "eject": [
+        0.03,
+        0.025,
+        -0.094
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.043,
+        -0.151,
+        -0.722
+      ],
+      "max": [
+        0.043,
+        0.114,
+        0.378
+      ]
+    },
+    "length": 1.1,
+    "tris": 13553,
+    "bytes": 410680,
+    "materials": {
+      "Material__148.001": {
+        "map": "assets/weapons/ssg08_t0.jpg"
+      },
+      "Material__150.001": {
+        "map": "assets/weapons/ssg08_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "Fly",
+      "author": "nname (https://sketchfab.com/nname)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/fly-6c5154f0fce44ef4a3e59cea8aab2012"
+    }
+  },
+  "m249": {
+    "file": "assets/weapons/m249.glb",
+    "points": {
+      "muzzle": [
+        0,
+        0.1,
+        -0.702
+      ],
+      "sight": [
+        0,
+        0.1618,
+        -0.174
+      ],
+      "front": [
+        0,
+        0.1618,
+        -0.584
+      ],
+      "leftHand": [
+        0,
+        0.04,
+        -0.284
+      ],
+      "eject": [
+        0.04,
+        0.085,
+        -0.124
+      ]
+    },
+    "parts": [
+      "mag"
+    ],
+    "bounds": {
+      "min": [
+        -0.058,
+        -0.112,
+        -0.702
+      ],
+      "max": [
+        0.058,
+        0.177,
+        0.328
+      ]
+    },
+    "length": 1.03,
+    "tris": 9725,
+    "bytes": 269472,
+    "materials": {
+      "M249_Gun": {
+        "map": "assets/weapons/m249_t2.jpg",
+        "normalMap": "assets/weapons/m249_t0.jpg",
+        "ormMap": "assets/weapons/m249_t1.jpg",
+        "aoMap": "assets/weapons/m249_t1.jpg"
+      }
+    },
+    "credit": {
+      "title": "M249 Machine Gun",
+      "author": "Kendrick Russell (https://sketchfab.com/Buce)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/m249-machine-gun-bf0105376a2d4c37926f3ce95316460d"
+    }
+  },
+  "karambit": {
+    "file": "assets/weapons/karambit.glb",
+    "points": {
+      "tip": [
+        0,
+        -0.0275,
+        -0.146
+      ],
+      "guard": [
+        0,
+        -0.01,
+        -0.04
+      ]
+    },
+    "parts": [],
+    "bounds": {
+      "min": [
+        -0.006,
+        -0.045,
+        -0.137
+      ],
+      "max": [
+        0.006,
+        0.025,
+        0.064
+      ]
+    },
+    "length": 0.2,
+    "tris": 13938,
+    "bytes": 381788,
+    "materials": {
+      "Material__35": {
+        "map": "assets/weapons/karambit_t1.jpg",
+        "normalMap": "assets/weapons/karambit_t0.jpg"
+      }
+    },
+    "credit": {
+      "title": "KARAMBIT",
+      "author": "AvnisT (https://sketchfab.com/AvnisT)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/karambit-bd5b24edd9c54f6a908490f246cb45ff"
+    }
+  }
+}

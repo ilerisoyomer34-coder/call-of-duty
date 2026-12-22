@@ -1,0 +1,11 @@
+{
+  "title": "Russian GAZ TIGR",
+  "author": "42manako (https://sketchfab.com/42manako)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/russian-gaz-tigr-05422a53305843828f8150e37a645fe9",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 6901404,
+  "sha256": "232ae99a96d1c1737f3f4639d6314a51fb9f6f6dae3c172ffeb2224d867142cb",
+  "originalInGit": true,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Army Green Supply Crate",
+  "author": "Glowbox 3D (https://sketchfab.com/glowbox3d)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/army-green-supply-crate-3a1d6ffce80a4f7789aee5fabe627b83",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 3562580,
+  "sha256": "f187c09c69423768c675e3ce12ae0d5701e9c893a5e8019c833d3254fb8fb101",
+  "faces": 17560,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

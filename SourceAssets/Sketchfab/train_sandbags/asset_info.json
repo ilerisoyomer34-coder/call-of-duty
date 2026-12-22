@@ -1,0 +1,11 @@
+{
+  "title": "Sandbag Barrier (Ready for Unreal Engine)",
+  "author": "G4AGamingLabs (https://sketchfab.com/G4AGamingLabs)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/sandbag-barrier-ready-for-unreal-engine-593800671c8e45eca93b8b7c765c0f77",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 3745360,
+  "sha256": "ec81061de7c54eef374ac973fc0b200390484474d7eb8bfdaee2170b2dcd8caf",
+  "faces": 19975,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

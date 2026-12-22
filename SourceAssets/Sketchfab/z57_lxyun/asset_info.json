@@ -1,0 +1,11 @@
+{
+  "title": "German Destroyer Z-57",
+  "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/german-destroyer-z-57-31ca57a960a5491e9d6e1f57ec079c4e",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 16064960,
+  "sha256": "8926c32b3b42e05e84e71ded2ef4cba35c9f555536b55b9f0442936373add52f",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

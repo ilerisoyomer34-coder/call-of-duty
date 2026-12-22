@@ -1,0 +1,11 @@
+{
+  "title": "Tank Trap",
+  "author": "Killian_Delias (https://sketchfab.com/Killian_Delias)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/tank-trap-483a5b9634b541c18180936ef434a522",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 1969360,
+  "sha256": "17b5d4969e2e8f583bf193853c047198554af6735e7de431284694831ddfe9dd",
+  "faces": 7948,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

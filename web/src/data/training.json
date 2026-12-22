@@ -1,0 +1,589 @@
+{
+  "version": 1,
+  "rewards": {
+    "bronze": 150,
+    "silver": 300,
+    "gold": 600
+  },
+  "countdown": 3,
+  "welcome": [
+    "Eğitim Merkezi'ne hoş geldin asker. {count} kurs var: her birinin panosuna yaklaş, {key} ile başlat.",
+    "Batıda Temel Atış ve Engel Parkuru, doğuda Baskın Evi, Tepki Atışı ve El Bombası, güneybatıda Keskin Nişancı kulesi.",
+    "Yolun doğusunda her silah sınıfının yuvası, bıçak avlusu, canlı ateş altında sürünme ve ilerleme; en doğuda tank, zırhlı konvoy ve helikopter sahası.",
+    "Ortadaki serbest atış hattında mankenlerle her silahı dene. Her kursta madalya topla: yeni madalya kredi kazandırır."
+  ],
+  "courses": [
+    {
+      "id": "basic",
+      "name": "Temel Atış",
+      "type": "popup",
+      "weapon": "ak74",
+      "desc": "Kalkan siluetleri inmeden vur: 10, 25, 50 ve 75 metre. Kafaya isabet ek puan, isabet oranı bonus.",
+      "lessons": [
+        "Nişan al (sağ tık): kalçadan atış uzakta dağılır.",
+        "Kısa seri at: tetiği bırakınca geri tepme toparlanır.",
+        "Yere yat (çömele iki kez bas): saçılma ve geri tepme azalır."
+      ],
+      "count": 14,
+      "upTime": 4.2,
+      "gap": 0.6,
+      "together": 1,
+      "civilian": 0,
+      "points": {
+        "hit": 100,
+        "head": 50,
+        "civilian": -200,
+        "accuracy": 400
+      },
+      "medals": {
+        "bronze": 1000,
+        "silver": 1500,
+        "gold": 1900
+      }
+    },
+    {
+      "id": "obstacle",
+      "name": "Engel Parkuru",
+      "type": "run",
+      "desc": "Kapıları sırayla geç: lastikler, alçak duvar, tel altından sürünme, kule, engeller, eğilerek geçiş.",
+      "lessons": [
+        "Koşu tuşuyla depar at; zıplayarak alçak duvarı aş.",
+        "Dikenli telin altına ancak yere yatarak girilir: çömele iki kez bas, sürün.",
+        "Alçak kirişin altından çömelerek geç."
+      ],
+      "timeLimit": 240,
+      "medals": {
+        "bronze": 130,
+        "silver": 100,
+        "gold": 80
+      }
+    },
+    {
+      "id": "house",
+      "name": "Baskın Evi",
+      "type": "house",
+      "weapon": "mp7",
+      "desc": "Binayı oda oda temizle: düşman siluetlerini vur, sivillere (beyaz) ateş etme, çıkış kapısına ulaş.",
+      "lessons": [
+        "Kapıdan geçerken köşeleri tek tek kontrol et (dilimleme).",
+        "Önce hedefi tanı: beyaz siluet sivil, vurursan ceza.",
+        "Kalan düşman da ceza: odadan çıkmadan çevrene bak."
+      ],
+      "timeLimit": 180,
+      "penalty": {
+        "civilian": 10,
+        "missed": 5
+      },
+      "medals": {
+        "bronze": 75,
+        "silver": 52,
+        "gold": 38
+      }
+    },
+    {
+      "id": "reaction",
+      "name": "Tepki Atışı",
+      "type": "popup",
+      "weapon": "d50",
+      "desc": "Hedefler bir an kalkar: hızlı tanı, hızlı vur. Siviller (beyaz) de kalkar, onlara ateş etme.",
+      "lessons": [
+        "Nişangâhı göğüs hizasında tut: hedef kalkınca az çevirirsin.",
+        "Tabanca hızlı nişan alır: yakın mesafede tüfekten çabuk.",
+        "Önce tanı sonra vur: sivil cezası isabetten ağır."
+      ],
+      "count": 20,
+      "upTime": 1.8,
+      "gap": 0.45,
+      "together": 2,
+      "civilian": 0.25,
+      "points": {
+        "hit": 100,
+        "head": 50,
+        "civilian": -200,
+        "accuracy": 400
+      },
+      "medals": {
+        "bronze": 1000,
+        "silver": 1550,
+        "gold": 2000
+      }
+    },
+    {
+      "id": "grenade",
+      "name": "El Bombası",
+      "type": "grenade",
+      "desc": "Üç sığınağı el bombasıyla susturmak için dört bomban var. Bombayı sığınağın içine ya da dibine düşür.",
+      "lessons": [
+        "G basılı: pim çekilir, yay ve düşeceği yer görünür.",
+        "Basılı tutarsan fitil işler: geç bırakırsan bomba havada patlar, kaçamazlar.",
+        "Kendi yarıçapındaysan halka kırmızı: siperin arkasında kal."
+      ],
+      "grenades": 4,
+      "timeLimit": 75,
+      "radius": 3.2,
+      "points": {
+        "bunker": 300,
+        "spare": 100
+      },
+      "medals": {
+        "bronze": 600,
+        "silver": 900,
+        "gold": 1000
+      }
+    },
+    {
+      "id": "sniper",
+      "name": "Keskin Nişancı",
+      "type": "steel",
+      "weapon": "awm",
+      "desc": "Kuleden beş çelik hedef: 100 ile 285 metre arası. Sekiz mermin var; ıskalamadan vurduğun hedef ek puan.",
+      "lessons": [
+        "Dürbünde nefesini tut (Shift): sallantı durur.",
+        "Tetiği sallantının ortasında, yavaşça çek: ani çekiş nişanı kaydırır.",
+        "Yüzüstü yat: dürbün daha az sallanır."
+      ],
+      "shots": 8,
+      "timeLimit": 150,
+      "points": {
+        "hit": 100,
+        "perMeter": 1,
+        "first": 50
+      },
+      "medals": {
+        "bronze": 700,
+        "silver": 1150,
+        "gold": 1550
+      }
+    },
+    {
+      "id": "pistol",
+      "name": "Çift Atış",
+      "type": "popup",
+      "weapon": "d50",
+      "desc": "Tabancayla 7–15 metrede kalkan hedefler: her hedef ancak iki isabette düşer. İsabet oranı bonus.",
+      "lessons": [
+        "İki kez hızlı vur: ilk mermi durdurur, ikincisi düşürür.",
+        "İkinci atışı nişangâh geri tepmeden dönünce al.",
+        "Şarjör yedi fişek: boşalmadan değiştir (taktik dolum, R)."
+      ],
+      "count": 14,
+      "upTime": 3.0,
+      "gap": 0.5,
+      "together": 1,
+      "civilian": 0,
+      "needHits": 2,
+      "points": {
+        "hit": 120,
+        "head": 40,
+        "civilian": -200,
+        "accuracy": 300
+      },
+      "medals": {
+        "bronze": 1000,
+        "silver": 1500,
+        "gold": 1950
+      }
+    },
+    {
+      "id": "shotgun",
+      "name": "Pompalı Çelik",
+      "type": "plates",
+      "weapon": "ithaca37",
+      "desc": "Sekiz devrilen çelik plaka: hepsini en kısa sürede düşür. Plakadan fazla atılan her fişek yarım saniye ceza.",
+      "lessons": [
+        "Pompalı yakında öldürür: kalçadan da isabet eder, nişan için durma.",
+        "Her atıştan sonra pompa çekilir: tetiğe yeniden bas.",
+        "Beş fişek var: boş kalmadan fişek fişek doldur (R), dolumu ateşle kes."
+      ],
+      "timeLimit": 90,
+      "penalty": {
+        "shot": 0.5
+      },
+      "medals": {
+        "bronze": 26,
+        "silver": 18,
+        "gold": 13
+      }
+    },
+    {
+      "id": "smg",
+      "name": "Hareketli Hedef",
+      "type": "popup",
+      "weapon": "mp7",
+      "desc": "10, 16 ve 22 metrede raylarda kayan siluetler. Hareketli hedefin önüne nişan al; isabet oranı bonus.",
+      "lessons": [
+        "Hedefin gideceği yere nişan al (öndelik) ve hareketle birlikte kaydır.",
+        "Taramalıda üç-dört mermilik kısa seri at, sonra düzelt.",
+        "Yakında kalçadan, uzakta nişan alarak at."
+      ],
+      "count": 14,
+      "upTime": 3.2,
+      "gap": 0.5,
+      "together": 1,
+      "civilian": 0,
+      "points": {
+        "hit": 100,
+        "head": 50,
+        "civilian": -200,
+        "accuracy": 400
+      },
+      "medals": {
+        "bronze": 1000,
+        "silver": 1450,
+        "gold": 1900
+      }
+    },
+    {
+      "id": "rifle",
+      "name": "Halka Levha",
+      "type": "rings",
+      "weapon": "ak47",
+      "desc": "25, 40 ve 55 metrede üç halka levha. On iki mermi: her levhaya dört; uzak levha daha çok puan (×1, ×1,5, ×2).",
+      "lessons": [
+        "Tek atışa geç (B): seri atış gruplamayı bozar.",
+        "Çömel ya da yat: duruş alçaldıkça grup sıkılaşır.",
+        "Nefesini ver, tetiği yavaş çek; her atıştan sonra nişanı yeniden otur."
+      ],
+      "shots": 12,
+      "perBoard": 4,
+      "timeLimit": 120,
+      "points": {
+        "ring": 10
+      },
+      "medals": {
+        "bronze": 650,
+        "silver": 1000,
+        "gold": 1350
+      }
+    },
+    {
+      "id": "minigun",
+      "name": "Minigun",
+      "type": "popup",
+      "weapon": "minigun",
+      "desc": "15–40 metrede aynı anda üç hedef kalkar: ateşi kesmeden süpür. Otuz hedef, hız ve kontrol.",
+      "lessons": [
+        "Sağ tık namluları önceden döndürür: tetiğe basınca hemen ateş eder.",
+        "Dönerken koşamazsın, yavaş yürürsün: yerini önceden seç.",
+        "Hedeften hedefe ateşi kesmeden namluyu kaydır."
+      ],
+      "count": 30,
+      "upTime": 2.6,
+      "gap": 0.4,
+      "together": 3,
+      "civilian": 0,
+      "points": {
+        "hit": 50,
+        "head": 0,
+        "civilian": -100,
+        "accuracy": 0
+      },
+      "medals": {
+        "bronze": 700,
+        "silver": 1000,
+        "gold": 1300
+      }
+    },
+    {
+      "id": "positions",
+      "name": "Atış Pozisyonları",
+      "type": "popup",
+      "weapon": "kr4",
+      "desc": "Ayakta, çömelik ve yüzüstü: eğitmen hangi duruşu isterse o duruşta vur. Yanlış duruşla isabet sayılmaz, ceza.",
+      "lessons": [
+        "Çömel (C): saçılma azalır, siper arkasından çıkmadan atarsın.",
+        "Yat (C'ye iki kez bas): en sabit atış, ama dönmek yavaş.",
+        "Duruş değişince nişanı yeniden otur: hedef aynı yerde kalmaz."
+      ],
+      "count": 15,
+      "upTime": 3.4,
+      "gap": 0.6,
+      "together": 1,
+      "civilian": 0,
+      "stances": [
+        "stand",
+        "crouch",
+        "prone"
+      ],
+      "points": {
+        "hit": 100,
+        "head": 40,
+        "civilian": -200,
+        "accuracy": 300,
+        "wrong": -60
+      },
+      "medals": {
+        "bronze": 950,
+        "silver": 1400,
+        "gold": 1850
+      }
+    },
+    {
+      "id": "knife",
+      "name": "Bıçak Avlusu",
+      "type": "melee",
+      "weapon": "knife",
+      "desc": "Avludaki sekiz mankeni bıçakla devir. Süre avlu kapısından girince başlar; mermi sayılmaz.",
+      "lessons": [
+        "Bıçak eldeyken daha hızlı koşarsın (3 ya da tekerlek).",
+        "Sol tık keser: mankenin dibine kadar sokul, menzil kısa.",
+        "Hızlı bıçak (V) her silahla çalışır: silahı indirmeden kes."
+      ],
+      "timeLimit": 120,
+      "medals": {
+        "bronze": 48,
+        "silver": 32,
+        "gold": 22
+      }
+    },
+    {
+      "id": "launcher",
+      "name": "Bazuka",
+      "type": "hard",
+      "weapon": "rpg",
+      "desc": "Dört roketle 50, 75 ve 100 metredeki üç aracı vur. Uzak araç daha çok puan; artan roket ek puan.",
+      "lessons": [
+        "Roket yavaş uçar ve düşer: uzak hedefe biraz yukarı nişan al.",
+        "Tek atımlık: her atıştan sonra dolum uzun, sipere girip doldur.",
+        "Hareketsiz durup nişan al: koşarken roket dağılır."
+      ],
+      "rockets": 4,
+      "timeLimit": 90,
+      "points": {
+        "hit": 300,
+        "perMeter": 2,
+        "spare": 100
+      },
+      "medals": {
+        "bronze": 600,
+        "silver": 1000,
+        "gold": 1350
+      }
+    },
+    {
+      "id": "lmg",
+      "name": "Ağır Taramalı",
+      "type": "popup",
+      "weapon": "lmg",
+      "desc": "40 ile 100 metre arası ikişer kalkan hedef. Yüzüstü vurduğun her hedef ek puan.",
+      "lessons": [
+        "Ağır taramalıyı yüzüstü kullan: geri tepme belirgin azalır.",
+        "Uzun seri namluyu kaldırır: beş-altı mermilik seriler at.",
+        "Yüz fişeklik kutuyu değiştirmek uzun sürer: arada doldur."
+      ],
+      "count": 18,
+      "upTime": 4.2,
+      "gap": 0.6,
+      "together": 2,
+      "civilian": 0,
+      "points": {
+        "hit": 100,
+        "head": 40,
+        "civilian": -200,
+        "accuracy": 300,
+        "prone": 30
+      },
+      "medals": {
+        "bronze": 1200,
+        "silver": 1800,
+        "gold": 2400
+      }
+    },
+    {
+      "id": "marksman",
+      "name": "Nişancı Tüfeği",
+      "type": "steel",
+      "weapon": "uar10",
+      "desc": "Dürbünlü UAR-10 ile 80, 110, 135 ve 160 metrede dört çelik. Sekiz mermi; ilk atışta vurulan hedef ek puan.",
+      "lessons": [
+        "Dürbünün menzil çizgilerini kullan: uzakta mermi düşer.",
+        "Yarı otomatik: hedef değiştirirken acele etme, nefesini tut (Shift).",
+        "Çömelik ya da yüzüstü at: dürbün sallantısı azalır."
+      ],
+      "shots": 8,
+      "timeLimit": 120,
+      "points": {
+        "hit": 100,
+        "perMeter": 1,
+        "first": 50
+      },
+      "medals": {
+        "bronze": 520,
+        "silver": 780,
+        "gold": 1000
+      }
+    },
+    {
+      "id": "crawl",
+      "name": "Ateş Altında Sürünme",
+      "type": "fire",
+      "mode": "crawl",
+      "desc": "Başının üstünden gerçek mermi geçer: 42 metreyi yüzüstü sürünerek geç. Kalkarsan vurulursun: her isabet 8 saniye ceza.",
+      "lessons": [
+        "Çömele iki kez bas: yüzüstü yat ve sürün.",
+        "Tel örgünün altından ancak yatarak geçilir.",
+        "Ateş kesilse de kalkma: ikinci seri hemen gelir."
+      ],
+      "timeLimit": 180,
+      "penalty": {
+        "hit": 8
+      },
+      "medals": {
+        "bronze": 88,
+        "silver": 66,
+        "gold": 52
+      }
+    },
+    {
+      "id": "dodge",
+      "name": "Ateş Altında İlerleme",
+      "type": "fire",
+      "mode": "sweep",
+      "desc": "Makineli alanı tarıyor: siperden sipere koşarak 46 metreyi geç. Ateş kesilince koş, tarama gelince siper al. Her isabet 6 saniye ceza.",
+      "lessons": [
+        "Tarama sesini dinle: ateş kesildiği an bir sonraki sipere koş.",
+        "Siperin arkasında çömel: ayakta başın görünür.",
+        "Açıkta durma: koşu tuşuyla depar at, sipere varınca dur."
+      ],
+      "timeLimit": 150,
+      "penalty": {
+        "hit": 6
+      },
+      "medals": {
+        "bronze": 65,
+        "silver": 45,
+        "gold": 30
+      }
+    },
+    {
+      "id": "tank",
+      "name": "Tank Sürüşü",
+      "type": "tank",
+      "desc": "Eğitim tankına bin, dört kapıdan slalomla geç, atış kutusunda dur: üç aracı topla, dört siluet eş eksenli makineliyle. Sonra parka dön.",
+      "lessons": [
+        "WASD sür: tank yerinde de döner; fare kuleyi çevirir.",
+        "Top (sol tık) yavaş dolar ve düşer: uzak hedefte biraz yukarı nişan al.",
+        "Eş eksenli makineli (sağ tık) piyadeye: topu zırhlıya sakla."
+      ],
+      "timeLimit": 300,
+      "medals": {
+        "bronze": 160,
+        "silver": 110,
+        "gold": 80
+      }
+    },
+    {
+      "id": "convoy",
+      "name": "Zırhlı Konvoy",
+      "type": "convoy",
+      "desc": "Tank yolu kendisi gider, sen taretten ateş et: kalkan siluetleri makineliyle, enkaz araçları topla vur.",
+      "lessons": [
+        "Hareket halinde atış: araç seni taşır, nişanı hedefle birlikte kaydır.",
+        "Makineliyle kısa seri at: uzun seri dağılır.",
+        "Topu yalnız araçlara kullan: dolum üç saniye."
+      ],
+      "set": "field",
+      "upTime": 5.5,
+      "range": 48,
+      "timeLimit": 150,
+      "points": {
+        "hit": 100,
+        "head": 50,
+        "wreck": 250
+      },
+      "medals": {
+        "bronze": 900,
+        "silver": 1400,
+        "gold": 1900
+      }
+    },
+    {
+      "id": "heli",
+      "name": "Helikopter Pilotu",
+      "type": "heli",
+      "desc": "Helikopteri kaldır, yedi halkadan sırayla geç, burun roketleriyle iki aracı vur ve helipiste in.",
+      "lessons": [
+        "WASD uç, fare yön verir; Boşluk yüksel, C alçal, Shift hızlan.",
+        "Halkaya yaklaşırken yavaşla, ortalayarak geç.",
+        "İnişte pistin üstünde dur, sonra yavaşça alçal."
+      ],
+      "timeLimit": 360,
+      "medals": {
+        "bronze": 240,
+        "silver": 170,
+        "gold": 120
+      }
+    },
+    {
+      "id": "gunner",
+      "name": "Kapı Makinelisi",
+      "type": "popup",
+      "heli": "gunner",
+      "set": "field",
+      "desc": "Pilot hedef alanının üstünde döner; sen kapıdaki makineliyle kalkan siluetleri vur. Beyaz siluetler sivil.",
+      "lessons": [
+        "Helikopter hareket ediyor: nişanı hedefle birlikte kaydır.",
+        "Namlular dönmeden ateş etmez: tetiğe erken bas.",
+        "Yüksekten mermi dağılır: kısa seri, sonra düzelt."
+      ],
+      "count": 18,
+      "upTime": 4.5,
+      "gap": 0.9,
+      "together": 2,
+      "civilian": 0.15,
+      "lead": 10,
+      "points": {
+        "hit": 100,
+        "head": 40,
+        "civilian": -200,
+        "accuracy": 0
+      },
+      "medals": {
+        "bronze": 700,
+        "silver": 1100,
+        "gold": 1500
+      }
+    }
+  ],
+  "lines": {
+    "start": "{course} başlıyor. Hazır ol.",
+    "go": "Başla!",
+    "abort": "{course} yarıda kaldı: {reason}.",
+    "leftArea": "kurs alanından çıktın",
+    "down": "yere düştün",
+    "timeUp": "süre doldu",
+    "medal": {
+      "gold": "Altın! {course} kusursuzdu, asker.",
+      "silver": "Gümüş. İyi iş, biraz daha hızlı olabilirsin.",
+      "bronze": "Bronz. Temel tamam, tekrar dene.",
+      "none": "Madalya yok. Dersleri oku ve yeniden dene."
+    },
+    "best": "Yeni rekor!",
+    "civilian": "Sivil! Ateş etmeden önce tanı.",
+    "crawl": "Telin altına yat ve sürün: çömele iki kez bas.",
+    "crouchBeam": "Kirişin altından çömelerek geç.",
+    "stance": {
+      "stand": "Ayakta at!",
+      "crouch": "Çömel ve at!",
+      "prone": "Yere yat ve at!"
+    },
+    "wrongStance": "Duruşun yanlış! İstenen duruşta at.",
+    "fireBox": "Atış kutusundasın. Hedefler açık: araçlara top, siluetlere makineli.",
+    "park": "Hedefler tamam. Tankı parka geri getir.",
+    "leftVehicle": "tanktan indin",
+    "ringsDone": "Halkalar tamam. Burun roketleriyle iki aracı vur.",
+    "land": "Hedefler tamam. Helipiste in.",
+    "hit": "Vuruldun! Başını kaldırma.",
+    "runNow": "Ateş kesildi, koş!",
+    "convoyGo": "Konvoy hareket ediyor. Taret senin.",
+    "boardFull": "Bu levhaya dört mermi attın: sıradaki levhaya geç.",
+    "ready": {
+      "run": "Süre başlangıç çizgisini geçince başlar.",
+      "house": "Süre kapıdan içeri girince başlar, çıkış kapısında biter.",
+      "melee": "Süre avlu kapısından girince başlar.",
+      "fire": "Süre kırmızı çizgiyi geçince başlar, yeşil çizgide biter. Ateş şimdiden açık: başını kaldırma.",
+      "tank": "Tanka bin: yanına yaklaş, E basılı tut. Süre binince başlar.",
+      "convoy": "Tanka bin: yanına yaklaş, E basılı tut. Konvoy binince yola çıkar."
+    }
+  }
+}

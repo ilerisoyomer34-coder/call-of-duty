@@ -1,0 +1,11 @@
+{
+  "title": "Light Tower",
+  "author": "krambulini (https://sketchfab.com/krambulini)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 5682984,
+  "sha256": "5cf7d916e3e0fd016da7310ef00c0f01b7d54faa817a403bf5023119379407b3",
+  "faces": 14534,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

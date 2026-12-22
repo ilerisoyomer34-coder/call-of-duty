@@ -1,0 +1,11 @@
+{
+  "title": "Wooden Logs - Asset Pack",
+  "author": "Samuel F. Angrick-Johanns (Oneironauticus) (https://sketchfab.com/oneironauticus)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/wooden-logs-asset-pack-441fb13a0bf24f9aa8c4a219e5ab9be3",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 5310844,
+  "sha256": "402c43f92a7d49572f2af54358dca3dfb34c5d7e6d11761aa9d6fd182498e5ba",
+  "faces": 2952,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

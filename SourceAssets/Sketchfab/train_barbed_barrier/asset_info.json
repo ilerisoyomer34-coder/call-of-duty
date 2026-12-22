@@ -1,0 +1,11 @@
+{
+  "title": "Barrier _ Wooden_ Barbed_ Wire Protection_13_MB",
+  "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/barrier---wooden--barbed--wire-protection-13-mb-a99f8daa113a4439b24869e41643ecb4",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 4482008,
+  "sha256": "a3fe79d09f12f42cce7cc47dfc606fa37127d2f342ac3468aaf3368c777f7562",
+  "faces": 1068,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Japan Destroyer Yukikaze(JMSDF/雪風)",
+  "author": "全斗焕 (https://sketchfab.com/lxyun_2)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/japan-destroyer-yukikazejmsdf-30f5637dd03b4341adc378903bbf6d44",
+  "received": "2026-12-03 (kullanıcı sohbete yükledi)",
+  "originalBytes": 49614468,
+  "sha256": "64d2e9cae5552c3f53881badd576b154f4632298bb945f722a36cfdfc16bbfc9",
+  "originalInGit": false,
+  "changes": "web/tools/prepare-prop.mjs ile sadeleştirildi, dokular küçültüldü, nicemlendi; ulusal işaret ve yazılar boyandı."
+}

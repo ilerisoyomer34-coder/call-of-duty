@@ -1,0 +1,11 @@
+{
+  "title": "Searchlight",
+  "author": "Kuba \"Volant\" Wójcik (https://sketchfab.com/KWojcik)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/searchlight-45dc771c96e44e438c1d92f70858be19",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 4544468,
+  "sha256": "b0a857426d01afd2c4fce557b31b5419063863b747de2bf895939d6c4cc45dfc",
+  "faces": 13718,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

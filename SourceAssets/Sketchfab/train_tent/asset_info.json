@@ -1,0 +1,11 @@
+{
+  "title": "Tent",
+  "author": "VENIKAMEN (https://sketchfab.com/venik42)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/tent-979c0784868b4fdeb2b4563f65e0b5b4",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 10653796,
+  "sha256": "24b29573bb9fe2aadc63530eec6abd86c55e60114552b41cbbbc2a9d197db42e",
+  "faces": 5360,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

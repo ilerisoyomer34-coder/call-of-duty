@@ -1,0 +1,11 @@
+{
+  "title": "Concrete pipe (Game ready)",
+  "author": "PT34 (https://sketchfab.com/PT34)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/concrete-pipe-game-ready-92d1cbc20e8c440aad9be60586d5efa6",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 1090232,
+  "sha256": "744fc76f3bfd655c224712d86b345934ecaebdea699a747d1294056a9023d377",
+  "faces": 768,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

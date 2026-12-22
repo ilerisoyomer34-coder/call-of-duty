@@ -1,0 +1,11 @@
+{
+  "title": "Jerry Cans Model Free",
+  "author": "Nicholas-3D (https://sketchfab.com/Nicholas01)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/jerry-cans-model-free-7b79616bd4534970a4dd6b25e28c38eb",
+  "downloadDate": "2026-12-17",
+  "originalBytes": 12361008,
+  "sha256": "41b83a78fe84cbcdf3ffc001c567771631fe9d990f81c8f53c4ca9b82462a28f",
+  "faces": 11314,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}

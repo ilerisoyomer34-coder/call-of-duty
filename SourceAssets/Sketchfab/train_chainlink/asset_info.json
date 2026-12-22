@@ -1,0 +1,11 @@
+{
+  "title": "Modular Chain Link Fence Set",
+  "author": "FrodoUndead (https://sketchfab.com/FrodoUndead)",
+  "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "source": "https://sketchfab.com/3d-models/modular-chain-link-fence-set-bd85a8005ff0403cab2f1e9845016b8f",
+  "downloadDate": "2026-12-16",
+  "originalBytes": 2655680,
+  "sha256": "4b29d53d5eb7d184e6e325a690297b93722626cd3159bb092a05a35e897f8b02",
+  "faces": 3100,
+  "changes": "tools/prepare-prop.mjs ile sadeleştirildi, dokular ayrı JPEG; marka/logo varsa boyandı."
+}
