@@ -1,0 +1,28 @@
+{
+  "title": "Mac-10",
+  "author": "iamezu (https://sketchfab.com/iamezu17)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/mac-10-d0cb71c7aee94905ab84c746e2b92c33",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.053,
+      -0.116
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0319,
+      -0.2715,
+      -0.175
+    ],
+    "max": [
+      0.0319,
+      0.1323,
+      0.09
+    ]
+  }
+}

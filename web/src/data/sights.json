@@ -21,7 +21,9 @@
     "greenHolo": {"name": "Yeşil holografik", "kind": "reflex", "reticle": "holo", "color": "#3cff74", "size": 0.12, "lens": "#a0c8ff"},
     "prism2": {"name": "Prizmatik dürbün", "kind": "prism", "reticle": "horseshoe", "color": "#ff3a2a", "size": 0.16, "lens": "#d6a85a", "zoom": "2×"},
     "ringScope": {"name": "Hızlı nişan dürbünü", "kind": "scope", "reticle": "ring", "color": "#070707", "accent": "#ff3424", "lens": "#2c3644", "zoom": "3×"},
-    "longRange": {"name": "Uzun menzil dürbünü", "kind": "scope", "reticle": "longRange", "color": "#050505", "accent": "#ff2a18", "lens": "#1e2e36", "zoom": "12×"}
+    "longRange": {"name": "Uzun menzil dürbünü", "kind": "scope", "reticle": "longRange", "color": "#050505", "accent": "#ff2a18", "lens": "#1e2e36", "zoom": "12×"},
+    "ssgScope": {"name": "Hafif keskin nişancı dürbünü", "kind": "scope", "reticle": "longRange", "color": "#060606", "accent": "#ff3a22", "lens": "#26323a", "zoom": "5×"},
+    "p90ring": {"name": "Halka kolimatör", "kind": "reflex", "reticle": "circleDot", "color": "#ffb02e", "size": 0.09, "lens": "#8fa0b8"}
   },
   "weapons": {
     "rifle": {"sight": "kobra"},
@@ -52,6 +54,22 @@
     "m4super90": {"sight": "iron"},
     "ar10t": {"sight": "iron"},
     "ithaca37": {"sight": "iron"},
-    "uar10": {"sight": "bdc"}
+    "uar10": {"sight": "bdc"},
+    "usps": {"sight": "iron"},
+    "glock18": {"sight": "iron"},
+    "p250": {"sight": "iron"},
+    "fiveseven": {"sight": "iron"},
+    "tec9": {"sight": "iron"},
+    "mac10": {"sight": "iron"},
+    "mp9": {"sight": "iron"},
+    "ump45": {"sight": "iron"},
+    "p90": {"sight": "p90ring"},
+    "galil": {"sight": "iron"},
+    "famas": {"sight": "iron"},
+    "aug": {"sight": "ringScope"},
+    "ssg08": {"sight": "ssgScope"},
+    "nova": {"sight": "microdot"},
+    "m249": {"sight": "iron"},
+    "karambit": {"sight": "none"}
   }
 }

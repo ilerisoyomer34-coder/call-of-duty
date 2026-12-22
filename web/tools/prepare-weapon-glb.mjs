@@ -15,7 +15,7 @@
 //                                                    yazdırır (noktaları seçmek için; köken değişmez)
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, quantize, join, transformMesh, metalRough } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, quantize, dequantize, join, transformMesh, metalRough } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { Matrix4, Vector3, Box3 } from 'three';
 import { chromium } from 'playwright';
@@ -37,6 +37,9 @@ if (!cfg) throw new Error(`Bilinmeyen silah: ${id} (tools/weapon-glb-map.json)`)
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const srcPath = pjoin(repo, cfg.source);
 const doc = await io.read(srcPath);
+// Zaten nicemlenmiş kaynak (KHR_mesh_quantization; ör. BlackOps modelleri): dönüşümler tamsayı normal üzerinde
+// çalışınca normaller sıfıra iniyordu (silah ışık almaz, simsiyah). Önce gerçek sayılara açılır, sonda yeniden nicemlenir
+await doc.transform(dequantize());
 const R = doc.getRoot();
 const scene = R.listScenes()[0];
 const credit = R.getAsset().extras || {};
@@ -215,6 +218,13 @@ for (const m of R.listMaterials()) {
     occlusion: m.getOcclusionTexture(),
     emissive: m.getEmissiveTexture(),
   };
+  // orm: BlackOps modelleri ortam yansımalı bir oyun için boyanmış (tam metal, pürüzsüz); bizim görünüm modelinde ortam
+  // yansıması zayıf, aynası olmayan metal siyaha döner. Metal çarpanı düşürülür, pürüz en az roughMin'e kaldırılır
+  if (cfg.orm) {
+    m.setMetallicFactor(m.getMetallicFactor() * cfg.orm.metalMul);
+    if (!slots.metallicRoughness) m.setRoughnessFactor(Math.max(m.getRoughnessFactor(), cfg.orm.roughMin));
+    else m.setRoughnessFactor(1);
+  }
   const spec = {};
   for (const [slot, tex] of Object.entries(slots)) {
     if (!tex) continue;
@@ -226,7 +236,7 @@ for (const m of R.listMaterials()) {
       const max = rule.max || (slot === 'baseColor' ? cfg.texMax || 2048 : cfg.texMaxData || 2048);
       const file = `assets/weapons/${id}_t${idx}.jpg`;
       texFile.set(tex, file);
-      texJobs.push({ file, image: Buffer.from(tex.getImage()).toString('base64'), mime: tex.getMimeType(), max, paint: rule.paint || [], quality: srgb ? 0.88 : 0.92 });
+      texJobs.push({ file, image: Buffer.from(tex.getImage()).toString('base64'), mime: tex.getMimeType(), max, paint: rule.paint || [], plain: rule.plain || null, orm: slot === 'metallicRoughness' && cfg.orm ? cfg.orm : null, quality: srgb ? 0.88 : 0.92 });
     }
     spec[roleOf[slot]] = texFile.get(tex);
   }
@@ -257,6 +267,28 @@ if (texJobs.length && process.env.TEXTURE_PYTHON) {
         const px = x0.getImageData(sx, sy, 1, 1).data;
         x0.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`;
         x0.fillRect(x, y, w, h);
+      }
+      // plain: kaplama çizimi (renkli desen) düz boyaya döner; doygun her piksel verilen rengin tonuna, parlaklığı
+      // ancak az bir payla korunur (desen silik bir gölge olarak bile okunmasın). Doygun olmayan ayrıntı (çizik, vida) kalır
+      if (j.plain) {
+        const [pr, pg, pb] = j.plain.color.match(/\w\w/g).map((h) => parseInt(h, 16));
+        const d = x0.getImageData(0, 0, W0, H0);
+        const a = d.data;
+        for (let i = 0; i < a.length; i += 4) {
+          const mx = Math.max(a[i], a[i + 1], a[i + 2]);
+          const mn = Math.min(a[i], a[i + 1], a[i + 2]);
+          if (mx < 8 || (mx - mn) / mx < j.plain.minSat) continue;
+          const k = 1 + ((a[i] + a[i + 1] + a[i + 2]) / 765 - 0.5) * j.plain.keep;
+          a[i] = pr * k; a[i + 1] = pg * k; a[i + 2] = pb * k;
+        }
+        x0.putImageData(d, 0, 0);
+      }
+      // orm: pürüz kanalı (G) roughMin'den başlayacak biçimde kaldırılır (desen korunur, ayna yüzey kalmaz)
+      if (j.orm) {
+        const d = x0.getImageData(0, 0, W0, H0);
+        const a = d.data;
+        for (let i = 1; i < a.length; i += 4) a[i] = j.orm.roughMin * 255 + a[i] * (1 - j.orm.roughMin);
+        x0.putImageData(d, 0, 0);
       }
       const k = Math.min(1, j.max / Math.max(W0, H0));
       const c = new OffscreenCanvas(Math.round(W0 * k), Math.round(H0 * k));

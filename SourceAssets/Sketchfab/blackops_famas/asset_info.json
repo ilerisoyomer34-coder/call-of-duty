@@ -1,0 +1,28 @@
+{
+  "title": "FAMAS",
+  "author": "Frostoise (https://sketchfab.com/Frostoise)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/famas-7d35e14ad8874d148ce9cc46e5765a6b",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.055,
+      -0.202
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0357,
+      -0.1001,
+      -0.4162
+    ],
+    "max": [
+      0.0357,
+      0.1751,
+      0.3408
+    ]
+  }
+}

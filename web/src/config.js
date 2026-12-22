@@ -1250,10 +1250,56 @@ WEAPONS.uar10 = { ...WEAPONS.ar10t, id: 'uar10', name: 'UN-10 Vaşak', asset: 'u
   recoil: { ...WEAPONS.ar10t.recoil, kick: 1.75 },
   ads: { ...WEAPONS.ar10t.ads, fovMult: 0.25, time: 0.3, moveMult: 0.58 } };
 
+// BlackOps (kullanıcının "Tactical Strike" oyunu) silah paketi (22 Aralık 2026; kullanıcı isteği "hepsini al"; modeller
+// CC BY 4.0, tools/import-blackops.mjs → prepare-weapon-glb.mjs). Oyunda karşılığı olan AK-47, MP7, M4 Super 90, Desert
+// Eagle, AWP/AWM ve M4 çeşitleri alınmadı. Mekanikler aynı sınıftaki bir silahtan; değerler sınıf içinde ayrışsın diye
+// (hızlı/hafif ↔ ağır/isabetli). Kaplama deseni olan USP ve SSG 08 dokuları düz boyandı (weapon-glb-map.json → plain)
+const SK = { model: 'glb', source: 'sketchfab' };
+Object.assign(WEAPONS, {
+  usps: { ...WEAPONS.pistol, ...SK, id: 'usps', name: 'SP-45 Sessiz', asset: 'usps', kind: 'Susturuculu Tabanca',
+    rpm: 380, damage: 36, magSize: 12, reserveMax: 72, reserveStart: 36, falloff: { start: 16, end: 45, min: 0.58 },
+    sound: 'suppressed' },
+  glock18: { ...WEAPONS.pistol, ...SK, id: 'glock18', name: 'P-18 Çakal', asset: 'glock', rpm: 480, damage: 28,
+    magSize: 20, reserveMax: 120, reserveStart: 60, mobility: 1.04 },
+  p250: { ...WEAPONS.pistol, ...SK, id: 'p250', name: 'P-25 Ok', asset: 'p250', rpm: 400, damage: 38, magSize: 13,
+    reserveMax: 78, reserveStart: 39 },
+  fiveseven: { ...WEAPONS.pistol, ...SK, id: 'fiveseven', name: 'F-57 Şerit', asset: 'fiveseven', rpm: 420, damage: 32,
+    magSize: 20, reserveMax: 100, reserveStart: 60, falloff: { start: 20, end: 50, min: 0.6 } },
+  tec9: { ...WEAPONS.pistol, ...SK, id: 'tec9', name: 'T-9 Kıvılcım', asset: 'tec9', kind: 'Makineli Tabanca',
+    rpm: 500, damage: 31, magSize: 24, reserveMax: 120, reserveStart: 72, mobility: 1.02,
+    spread: { ...WEAPONS.pistol.spread, hip: (WEAPONS.pistol.spread?.hip ?? 2) * 1.25 } },
+  mac10: { ...WEAPONS.mp7, id: 'mac10', name: 'M-10 Arı', asset: 'mac10', rpm: 1100, damage: 19, magSize: 30,
+    reserveMax: 240, reserveStart: 120, falloff: { start: 12, end: 32, min: 0.5 }, mobility: 1.1,
+    spread: { ...WEAPONS.mp7.spread, hip: 2.6 }, recoil: { ...WEAPONS.mp7.recoil, kick: 0.7 } },
+  mp9: { ...WEAPONS.mp7, id: 'mp9', name: 'MP-9 Sinek', asset: 'mp9', rpm: 1000, damage: 20, magSize: 30,
+    reserveMax: 240, reserveStart: 120 },
+  ump45: { ...WEAPONS.mp7, id: 'ump45', name: 'UM-45 Boz', asset: 'ump45', rpm: 650, damage: 28, magSize: 25,
+    reserveMax: 200, reserveStart: 125, falloff: { start: 18, end: 45, min: 0.6 }, mobility: 1.0,
+    recoil: { ...WEAPONS.mp7.recoil, kick: 0.8 } },
+  p90: { ...WEAPONS.mp7, id: 'p90', name: 'PD-90 Bora', asset: 'p90', kind: 'Kişisel Savunma Silahı', rpm: 900,
+    damage: 21, magSize: 50, reserveMax: 250, reserveStart: 150, reloadTactical: 2.0, reloadEmpty: 2.45 },
+  galil: { ...WEAPONS.ak47, id: 'galil', name: 'GL-35 Engerek', asset: 'galil', rpm: 660, damage: 30, magSize: 35,
+    reserveMax: 245, reserveStart: 140, recoil: { ...WEAPONS.ak47.recoil, kick: 1.0 } },
+  famas: { ...WEAPONS.k8, id: 'famas', name: 'FA-25 Boru', asset: 'famas', kind: 'Bullpup Taarruz Tüfeği', rpm: 900,
+    damage: 27, magSize: 25, reserveMax: 200, reserveStart: 125, mobility: 0.97 },
+  aug: { ...WEAPONS.k8, id: 'aug', name: 'ST-77 Doğan Gözü', asset: 'aug', kind: 'Dürbünlü Taarruz Tüfeği', rpm: 680,
+    damage: 31, ads: { ...WEAPONS.k8.ads, fovMult: 0.42, time: 0.28, moveMult: 0.62 } },
+  ssg08: { ...WEAPONS.awm, id: 'ssg08', name: 'SG-08 Serçe', asset: 'ssg08', kind: 'Hafif Keskin Nişancı', rpm: 56,
+    damage: 92, magSize: 10, reserveMax: 60, reserveStart: 30, mobility: 0.98,
+    falloff: { start: 90, end: 250, min: 0.85 }, ads: { ...WEAPONS.awm.ads, fovMult: 0.2, time: 0.26, moveMult: 0.6 } },
+  nova: { ...WEAPONS.ithaca37, id: 'nova', name: 'PM-870 Kaya', asset: 'nova', rpm: 68, pellets: 9, damage: 17,
+    magSize: 8, reserveMax: 48, reserveStart: 24, loadPort: [0, -0.015, -0.17] },
+  m249: { ...WEAPONS.lmg, ...SK, id: 'm249', name: 'MK-249 Boğa', asset: 'm249', rpm: 800, damage: 30, magSize: 100,
+    reserveMax: 300, reserveStart: 200 },
+  karambit: { ...WEAPONS.huntsman, id: 'karambit', name: 'Karambit', asset: 'karambit', damage: 115, rpm: 165,
+    range: 2.2, melee: { hitTime: 0.1, time: 0.38 }, mobility: 1.14 },
+});
+
 // Tuş sırası: 1-9 (poligonda hepsi, görevde ana + yan silah + 3'te bıçak)
 // Sketchfab silahları sonda: poligonda 1-9 tuşları eski dizilişte kalır, yenilere tekerlekle geçilir
 // Yeni silahlar hep sona eklenir: çevrim içi protokol silahı bu dizideki sırasıyla taşır
-export const WEAPON_ORDER = ['rifle', 'mar556', 'smg', 'shotgun', 'lmg', 'sniper', 'pistol', 'd50', 'rpg', 'k8', 'kr4', 'mk4', 'kt9', 'ak74', 'bren2', 'awm', 'minigun', 'pr10', 'knife', 'ak47', 'adar215', 'g95', 'mp7', 'stm556', 'm4super90', 'ar10t', 'ithaca37', 'uar10', 'huntsman'];
+export const WEAPON_ORDER = ['rifle', 'mar556', 'smg', 'shotgun', 'lmg', 'sniper', 'pistol', 'd50', 'rpg', 'k8', 'kr4', 'mk4', 'kt9', 'ak74', 'bren2', 'awm', 'minigun', 'pr10', 'knife', 'ak47', 'adar215', 'g95', 'mp7', 'stm556', 'm4super90', 'ar10t', 'ithaca37', 'uar10', 'huntsman',
+  'usps', 'glock18', 'p250', 'fiveseven', 'tec9', 'mac10', 'mp9', 'ump45', 'p90', 'galil', 'famas', 'aug', 'ssg08', 'nova', 'm249', 'karambit'];
 
 // Kavrayış (silahın yerel uzayı: +X sağ, +Y yukarı, −Z namlu). Elin yönü iki eksenden kurulur: index = işaret
 // parmağından serçeye dizilişin işaret ucu (kavranan parçanın ekseni: dikey kabzada yukarı, kundakta namluya doğru),
@@ -1300,6 +1346,22 @@ export const WEAPON_AIM = {
   ar10t:     { distance: 0.29,  fov: 40, left: [-0.028, -0.003, -0.3685],hold: 'under',   right: [0.025, -0.044, 0.027], sight: [0, 0.1443, -0.027], front: [0, 0.1208, -0.538] },
   ithaca37:  { distance: 0.44,  fov: 46, left: [-0.025, -0.016, -0.385],hold: 'under',    right: [0.025, -0.036, 0.03], trigger: 'stock', sight: [0, 0.0805, -0.095], front: [0, 0.078, -0.6384] },
   uar10:     { distance: 0.25,  fov: 40, left: [-0.027, 0.01, -0.37],  hold: 'under',    right: [0.024, -0.044, 0.026] },
+  usps:      { distance: 0.38, fov: 46, left: [-0.026, -0.055, 0.017], hold: 'cup', right: [0.023, -0.044, 0.025], sight: [0, 0.033, 0.071], front: [0, 0.033, -0.067] },
+  glock18:   { distance: 0.38, fov: 46, left: [-0.026, -0.055, 0.017], hold: 'cup', right: [0.023, -0.044, 0.025], sight: [0, 0.0318, 0.048], front: [0, 0.0318, -0.104] },
+  p250:      { distance: 0.38, fov: 46, left: [-0.026, -0.055, 0.017], hold: 'cup', right: [0.023, -0.044, 0.025], sight: [0, 0.0386, 0.041], front: [0, 0.0386, -0.114] },
+  fiveseven: { distance: 0.38, fov: 46, left: [-0.026, -0.055, 0.017], hold: 'cup', right: [0.023, -0.044, 0.025], sight: [0, 0.0388, 0.041], front: [0, 0.0388, -0.137] },
+  tec9:      { distance: 0.36, fov: 46, left: [-0.026, -0.055, 0.017], hold: 'cup', right: [0.023, -0.044, 0.025], sight: [0, 0.0486, 0.038], front: [0, 0.0486, -0.219] },
+  mac10:     { distance: 0.3, fov: 46, left: [-0.025, 0.005, -0.089], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.083, 0.096], front: [0, 0.083, -0.129] },
+  mp9:       { distance: 0.235, fov: 46, left: [-0.025, 0.015, -0.124], hold: 'vertical', right: [0.023, -0.044, 0.025], sight: [0, 0.1177, 0.056], front: [0, 0.1177, -0.134] },
+  ump45:     { distance: 0.235, fov: 44, left: [-0.025, 0.003, -0.226], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.0924, 0.046], front: [0, 0.0924, -0.289] },
+  p90:       { distance: 0.24, fov: 46, left: [-0.025, -0.035, -0.1], hold: 'vertical', right: [0.023, -0.044, 0.025], sight: [0, 0.107, -0.064] },
+  galil:     { distance: 0.245, fov: 40, left: [-0.025, -0.002, -0.34], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.1019, -0.009], front: [0, 0.1019, -0.479] },
+  famas:     { distance: 0.235, fov: 40, left: [-0.025, 0.01, -0.176], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.1221, 0.056], front: [0, 0.1221, -0.244] },
+  aug:       { distance: 0.2, fov: 40, left: [-0.025, -0.025, -0.234], hold: 'vertical', right: [0.023, -0.044, 0.025], sight: [0, 0.143, -0.024] },
+  ssg08:     { distance: 0.18, fov: 40, left: [-0.025, -0.025, -0.304], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.073, -0.024] },
+  nova:      { distance: 0.3, fov: 44, left: [-0.025, -0.045, -0.424], hold: 'under', right: [0.025, -0.032, 0.035], trigger: 'stock', sight: [0, 0.043, -0.164] },
+  m249:      { distance: 0.25, fov: 42, left: [-0.025, 0.04, -0.284], hold: 'under', right: [0.023, -0.044, 0.025], sight: [0, 0.1618, -0.174], front: [0, 0.1618, -0.584] },
+  karambit:  { distance: 0.3,  fov: 60 },
 };
 for (const [id, a] of Object.entries(WEAPON_AIM)) {
   const w = WEAPONS[id];

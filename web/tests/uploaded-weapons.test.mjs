@@ -14,7 +14,7 @@ test('yeni silahlar katalogda seçilebilir; ağdaki eski silah kimlikleri kaymaz
   assert.deepEqual(WEAPON_ORDER.slice(0, old.length), old);
   // Sonra eklenen bıçak (avcı bıçağı, 3 Aralık 2026) birincil silah değil; sırası korunur
   assert.deepEqual(WEAPON_ORDER.slice(old.length, old.length + added.length), added);
-  assert.deepEqual(WEAPON_ORDER.slice(old.length + added.length), ['huntsman']);
+  assert.equal(WEAPON_ORDER[old.length + added.length], 'huntsman');
   assert.equal(WEAPONS.huntsman.category, 'melee');
   for (const id of added) {
     const w = WEAPONS[id];

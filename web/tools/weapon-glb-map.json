@@ -509,7 +509,8 @@
     "points": "Oyun uzayında (metre, namlu -Z, üst +Y) köken değişmeden önceki konumlar; araç el (hand) noktasını kökene taşır",
     "textures.paint": "[x, y, genişlik, yükseklik, örnekX, örnekY]: özgün doku pikselleri; gerçek marka/seri no yazıları örnek noktanın rengiyle boyanır",
     "partBoxes": "Parça adı → [min, max] kutusu: merkezi kutuya düşen mesh o parçaya gider (kaynakta parçalar adlandırılmamışsa)",
-    "splitBoxes": "Parça adı → [min, max]: gövdede kalan mesh'lerin ağırlık merkezi kutuya düşen üçgenleri o parçaya taşınır (cam, nişangah gövdesiyle aynı mesh'teyse)"
+    "splitBoxes": "Parça adı → [min, max]: gövdede kalan mesh'lerin ağırlık merkezi kutuya düşen üçgenleri o parçaya taşınır (cam, nişangah gövdesiyle aynı mesh'teyse)",
+    "blackops": "BlackOps (kullanıcının Tactical Strike deposu) silahları: tools/import-blackops.mjs ile SourceAssets/Sketchfab/blackops_<id>/'ye alınır; eksen zaten -Z/+Y, metre; köken kabzadaki avuç (hand ile DŞ düzenine kaydırılır). 'plain' kaplama desenini düz boyaya çevirir."
   },
   "bazooka": {
     "source": "SourceAssets/Sketchfab/bazooka_melvinstubbe/original/bazooka_m20.glb",
@@ -1185,6 +1186,810 @@
         0,
         0
       ]
+    }
+  },
+  "usps": {
+    "source": "SourceAssets/Sketchfab/blackops_usps/original/usps.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.31,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.063,
+        -0.248
+      ],
+      "sight": [
+        0,
+        0.078,
+        0.045
+      ],
+      "front": [
+        0,
+        0.078,
+        -0.093
+      ],
+      "eject": [
+        0.015,
+        0.065,
+        -0.02
+      ]
+    },
+    "textures": {
+      "0": {
+        "plain": {
+          "minSat": 0.28,
+          "color": "#2c2e31",
+          "keep": 0.3
+        }
+      }
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "glock": {
+    "source": "SourceAssets/Sketchfab/blackops_glock/original/glock.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.187,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.058,
+        -0.143
+      ],
+      "sight": [
+        0,
+        0.0768,
+        0.022
+      ],
+      "front": [
+        0,
+        0.0768,
+        -0.13
+      ],
+      "eject": [
+        0.015,
+        0.065,
+        -0.03
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "p250": {
+    "source": "SourceAssets/Sketchfab/blackops_p250/original/p250.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.198,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.06,
+        -0.1548
+      ],
+      "sight": [
+        0,
+        0.0836,
+        0.015
+      ],
+      "front": [
+        0,
+        0.0836,
+        -0.14
+      ],
+      "eject": [
+        0.015,
+        0.068,
+        -0.04
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "fiveseven": {
+    "source": "SourceAssets/Sketchfab/blackops_fiveseven/original/fiveseven.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.208,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.061,
+        -0.17
+      ],
+      "sight": [
+        0,
+        0.0838,
+        0.015
+      ],
+      "front": [
+        0,
+        0.0838,
+        -0.163
+      ],
+      "eject": [
+        0.015,
+        0.068,
+        -0.05
+      ]
+    },
+    "textures": {
+      "2": {
+        "paint": [
+          [
+            424,
+            754,
+            126,
+            62,
+            410,
+            780
+          ],
+          [
+            364,
+            998,
+            102,
+            26,
+            360,
+            990
+          ],
+          [
+            127,
+            280,
+            22,
+            86,
+            118,
+            300
+          ],
+          [
+            17,
+            830,
+            16,
+            74,
+            40,
+            860
+          ]
+        ]
+      }
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "tec9": {
+    "source": "SourceAssets/Sketchfab/blackops_tec9/original/tec9.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.317,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.065,
+        -0.265
+      ],
+      "sight": [
+        0,
+        0.0936,
+        0.012
+      ],
+      "front": [
+        0,
+        0.0936,
+        -0.245
+      ],
+      "eject": [
+        0.02,
+        0.07,
+        -0.09
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "mac10": {
+    "source": "SourceAssets/Sketchfab/blackops_mac10/original/mac10.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.265,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.085,
+        -0.175
+      ],
+      "sight": [
+        0,
+        0.128,
+        0.07
+      ],
+      "front": [
+        0,
+        0.128,
+        -0.155
+      ],
+      "leftHand": [
+        0,
+        0.05,
+        -0.115
+      ],
+      "eject": [
+        0.025,
+        0.1,
+        -0.03
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "mp9": {
+    "source": "SourceAssets/Sketchfab/blackops_mp9/original/mp9.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.52,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.128,
+        -0.208
+      ],
+      "sight": [
+        0,
+        0.1627,
+        0.03
+      ],
+      "front": [
+        0,
+        0.1627,
+        -0.16
+      ],
+      "leftHand": [
+        0,
+        0.06,
+        -0.15
+      ],
+      "eject": [
+        0.02,
+        0.14,
+        -0.03
+      ]
+    },
+    "textures": {
+      "0": {
+        "paint": [
+          [
+            920,
+            474,
+            50,
+            92,
+            912,
+            468
+          ]
+        ]
+      }
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "ump45": {
+    "source": "SourceAssets/Sketchfab/blackops_ump45/original/ump45.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.69,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.076,
+        -0.396
+      ],
+      "sight": [
+        0,
+        0.1374,
+        0.02
+      ],
+      "front": [
+        0,
+        0.1374,
+        -0.315
+      ],
+      "leftHand": [
+        0,
+        0.048,
+        -0.252
+      ],
+      "eject": [
+        0.03,
+        0.1,
+        -0.1
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "p90": {
+    "source": "SourceAssets/Sketchfab/blackops_p90/original/p90.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.5,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.045,
+        -0.2
+      ],
+      "sight": [
+        0,
+        0.152,
+        -0.09
+      ],
+      "leftHand": [
+        0,
+        0.01,
+        -0.126
+      ],
+      "eject": [
+        0,
+        0.0,
+        0.05
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "galil": {
+    "source": "SourceAssets/Sketchfab/blackops_galil/original/galil.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.97,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.085,
+        -0.685
+      ],
+      "sight": [
+        0,
+        0.1469,
+        -0.035
+      ],
+      "front": [
+        0,
+        0.1469,
+        -0.505
+      ],
+      "leftHand": [
+        0,
+        0.043,
+        -0.323
+      ],
+      "eject": [
+        0.03,
+        0.09,
+        -0.1
+      ]
+    },
+    "textures": {
+      "1": {
+        "paint": [
+          [
+            30,
+            40,
+            42,
+            72,
+            52,
+            125
+          ],
+          [
+            38,
+            148,
+            32,
+            92,
+            52,
+            125
+          ],
+          [
+            54,
+            328,
+            26,
+            48,
+            52,
+            300
+          ],
+          [
+            46,
+            110,
+            28,
+            40,
+            40,
+            165
+          ]
+        ]
+      }
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "famas": {
+    "source": "SourceAssets/Sketchfab/blackops_famas/original/famas.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.757,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "splitBoxes": {
+      "mag": [
+        [
+          -0.04,
+          -0.105,
+          0.098
+        ],
+        [
+          0.04,
+          0.06,
+          0.182
+        ]
+      ]
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.081,
+        -0.416
+      ],
+      "sight": [
+        0,
+        0.1671,
+        0.03
+      ],
+      "front": [
+        0,
+        0.1671,
+        -0.27
+      ],
+      "leftHand": [
+        0,
+        0.055,
+        -0.202
+      ],
+      "eject": [
+        0.035,
+        0.08,
+        0.06
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "aug": {
+    "source": "SourceAssets/Sketchfab/blackops_aug/original/aug.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.79,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "splitBoxes": {
+      "mag": [
+        [
+          -0.045,
+          -0.105,
+          0.086
+        ],
+        [
+          0.045,
+          0.04,
+          0.182
+        ]
+      ]
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.104,
+        -0.424
+      ],
+      "sight": [
+        0,
+        0.188,
+        -0.05
+      ],
+      "leftHand": [
+        0,
+        0.02,
+        -0.26
+      ],
+      "eject": [
+        0.04,
+        0.1,
+        0.1
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "nova": {
+    "source": "SourceAssets/Sketchfab/blackops_nova/original/nova.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.98,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "exclude": "^SHELL$",
+    "parts": {
+      "pump": "^PUMP$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.062,
+        -0.753
+      ],
+      "sight": [
+        0,
+        0.088,
+        -0.19
+      ],
+      "leftHand": [
+        0,
+        0.0,
+        -0.45
+      ],
+      "eject": [
+        0.02,
+        0.06,
+        -0.15
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "ssg08": {
+    "source": "SourceAssets/Sketchfab/blackops_ssg08/original/ssg08.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 1.1,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.074,
+        -0.748
+      ],
+      "sight": [
+        0,
+        0.118,
+        -0.05
+      ],
+      "leftHand": [
+        0,
+        0.02,
+        -0.33
+      ],
+      "eject": [
+        0.03,
+        0.07,
+        -0.12
+      ]
+    },
+    "textures": {
+      "0": {
+        "plain": {
+          "minSat": 0.28,
+          "color": "#33362f",
+          "keep": 0.3
+        }
+      },
+      "1": {
+        "plain": {
+          "minSat": 0.28,
+          "color": "#33362f",
+          "keep": 0.3
+        }
+      }
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "m249": {
+    "source": "SourceAssets/Sketchfab/blackops_m249/original/m249.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 1.03,
+    "hand": [
+      0,
+      0.045,
+      -0.026
+    ],
+    "parts": {
+      "mag": "^MAG$"
+    },
+    "points": {
+      "muzzle": [
+        0,
+        0.145,
+        -0.728
+      ],
+      "sight": [
+        0,
+        0.2068,
+        -0.2
+      ],
+      "front": [
+        0,
+        0.2068,
+        -0.61
+      ],
+      "leftHand": [
+        0,
+        0.085,
+        -0.31
+      ],
+      "eject": [
+        0.04,
+        0.13,
+        -0.15
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    }
+  },
+  "karambit": {
+    "source": "SourceAssets/Sketchfab/blackops_karambit/original/karambit.glb",
+    "forward": "-z",
+    "up": "+y",
+    "scaleTo": 0.2,
+    "hand": [
+      0,
+      0.01,
+      -0.02
+    ],
+    "points": {
+      "tip": [
+        0,
+        -0.0175,
+        -0.166
+      ],
+      "guard": [
+        0,
+        0.0,
+        -0.06
+      ]
+    },
+    "orm": {
+      "roughMin": 0.42,
+      "metalMul": 0.65
+    },
+    "textures": {
+      "1": {
+        "plain": {
+          "minSat": 0.22,
+          "color": "#34373a",
+          "keep": 0.25
+        }
+      }
     }
   }
 }

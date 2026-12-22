@@ -223,7 +223,7 @@ export class Enemy {
     if (this.robot && info.source !== 'cheat') {
       const R = ROBOT;
       if (info.weapon === 'explosion' || info.weapon === 'rpg' || info.weapon === 'c4') amount *= R.explosiveMult;
-      else if (info.weapon === 'melee' || info.weapon === 'knife' || info.weapon === 'huntsman') amount *= R.meleeMult;
+      else if (info.weapon === 'melee' || WEAPONS[info.weapon]?.category === 'melee') amount *= R.meleeMult;
       else amount *= R.bulletBase + (1 - R.bulletBase) * penFor(info.weapon);
       if (info.zone === 'head') amount *= R.sensorMult;
       armorHit = true;
@@ -282,7 +282,7 @@ export class Enemy {
         dir: info.dir,
         zone: info.zone,
         damage: w ? w.damage * (w.pellets || 1) : undefined,
-        melee: info.weapon === 'melee' || info.weapon === 'knife' || info.weapon === 'huntsman',
+        melee: info.weapon === 'melee' || WEAPONS[info.weapon]?.category === 'melee',
       });
     }
     if (!this.dummy) g.onEnemyKilled(this, info);

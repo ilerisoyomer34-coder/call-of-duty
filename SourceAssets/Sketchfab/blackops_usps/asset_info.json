@@ -1,0 +1,38 @@
+{
+  "title": "USP-S 200IQ",
+  "author": "un1que (https://sketchfab.com/un1que)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/usp-s-200iq-17833ddf55ef42e9b7d0efe9f56a9314",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      -0.12,
+      -0.28,
+      0.05
+    ],
+    "IK_R": [
+      0,
+      -0.01,
+      0.005
+    ],
+    "MUZZLE": [
+      0,
+      0.0616,
+      -0.258
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0149,
+      -0.0416,
+      -0.248
+    ],
+    "max": [
+      0.0149,
+      0.0773,
+      0.062
+    ]
+  }
+}

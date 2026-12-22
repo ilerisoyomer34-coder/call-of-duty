@@ -1,0 +1,33 @@
+{
+  "title": "Remington 870 with Magpul furniture",
+  "author": "Medji (https://sketchfab.com/Medji)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/remington-870-with-magpul-furniture-07d1fce010ef4127931e8ddd516713f8",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.001,
+      -0.435
+    ],
+    "SHELL": [
+      0,
+      0.001,
+      -0.435
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0255,
+      -0.0977,
+      -0.753
+    ],
+    "max": [
+      0.0255,
+      0.1015,
+      0.227
+    ]
+  }
+}

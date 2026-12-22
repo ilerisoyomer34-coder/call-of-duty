@@ -1,0 +1,28 @@
+{
+  "title": "P90",
+  "author": "Rotuma (https://sketchfab.com/Rotuma)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/p90-82d8b9f1e02b48f9b012698dcfa3352b",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.005,
+      -0.126
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0342,
+      -0.0498,
+      -0.201
+    ],
+    "max": [
+      0.0342,
+      0.1622,
+      0.299
+    ]
+  }
+}

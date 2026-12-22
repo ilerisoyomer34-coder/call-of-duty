@@ -1,0 +1,28 @@
+{
+  "title": "IMI Galil weapon",
+  "author": "MilotoR1 (https://sketchfab.com/m1lotor)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/imi-galil-weapon-c04464da23af47458533a8a8c74f4b4b",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.043,
+      -0.323
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0313,
+      -0.1228,
+      -0.685
+    ],
+    "max": [
+      0.0313,
+      0.1467,
+      0.285
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "title": "M249 Machine Gun",
+  "author": "Kendrick Russell (https://sketchfab.com/Buce)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/m249-machine-gun-bf0105376a2d4c37926f3ce95316460d",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.085,
+      -0.31
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0575,
+      -0.0666,
+      -0.728
+    ],
+    "max": [
+      0.0578,
+      0.222,
+      0.302
+    ]
+  }
+}

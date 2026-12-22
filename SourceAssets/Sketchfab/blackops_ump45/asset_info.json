@@ -1,0 +1,28 @@
+{
+  "title": "UMP_45mm",
+  "author": "TORI106 (https://sketchfab.com/TORI106)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/ump-45mm-9f1c89e7d4764ff4bceffb6c67839c7a",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      0.048,
+      -0.252
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0328,
+      -0.1639,
+      -0.396
+    ],
+    "max": [
+      0.0328,
+      0.1458,
+      0.294
+    ]
+  }
+}

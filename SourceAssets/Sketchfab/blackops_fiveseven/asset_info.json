@@ -1,0 +1,28 @@
+{
+  "title": "FN Five-seveN",
+  "author": "simon_fischer (https://sketchfab.com/simon_fischer)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/fn-five-seven-4583bf36ff2644e2800b6719fac274dc",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      -0.12,
+      -0.28,
+      0.05
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0191,
+      -0.0602,
+      -0.1698
+    ],
+    "max": [
+      0.0191,
+      0.0828,
+      0.0382
+    ]
+  }
+}

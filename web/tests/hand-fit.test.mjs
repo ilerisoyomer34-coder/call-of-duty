@@ -7,8 +7,8 @@ import HAND_FIT from '../src/data/handFit.json' with { type: 'json' };
 import { fitAll } from '../tools/handFitLib.mjs';
 
 // Ölçülemeyip ipucuyla kalanlar: AWM'nin kabzası dipçiğe karışık (başparmak delikli), MP7'nin kabzası şarjörle
-// bir (kabzadan derin), minigunun arka tutamağı ince tüp. MG4'ün yeni modelinde (kullanıcının MG43'ü) kabza ayrı
-const HINTED = new Set(['awm/right', 'minigun/right', 'mp7/right']);
+// bir (kabzadan derin), P90'ın iki tutamağı da başparmak delikli çerçeve, minigunun arka tutamağı ince tüp. MG4'ün yeni modelinde (kullanıcının MG43'ü) kabza ayrı
+const HINTED = new Set(['awm/right', 'minigun/right', 'mp7/right', 'p90/left', 'p90/right']);
 
 const fit = await fitAll();
 

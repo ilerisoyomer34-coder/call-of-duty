@@ -1,0 +1,38 @@
+{
+  "title": "MP9",
+  "author": "altncaglar (https://sketchfab.com/altncaglar)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://sketchfab.com/3d-models/mp9-9e6fa52550f84b2096905a7bde56d63a",
+  "via": "BlackOps (Tactical Strike) deposu, assets/models/2k",
+  "changes": "BlackOps’ta: fazlalık parçalar silindi, ölçek ve eksen düzeltildi, şarjör ayrıldı, dokular WebP. Burada: animasyonlar ve yardımcı düğümler atıldı.",
+  "points": {
+    "IK_L": [
+      0,
+      -0.028,
+      -0.0936
+    ],
+    "IK_R": [
+      0,
+      -0.01,
+      0.005
+    ],
+    "MUZZLE": [
+      0,
+      0.1272,
+      -0.218
+    ]
+  },
+  "bounds": {
+    "min": [
+      -0.0238,
+      -0.0792,
+      -0.208
+    ],
+    "max": [
+      0.0238,
+      0.1682,
+      0.312
+    ]
+  }
+}
