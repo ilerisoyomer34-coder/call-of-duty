@@ -127,6 +127,31 @@ export function assignSides(rules, ids, teams = 'together') {
   return out;
 }
 
+// Oda bilgisi (ana iş parçacığına giden: lobi ve maç kartı bunu gösterir)
+export function roomInfo(room) {
+  return { code: room.code, kind: room.kind, mode: room.mode, mapId: room.mapId };
+}
+
+// Maçı kur ve odadakilere yer ayır (oda sahibinin "Maçı başlat"ı). together'da hepsi aynı grupta (group), versus'ta
+// herkes kendi grubunda → roomInfo
+export function startRoom(rooms, { kind, mode, level = null, ids, teams, group }) {
+  const room = rooms.create(kind, mode, null, kind === 'campaign' ? level : null);
+  for (const { id, side } of assignSides(room.sim.rules, ids, teams)) room.reserve([id], teams === 'together' ? group : id, side);
+  return roomInfo(room);
+}
+
+// Maç sürerken gelen: yer varsa ayrılır (birlikte oynanıyorsa oda sahibinin tarafına) → ayrıldı mı
+export function reserveLate(room, { id, group, hostId, together }) {
+  if (!room || !room.joinable) return false;
+  let side = room.sideFor(1);
+  if (side === -1) return false;
+  const hostSlot = hostId !== undefined ? room.slotOf.get(hostId) : undefined;
+  const hostSide = hostSlot !== undefined ? room.sim.players[hostSlot]?.side : undefined;
+  if (together && hostSide !== undefined && room.freeFor(hostSide) > 0) side = hostSide;
+  room.reserve([id], group, side);
+  return true;
+}
+
 export class HostGateway {
   /** @param {{ rooms: HostRooms, buildHash?: string, log? }} o */
   constructor({ rooms, buildHash = '', log = () => {} }) {

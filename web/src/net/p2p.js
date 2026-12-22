@@ -18,11 +18,17 @@ import { validateName, displayName } from '../../shared/names.js';
 import { COOP_LEVELS } from '../../shared/sim/coop.js';
 import { modeRules, isCampaign, humanCap } from '../../server/game/modes.js';
 import { saveSettings } from '../settings.js';
-import { HostRooms, HostGateway, assignSides } from './p2pHost.js';
+import { createHost } from './hostBackend.js';
 import MODES from '../data/modes.json' with { type: 'json' };
 
 /* global __BUILD_HASH__ */
 const BUILD_HASH = typeof __BUILD_HASH__ === 'string' ? __BUILD_HASH__ : '';
+
+// Maç arka ucundaki çağrının sonucu işçide Promise, ana iş parçacığında hemen: ikisini aynı yoldan sürdür
+function after(r, fn) {
+  if (typeof r?.then === 'function') r.then(fn);
+  else fn(r);
+}
 
 const ID_RE = /^[a-z0-9]{8,32}$/;
 const TAG_RE = /^\d{4}$/;
@@ -214,8 +220,9 @@ export class P2PRooms {
     this.peer = null;
     this.members = []; // { id, name, tag, host, peer?, dc?, games? }
     this.match = null; // süren maç { room, kind, mode, map } (oda sahibinin son odası)
-    this.rooms = null;
-    this.gateway = null;
+    this.host = null; // maçın arka ucu (hostBackend.js: işçide ya da ana iş parçacığında)
+    this.hostWait = null; // işçi kurulurken Promise
+    this.hostGen = 0; // her sıfırlamada artar: geç kurulan arka uç atılır
     this.hostDc = null; // katılanın oda sahibine lobi bağlantısı
     this.pendingJoin = ''; // davet bağlantısındaki kod (ad girilince katılınır)
     this.ops = 0; // her açma/katılma/ayrılma yeni işlem: eski işlemin geç gelen sonucu yok sayılır
@@ -363,24 +370,56 @@ export class P2PRooms {
   }
 
   // --- Oda sahibi ---
+  // Oda sahibinin odaları (testler ve konsol: yalnız maç ana iş parçacığındaysa; işçideyse null)
+  get rooms() {
+    return this.host?.rooms ?? null;
+  }
+
+  // Maçın arka ucunu kur (bir kez): işçi kurulabiliyorsa maç orada döner (hostBackend.js)
   ensureHost() {
-    if (this.rooms) return;
-    this.rooms = new HostRooms({
+    if (this.host || this.hostWait) return;
+    const gen = this.hostGen;
+    const made = createHost({
       log: this.log,
       overrides: this.overrides,
-      onCreate: (room) => {
+      buildHash: BUILD_HASH,
+      onRoom: (room) => {
         this.match = { room: room.code, kind: room.kind, mode: room.mode, map: room.mapId };
         this.broadcast();
       },
-      onClose: (room) => {
-        if (this.match?.room === room.code) {
+      onRoomClosed: (code) => {
+        if (this.match?.room === code) {
           this.match = null;
           this.broadcast();
         }
       },
     });
-    this.gateway = new HostGateway({ rooms: this.rooms, buildHash: BUILD_HASH, log: this.log });
+    if (typeof made?.then !== 'function') {
+      this.host = made;
+      return;
+    }
+    this.hostWait = made.then((h) => {
+      // Kurulurken odadan çıkıldıysa (sıfırlama) bu arka uç kullanılmaz
+      if (gen !== this.hostGen) {
+        h.dispose('closed');
+        return null;
+      }
+      this.hostWait = null;
+      this.host = h;
+      return h;
+    });
   }
+
+  // Arka uç hazırsa hemen, işçi kuruluyorsa kurulunca (bu sıfırlanmadıysa) fn(host)
+  withHost(fn) {
+    this.ensureHost();
+    if (this.host) return fn(this.host);
+    const gen = this.hostGen;
+    this.hostWait?.then((h) => {
+      if (h && gen === this.hostGen) fn(h);
+    });
+  }
+
 
   // Oda kur: 6 haneli kod alınır (alınmışsa yenisi), arkadaşlar bu kodla katılır → { ok, code } | { error }
   async openRoom() {
@@ -524,7 +563,8 @@ export class P2PRooms {
           }
         },
       };
-      const h = this.gateway.attach(t, { id: member.id, name: member.name, tag: member.tag });
+      if (!this.host) return t.close();
+      const h = this.host.attach(t, { id: member.id, name: member.name, tag: member.tag });
       dc.on('data', (d) => {
         const b = toBytes(d);
         if (b) {
@@ -630,15 +670,20 @@ export class P2PRooms {
     const me = this.identity();
     if (!me) return { error: 'noname' };
     if (!this.role) this.members = [{ ...me, host: true }];
-    this.ensureHost();
-    // Önceki maç sürüyorsa kapanır (herkes yenisine geçer)
-    if (this.match) this.rooms.get(this.match.room)?.close('replaced');
     const kind = mode === 'sandbox' ? 'sandbox' : isCampaign(mode) ? 'campaign' : 'match';
-    const room = this.rooms.create(kind, mode, null, kind === 'campaign' ? this.level : null);
-    const rules = room.sim.rules;
-    for (const { id, side } of assignSides(rules, this.members.map((m) => m.id), this.teams)) room.reserve([id], this.teams === 'together' ? this.code || 'oda' : id, side);
-    for (const m of this.members) if (!m.host) this.sendStart(m);
-    this.game.joinMatch?.({ ...this.match, p2p: true });
+    const prev = this.match?.room;
+    const o = { kind, mode, level: kind === 'campaign' ? this.level : null, ids: this.members.map((m) => m.id), teams: this.teams, group: this.code || 'oda' };
+    const gen = this.hostGen;
+    this.withHost((h) => {
+      // Önceki maç sürüyorsa kapanır (herkes yenisine geçer)
+      if (prev) h.close(prev, 'replaced');
+      after(h.start(o), (info) => {
+        if (!info || gen !== this.hostGen) return;
+        // Oda açılırken gelen (yer ayrılmamış) yeni katılan maç sürerken gelen gibi yerleştirilir
+        for (const m of this.members) if (!m.host) (o.ids.includes(m.id) ? this.sendStart(m) : this.sendStartTo(m));
+        this.game.joinMatch?.({ ...this.match, p2p: true });
+      });
+    });
     return { ok: true };
   }
 
@@ -652,17 +697,14 @@ export class P2PRooms {
 
   // Maç sürerken gelen: yer varsa ayrılır ve maça çağrılır
   sendStartTo(m) {
-    const room = this.match && this.rooms?.get(this.match.room);
-    if (!room || !room.joinable) return;
-    let side = room.sideFor(1);
-    if (side === -1) return;
-    // Birlikte oynanıyorsa oda sahibinin tarafı (yeri varsa)
+    if (!this.match || !this.host) return;
     const host = this.members.find((x) => x.host);
-    const hostSlot = host ? room.slotOf.get(host.id) : undefined;
-    const hostSide = hostSlot !== undefined ? room.sim.players[hostSlot]?.side : undefined;
-    if (this.teams === 'together' && hostSide !== undefined && room.freeFor(hostSide) > 0) side = hostSide;
-    room.reserve([m.id], this.teams === 'together' ? this.code : m.id, side);
-    this.sendStart(m);
+    // Birlikte oynanıyorsa oda sahibinin tarafı (yeri varsa): p2pHost.js → reserveLate
+    const together = this.teams === 'together';
+    const o = { code: this.match.room, id: m.id, group: together ? this.code : m.id, hostId: host?.id, together };
+    after(this.host.late(o), (ok) => {
+      if (ok && this.members.includes(m)) this.sendStart(m);
+    });
   }
 
   // --- Katılan ---
@@ -775,8 +817,8 @@ export class P2PRooms {
       return new PeerTransport(dc);
     }
     const me = this.identity();
-    if (!this.gateway || !me) return null;
-    return new LocalTransport(this.gateway.local(me));
+    if (!this.host || !me) return null;
+    return new LocalTransport(this.host.local(me));
   }
 
   // --- Ayrılma ---
@@ -806,9 +848,10 @@ export class P2PRooms {
     const peer = this.peer;
     const host = this.role === 'host';
     this.peer = null;
-    if (host) this.rooms?.closeAll('closed');
-    this.rooms = null;
-    this.gateway = null;
+    if (host) this.host?.dispose('closed');
+    this.host = null;
+    this.hostWait = null;
+    this.hostGen++;
     this.match = null;
     this.role = null;
     this.code = '';

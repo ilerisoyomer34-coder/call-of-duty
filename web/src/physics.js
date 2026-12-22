@@ -109,6 +109,44 @@ export class PhysicsSystem {
       }
     } else this.world.createCollider(R.ColliderDesc.cuboid(G.halfSize, G.depth / 2, G.halfSize).setTranslation(0, -G.depth / 2, 0).setFriction(0.9).setCollisionGroups(WORLD_GROUPS));
     for (const c of cw.colliders) this.addStatic(c);
+    this.warmUp(cw);
+  }
+
+  // Yükleme ekranında ısınma: geniş faz yapısı ilk adımda kurulur, kapsül/küre–kutu temasının, sürekli çarpışmanın
+  // (CCD) ve eklem çözücüsünün yapıları da ilk kullanımda ayrılır. Binlerce statik kutulu haritada (Belediye) ilk
+  // ölen askerin karesinde adım 100 ms'yi aşıyor, ısınmadan sonra bile ilk ragdoll adımı 20 ms sürüyordu.
+  // Bir statik kutunun üstüne iki parçalı eklemli küçük bir zincir ve bir kutu bırakılır, birkaç adım atılıp silinir
+  warmUp(cw) {
+    const R = this.R;
+    const w = this.world;
+    const c = cw.colliders.find((k) => k.max.y - k.min.y > 0.2) || null;
+    const x = c ? (c.min.x + c.max.x) / 2 : 0;
+    const z = c ? (c.min.z + c.max.z) / 2 : 0;
+    const y = (c ? c.max.y : 0) + 0.4;
+    const RG = P.ragdoll;
+    const made = [];
+    const body = (dx, dy) => {
+      const k = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x + dx, y + dy, z).setLinvel(0.5, -2, 0).setCcdEnabled(true).setCanSleep(true));
+      made.push(k);
+      return k;
+    };
+    const zero = { x: 0, y: 0, z: 0 };
+    // İki ragdoll kadar gövde: motorun bellek havuzları da önceden büyür (ikinci ölümde de adım uzamasın)
+    for (let i = 0; i < P.warmBodies / 2; i++) {
+      const dx = (i % 4) * 0.3;
+      const a = body(dx, 0);
+      const b = body(dx, 0.5);
+      w.createCollider(R.ColliderDesc.capsule(0.15, 0.1).setDensity(RG.density).setCollisionGroups(RAGDOLL_GROUPS), a);
+      w.createCollider(R.ColliderDesc.ball(0.1).setDensity(RG.density).setCollisionGroups(RAGDOLL_GROUPS), b);
+      const j = w.createImpulseJoint(i % 2 ? R.JointData.spherical({ x: 0, y: 0.5, z: 0 }, zero) : R.JointData.revolute({ x: 0, y: 0.5, z: 0 }, zero, { x: 1, y: 0, z: 0 }), a, b, true);
+      if (!(i % 2)) j.setLimits(-0.5, 0.5);
+      j.setContactsEnabled(false);
+    }
+    const d = body(0.4, 0.2);
+    w.createCollider(R.ColliderDesc.cuboid(0.05, 0.05, 0.05).setCollisionGroups(SMALL_GROUPS), d);
+    for (let i = 0; i < P.warmSteps; i++) w.step();
+    for (const k of made) w.removeRigidBody(k);
+    w.step();
   }
 
   // Ayarlar → Fizik efektleri. Kapanınca dünya atılır (ragdoll'lar o anki pozda donar), açılınca harita yeniden kurulur

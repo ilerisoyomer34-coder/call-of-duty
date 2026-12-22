@@ -133,6 +133,7 @@ class Studio {
 
 let studio; // undefined: kurulmadı · null: kurulamadı
 function getStudio() {
+  cancelRelease();
   if (studio !== undefined) return studio;
   try {
     studio = new Studio();
@@ -146,13 +147,33 @@ function getStudio() {
 // Stüdyo bağlamını bırak (görev başlarken): bütün silahların dokuları bu ikinci WebGL bağlamında da yüklüydü ve
 // görev boyunca ana bağlamla birlikte belleği dolduruyordu (telefonda yeni dokular yüklenemeyip yüzeyler kararabilir).
 // Gerekince yeniden kurulur; simgeler önbellekte (data: adresi) kalır
+let releaseTimer = 0;
 export function releaseStudio() {
+  cancelRelease();
   if (!studio) return;
   studio.slot.clear();
   studio.scene.environment?.dispose();
   studio.r.dispose();
   studio.r.forceContextLoss();
   studio = undefined;
+}
+
+// Boşta bırak: bağlamı kapatmak ~50 ms sürüyor; maç öncesi panel ısınma bitip çatışma başlarken kapanınca o karede
+// oyun takılıyordu. Tarayıcı boş zaman bulunca (en geç V.releaseIdleMs sonra) bırakılır
+export function releaseStudioIdle() {
+  if (!studio || releaseTimer) return;
+  const run = () => {
+    releaseTimer = 0;
+    releaseStudio();
+  };
+  releaseTimer = typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: V.releaseIdleMs }) : setTimeout(run, V.releaseIdleMs);
+}
+
+function cancelRelease() {
+  if (!releaseTimer) return;
+  if (typeof cancelIdleCallback === 'function') cancelIdleCallback(releaseTimer);
+  clearTimeout(releaseTimer);
+  releaseTimer = 0;
 }
 
 // Modelin kendisi: GLB silah (yüklenemezse oyundaki gibi prosedürel yedek) ya da prosedürel model

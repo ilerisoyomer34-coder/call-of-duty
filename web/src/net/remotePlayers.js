@@ -50,9 +50,7 @@ class Remote {
     this.dispose();
     this.friendly = friendly;
     this.opId = opId;
-    const op = operatorById(opId);
-    this.model = op ? createSoldier(friendly ? 'ally' : 'rifleman', friendly ? ALLY.colors : ENEMY_TYPES.rifleman.colors, op.model)
-      : friendly ? createSoldier('ally', ALLY.colors) : createSoldier('rifleman', ENEMY_TYPES.rifleman.colors);
+    this.model = createSoldier(...remoteLook(friendly, opId));
     this.game.scene.add(this.model.root);
     this.model.root.visible = false;
   }
@@ -119,6 +117,12 @@ class Remote {
   }
 }
 
+// Uzak oyuncunun görünümü → createSoldier(tür, renkler, model). Isınma karesi de aynı listeyi kurar (main.warmOnline)
+export function remoteLook(friendly, opId = '') {
+  const op = operatorById(opId);
+  return [friendly ? 'ally' : 'rifleman', friendly ? ALLY.colors : ENEMY_TYPES.rifleman.colors, op ? op.model : null];
+}
+
 export class RemotePlayers {
   constructor(game) {
     this.game = game;
@@ -166,6 +170,22 @@ export class RemotePlayers {
       r.info = p;
       r.ensureModel(this.isFriendly(p.slot), p.op || '');
     }
+  }
+
+  // Maçta görülecek görünümler (tekrarsız): botların iki tarafı ve listedeki her oyuncunun operatörü. Bunların
+  // gölgelendiricileri, dokuları ve sade (uzak) ağları yükleme ekranında GPU'ya çıkar; çıkmazsa rakip ilk
+  // göründüğü karede 19 doku + 4 gölgelendirici yükleniyor, kare 250 ms donuyordu
+  // players: ağdan gelen liste (modeller sahne hazır olunca kurulur, yüklenirken burada henüz yok)
+  warmLooks(players, mySlot) {
+    const out = new Map();
+    const add = (friendly, op) => {
+      const look = remoteLook(friendly, op);
+      out.set(look.join('|'), look);
+    };
+    for (const f of [true, false]) add(f, '');
+    const mySide = players.find((p) => p.slot === mySlot)?.side ?? SIDE.NONE;
+    for (const p of players) if (p.slot !== mySlot) add(mySide !== SIDE.NONE && p.side === mySide, p.op || '');
+    return [...out.values()];
   }
 
   onSnapshot(s) {

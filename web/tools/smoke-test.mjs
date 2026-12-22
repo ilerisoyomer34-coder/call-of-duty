@@ -4031,6 +4031,25 @@ console.log('Telefon görünümü');
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 30000 });
   await sleep(1200);
   check(await page.isVisible('#tbFire'), 'Dokunmatik kontroller görünüyor');
+  // Grafik belleği doldu (gpuGuard.js): siyah ekran yerine bilgi perdesi, doku kademesi iner, bağlam dönünce
+  // gölgelendiriciler yeniden derlenir ve perde kalkar (yeniden açılış zamanlayıcısı iptal)
+  const gpu0 = await page.evaluate(() => ({ safe: window.__game.settings.gpuSafe | 0, cap: window.__game.textureCap() }));
+  await page.evaluate(() => window.__game.renderer.forceContextLoss());
+  await page.waitForFunction(() => !document.getElementById('gpuLost').hidden, null, { timeout: 10000 }).catch(() => {});
+  const gpu1 = await page.evaluate(() => ({ shown: !document.getElementById('gpuLost').hidden, text: document.getElementById('gpuLostText').textContent, safe: window.__game.settings.gpuSafe, cap: window.__game.textureCap(), lost: window.__game.gpu.lost }));
+  await page.evaluate(() => window.__game.renderer.forceContextRestore());
+  await page.waitForFunction(() => document.getElementById('gpuLost').hidden && !window.__game.gpu.lost, null, { timeout: 60000, polling: 100 }).catch(() => {});
+  await sleep(600);
+  const gpu2 = await page.evaluate(() => ({ hidden: document.getElementById('gpuLost').hidden, lost: window.__game.gpu.lost, calls: window.__game.renderer.info.render.calls, ctx: !window.__game.renderer.getContext().isContextLost() }));
+  check(gpu1.shown && gpu1.lost && gpu1.safe === gpu0.safe + 1 && gpu1.cap > 0 && (gpu0.cap === 0 || gpu1.cap <= gpu0.cap) && gpu2.hidden && !gpu2.lost && gpu2.ctx && gpu2.calls > 0,
+    `Görüntü kararınca bilgi perdesi ("${gpu1.text.slice(0, 40)}…"), doku sınırı ${gpu0.cap || 'yok'} → ${gpu1.cap} px, bağlam dönünce perde kalktı, ${gpu2.calls} çizim`);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.settings.gpuSafe = 0;
+    g.applySettings();
+    // Bağlam düşünce görev duraklar (oyuncu körken ölmesin): sonraki denetimler oyun sürerken
+    if (g.state === 'paused') g.resume();
+  });
   // Dünya ölçekli hedefe, eller ve silah tuvale tam cihaz çözünürlüğünde çizilir
   const pr = await page.evaluate(() => ({ canvas: window.__game.renderer.getPixelRatio(), world: window.__game.worldPR, rt: !!window.__game.worldRT, q: window.__game.renderQuality }));
   check(pr.canvas === 2 && pr.world < pr.canvas && pr.rt, `Telefonda eller/silah tam çözünürlükte (${pr.canvas}×), dünya ölçekli (${pr.world.toFixed(2)}×, ${pr.q})`);
@@ -5408,6 +5427,9 @@ if (run('p2p')) {
   const rooms = await Promise.all([A, B].map((pg) => pg.evaluate(() => ({ room: window.__game.net.welcome.room, mode: window.__game.net.welcome.mode, p2p: !!window.__game.net.match.p2p, n: window.__game.net.roster.length, names: window.__game.net.roster.map((p) => p.name) }))));
   check(rooms[0].room === rooms[1].room && rooms.every((r) => r.p2p && r.mode === 'sandbox' && r.n === 2 && r.names.includes('Ayla') && r.names.includes('Barış')),
     `Deneme odası ${rooms[0].room} oda sahibinde: ${rooms[1].names.join(' + ')}`);
+  // Maç oda sahibinin Web Worker'ında döner (hostBackend.js): ana iş parçacığında oda yok
+  const hostKind = await A.evaluate(() => ({ kind: window.__game.p2p.host?.kind, rooms: window.__game.p2p.rooms }));
+  check(hostKind.kind === 'worker' && hostKind.rooms === null, `Maç oda sahibinin ayrı iş parçacığında (${hostKind.kind})`);
   // A yürür; B'nin ekranında A'nın modeli aynı yere gelir (anlık görüntüler veri kanalından)
   const aStart = await A.evaluate(() => window.__game.player.pos.toArray());
   await A.keyboard.down('KeyW');

@@ -120,6 +120,7 @@ export class GameClient {
     this.next = null; // oylamanın sonucu: { room, map, mode }
     this.slot = -1;
     this.roster = [];
+    this.rosterWait = null;
     this.hist = [];
     for (let i = 0; i < HIST; i++) this.hist.push({ seq: -1, buttons: 0, moveX: 0, moveY: 0, yaw: 0, pitch: 0, slot: 0, fireMode: 0, viewTick: 0, shots: [], st: stateRec() });
     this.seq = 0;
@@ -238,6 +239,22 @@ export class GameClient {
     this.transport?.setNetsim(this.netsim);
   }
 
+  // Yükleme ekranı oyuncu listesini en çok ms bekler (ısınma karesi rakiplerin görünümlerini ondan kurar)
+  rosterArrived(ms) {
+    if (this.roster.length || this.state === 'closed') return Promise.resolve();
+    return new Promise((res) => {
+      const t = setTimeout(done, ms);
+      function done() {
+        clearTimeout(t);
+        res();
+      }
+      this.rosterWait = () => {
+        this.rosterWait = null;
+        done();
+      };
+    });
+  }
+
   // Harita yüklendi: sunucu oyuncuyu doğurabilir
   ready() {
     this.state = 'playing';
@@ -300,6 +317,7 @@ export class GameClient {
         break;
       case MSG.S_ROSTER:
         this.roster = m.players;
+        this.rosterWait?.();
         // Modeller sahne kurulunca (ready) eklenir: yükleme sırasında eski sahneye düşmesin
         if (this.sceneReady) this.remotes.setRoster(m.players, this.slot);
         this.game.events.emit(EV.NET_ROSTER, m.players);

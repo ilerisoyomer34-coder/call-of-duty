@@ -106,6 +106,49 @@ export async function loadRapier(simd) {
   };
 }
 
+// Sunucusuz odanın maç işçisi (src/net/hostWorker.js → src/net/hostBackend.js): oda sahibinin tarayıcısında maç ayrı
+// iş parçacığında döner. Tek paket (iife, three içinde: işçide küresel değişken yok); bağımsız sürümde kaynağı
+// sayfaya gömülür, diğerlerinde sayfanın yanında dosya (PWA'da ilk kullanımda iner) ve metin olarak okunup Blob'dan
+// kurulur (güvenlik politikası worker-src blob:)
+const HOST_WORKER_FILE = 'vendor/host-worker.js';
+let hostWorkerCode = null;
+async function hostWorkerSource() {
+  if (hostWorkerCode) return hostWorkerCode;
+  const r = await build({
+    entryPoints: [join(root, 'src/net/hostWorker.js')],
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    target: 'es2020',
+    write: false,
+    legalComments: 'none',
+    banner: { js: COPYRIGHT_BANNER },
+    define: { __BUILD_HASH__: JSON.stringify(BUILD_HASH), __STORE__: 'false' },
+  });
+  hostWorkerCode = r.outputFiles[0].text;
+  return hostWorkerCode;
+}
+
+function hostWorkerPlugin(kind) {
+  return {
+    name: 'host-worker',
+    setup(b) {
+      b.onResolve({ filter: /^virtual:host-worker$/ }, () => ({ path: 'host-worker', namespace: 'host-worker' }));
+      b.onLoad({ filter: /.*/, namespace: 'host-worker' }, async () => ({
+        contents:
+          kind === 'standalone'
+            ? `const CODE = ${JSON.stringify(await hostWorkerSource())};\nexport const workerSource = async () => CODE;`
+            : `export async function workerSource() {
+  const r = await fetch(new URL(${JSON.stringify(HOST_WORKER_FILE)}, document.baseURI).href);
+  if (!r.ok) throw new Error('host-worker: HTTP ' + r.status);
+  return r.text();
+}`,
+        loader: 'js',
+      }));
+    },
+  };
+}
+
 // 'three' içe aktarımlarını, yükleyicinin küresel değişkene koyduğu modüle bağlar
 async function threeGlobalPlugin() {
   const names = Object.keys(await import(pathToFileURL(join(root, 'node_modules/three/build/three.module.js')).href));
@@ -153,7 +196,7 @@ export function withCsp(html) {
 // olduğu gibi; 'app' mağaza sürümü bayrağıyla)
 async function bundle(kind) {
   const artifact = kind === 'artifact';
-  const plugins = [kind === 'standalone' ? assetsPlugin('embed') : assetsPlugin('url', artifact ? publishedPath : (p) => p), rapierPlugin(kind)];
+  const plugins = [kind === 'standalone' ? assetsPlugin('embed') : assetsPlugin('url', artifact ? publishedPath : (p) => p), rapierPlugin(kind), hostWorkerPlugin(kind)];
   if (artifact) plugins.push(await threeGlobalPlugin());
   const r = await build({
     entryPoints: [join(root, 'src/main.js')],
@@ -224,6 +267,9 @@ for (const p of listAssets()) {
     publishFiles[pub] = `web/dist/artifact-assets/${pub}`;
   }
 }
+mkdirSync(join(root, 'dist/artifact-assets/vendor'), { recursive: true });
+writeFileSync(join(root, 'dist/artifact-assets', HOST_WORKER_FILE), await hostWorkerSource());
+publishFiles[HOST_WORKER_FILE] = `web/dist/artifact-assets/${HOST_WORKER_FILE}`;
 writeFileSync(join(root, 'dist/artifact-files.json'), JSON.stringify(publishFiles, null, 2) + '\n');
 
 // PWA: dist/pwa/ her derlemede sıfırdan kurulur (silinen model eski kopyasıyla kalmasın)
@@ -258,6 +304,7 @@ mkdirSync(join(pwaDir, 'vendor'), { recursive: true });
 copyFileSync(RAPIER_SRC, join(pwaDir, RAPIER_FILE));
 copyFileSync(RAPIER_SIMD_SRC, join(pwaDir, RAPIER_SIMD_FILE));
 copyFileSync(RAPIER_LICENSE, join(pwaDir, 'vendor/rapier-LICENSE.txt'));
+writeFileSync(join(pwaDir, HOST_WORKER_FILE), await hostWorkerSource());
 mkdirSync(join(pwaDir, 'icons'), { recursive: true });
 for (const f of PWA.icons) copyFileSync(join(root, 'src/pwa/icons', f), join(pwaDir, 'icons', f));
 // start_url/scope/id göreli: site hangi alt yolda yayımlanırsa (ör. /call-of-duty/web/dist/pwa/) orası olur
@@ -288,8 +335,9 @@ writeFileSync(join(pwaDir, 'manifest.webmanifest'), JSON.stringify(manifest, nul
 // Düz (SIMD'siz) fizik derlemesi yalnız SIMD'siz tarayıcıda iner: kurulumda değil ilk kullanımda önbelleğe
 // Telsiz sesleri (assets/voice) de kurulumda inmez: ilk okunuşta önbelleğe
 // Eğitim Merkezi eşyaları (assets/props/tr*.glb) yalnız poligonda iner: kurulum boyutunu ~8,5 MB büyütmesin
-const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey|tr[A-Z]\w*)\.glb|vendor\/rapier\.js|assets\/voice\/.*\.ogg)$/;
-const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_SIMD_FILE, RAPIER_FILE, ...listAssets()];
+// Maç işçisi yalnız oda kurana gerekir (ilk oda kurulunca); inmemişse maç ana iş parçacığında döner
+const LAZY_ASSET = /^(assets\/props\/(hornet|boelcke|yukikaze|z57|b25|kiev|tacsoldier|tigr|kamaz|osprey|tr[A-Z]\w*)\.glb|vendor\/rapier\.js|vendor\/host-worker\.js|assets\/voice\/.*\.ogg)$/;
+const allPwa = ['index.html', 'manifest.webmanifest', ...PWA.icons.map((f) => `icons/${f}`), RAPIER_SIMD_FILE, RAPIER_FILE, HOST_WORKER_FILE, ...listAssets()];
 const pwaFiles = allPwa.filter((f) => !LAZY_ASSET.test(f));
 const pwaLazy = allPwa.filter((f) => LAZY_ASSET.test(f));
 const hash = createHash('sha256');
@@ -326,8 +374,9 @@ mkdirSync(join(appDir, 'vendor'), { recursive: true });
 copyFileSync(RAPIER_SRC, join(appDir, RAPIER_FILE));
 copyFileSync(RAPIER_SIMD_SRC, join(appDir, RAPIER_SIMD_FILE));
 copyFileSync(RAPIER_LICENSE, join(appDir, 'vendor/rapier-LICENSE.txt'));
+writeFileSync(join(appDir, HOST_WORKER_FILE), await hostWorkerSource());
 copyFileSync(join(root, 'src/pwa/privacy.html'), join(appDir, 'privacy.html'));
-const appBytes = [...listAssets(), 'index.html', RAPIER_FILE, RAPIER_SIMD_FILE].reduce((n, f) => n + statSync(join(appDir, f)).size, 0);
+const appBytes = [...listAssets(), 'index.html', RAPIER_FILE, RAPIER_SIMD_FILE, HOST_WORKER_FILE].reduce((n, f) => n + statSync(join(appDir, f)).size, 0);
 
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
 const assetKb = Object.values(publishFiles).reduce((n, p) => n + statSync(join(root, '..', p)).size, 0) / 1024;

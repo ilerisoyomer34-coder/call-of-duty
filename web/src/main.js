@@ -28,6 +28,7 @@ import { loadVehicle, vehicleReady, buildVehicle } from './vehicleProps.js';
 import { PostFX } from './postfx.js';
 import { FrameLimiter, DynamicResolution, resolveFpsCap, targetFrameMs } from './framePacing.js';
 import { setMaxAnisotropy, setTextureCap, loadPropAsset, PROP_ASSETS } from './assets.js';
+import { GpuGuard, resolveTextureCap } from './gpuGuard.js';
 import { STATIC_PROP_IDS, getStaticProp, setStaticProp } from './staticProps.js';
 import { AllyManager } from './ally.js';
 import { rainStreaks } from './rain.js';
@@ -233,7 +234,20 @@ export class Game {
     // Anizotropi kaliteye göre: zemin tüm ekranı kapladığı için zayıf GPU'da 16× örnekleme kareyi belirgin yavaşlatır
     const aniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), RENDER.anisotropy[this.quality] || 4);
     setMaxAnisotropy(aniso);
-    setTextureCap(this.isTouch ? RENDER.touchTextureCap : RENDER.textureCap[this.quality]);
+    setTextureCap(this.textureCap());
+    // Ekran kartının belleği dolunca (görüntü kararınca) bilgi, küçük dokularla yeniden kurulum ya da yeniden açılış
+    this.gpu = new GpuGuard(this, {
+      save: () => {
+        saveSettings(this.settings);
+        this.save.flush();
+      },
+      onCap: () => {
+        const cap = this.textureCap();
+        setTextureCap(cap);
+        return cap;
+      },
+      scenes: () => [this.scene, this.viewmodel?.scene].filter(Boolean),
+    });
     this.textures = createTextures(this.quality, aniso);
     this.worldRT = null;
     this.worldPR = 1;
@@ -475,8 +489,16 @@ export class Game {
     this.voice?.refresh(this.settings); // mikrofon ipucu: telefonda "Basılı tut", PC'de "N · basılı tut"
   }
 
+  // En büyük doku kenarı (px, 0 sınırsız): Ayarlar → Doku kalitesi, cihaz, bellek, bağlam kaybı kademesi
+  textureCap() {
+    const S = this.settings;
+    return resolveTextureCap({ setting: S.textureQuality, quality: this.quality, touch: this.isTouch, memoryGb: navigator.deviceMemory || 0, safeLevel: S.gpuSafe }, RENDER);
+  }
+
   applySettings() {
     const S = this.settings;
+    // Doku sınırı yeni yüklenen dokulara işler (yüklü olanlar yeniden açılışta)
+    setTextureCap(this.textureCap());
     // Mağaza sürümünde silahlar hep kurgusal adlı (gerçek üretici ve model adları tescilli marka: Docs/STORE_RELEASE.md)
     setRealNames(S.realNames && !STORE_BUILD);
     if (this.weapons?.current) this.events.emit('weapon', this.weapons.current);
@@ -1008,6 +1030,33 @@ export class Game {
     return group;
   }
 
+  // Çevrim içi ısınma: maçta görülecek her asker görünümünden bir kopya (yakın ve uzak ağ, ayak gölgesi, elde silah)
+  // ön derlemede ve ısınma karesinde çizilir, sonra atılır. Geometri ve dokular şablonla ortak: GPU'da kalır
+  warmOnline(net) {
+    const group = new THREE.Group();
+    group.position.set(this.player.pos.x, this.player.pos.y - VEHICLE_PROPS.warmDepth, this.player.pos.z);
+    const soldiers = [];
+    for (const look of net.remotes.warmLooks(net.roster, net.slot)) {
+      const s = createSoldier(...look);
+      s.root.traverse((o) => {
+        if (o.isSkinnedMesh) o.visible = true;
+      });
+      if (s.blob) s.blob.visible = true;
+      s.root.visible = true;
+      group.add(s.root);
+      soldiers.push(s);
+    }
+    group.userData.soldiers = soldiers;
+    this.scene.add(group);
+    return group;
+  }
+
+  dropWarm(warm) {
+    if (!warm) return;
+    for (const s of warm.userData.soldiers || []) s.dispose();
+    warm.removeFromParent();
+  }
+
   pause() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
@@ -1135,8 +1184,13 @@ export class Game {
       this.hud.bakeMinimap();
       this.player.applyCamera(this.camera, 0);
       L.step('Gölgelendiriciler derleniyor', 0.8);
+      // Oyuncu listesi bağlandıktan hemen sonra gelir: rakiplerin görünümleri ısınma karesine girsin
+      await net.rosterArrived(ONLINE.warmRosterMs);
+      const warm = this.warmOnline(net);
       await nextPaint();
       await this.precompile();
+      this.warmFrame(warm);
+      this.dropWarm(warm);
     } catch (err) {
       this.net = null;
       net.leave();
@@ -1589,6 +1643,8 @@ export class Game {
   }
 
   renderFrame() {
+    // Bağlam düşükken (gpuGuard.js) çizim yok: üstteki bilgi perdesi görünür, oyun sürer
+    if (this.gpu?.lost) return;
     const r = this.renderer;
     this.followSun(this.player.pos);
     this.drawWorld(this.camera);

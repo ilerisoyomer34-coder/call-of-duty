@@ -89,6 +89,12 @@ export const P2P = {
   joinTimeoutMs: 20000, // oda sahibine doğrudan bağlantı (ağ geçişi TURN'e düşerse uzar)
   connectMs: 20000, // maç bağlantısı: veri kanalı + karşılama
   maxMembers: 10, // odadaki en çok kişi (Rekabetçi 5v5)
+  // Maç oda sahibinin Web Worker'ında (hostBackend.js): çizimle aynı iş parçacığını paylaşmasın. İşçi bu sürede
+  // hazır olmazsa (güvenlik politikası, dosya inmedi) maç ana iş parçacığında; kapatılan işçi bu sürede kendini
+  // kapatmazsa zorla
+  hostWorker: true,
+  workerReadyMs: 5000,
+  workerExitMs: 2000,
   lobbyMsgPerSec: 20, // oda sahibine gelen oda iletisi sınırı (fazlası bağlantıyı düşürür)
   lobbyMaxBytes: 2048,
   invite: 'oda', // davet bağlantısı: NET.gameUrl?oda=<kod>
@@ -128,6 +134,7 @@ export const ONLINE = {
   creditMax: 8, // komut bütçesi: gecikip biriken komutlar en çok bu kadar tick öne geçebilir
   queueMax: 24, // sunucudaki bekleyen komut sınırı (fazlası atılır)
   snapshotEvery: 2, // anlık görüntü her 2 tick'te (32 Hz)
+  warmRosterMs: 3000, // yükleme ekranı oyuncu listesini en çok bu kadar bekler (rakip görünümleri ısınma karesine)
   // Silah doğrulaması (istemci atış zamanını kendi belirler, sunucu sınırlar): tolerans payları
   fireTolerance: 0.7, // atış kredisi bu kadarsa atış kabul
   reloadTolerance: 0.75,
@@ -1816,6 +1823,8 @@ export const PHYSICS = {
   step: 1 / 60, // sabit adım (s)
   solverIterations: 8, // eklem zinciri titremesin (Rapier varsayılanı 4)
   maxSubsteps: 2, // yavaş karede en çok bu kadar adım (fazlası atılır: ceset ve parçalar ağır çekime girer, kare uzamaz)
+  warmSteps: 4, // harita kurulurken ısınma zincirinin adımları (ilk ragdoll karesi takılmasın: physics.warmUp)
+  warmBodies: 24, // ısınmada bırakılan gövde (iki ragdoll kadar; motorun bellek havuzları önceden büyür)
   ground: { halfSize: 600, depth: 1 }, // y = 0 zemini (çarpışma dünyasındaki düzlemin karşılığı)
   limits: { ragdolls: 6, ragdollsTouch: 3, debris: 20, chunks: 40, chunksTouch: 20 },
   ragdoll: {
@@ -2667,6 +2676,18 @@ export const SOLDIER_HITBOXES = [
 // Görüntü çözünürlüğü: eller ve silah her zaman tam ekran çözünürlüğünde (keskin) çizilir; dünya kaliteye
 // göre ölçekli bir hedefe çizilip ekrana büyütülür. Telefonda dünyayı küçük çizmek akıcılığı korur,
 // en çok göze giren eller ve silah ise piksellenmez.
+// Grafik belleği koruması (gpuGuard.js): bağlam düşünce (ekran kararınca) ne yapılacağı, düşük bellekte doku sınırı
+export const GPU = {
+  reloadSec: 10, // tarayıcı bağlamı bu kadar sürede geri vermezse sayfa yeni sınırla yeniden açılır
+  // Bağlam her düştüğünde doku sınırı bir kademe iner (settings.gpuSafe 1–3), kalıcıdır
+  safeCaps: [2048, 1024, 512],
+  // Otomatik doku kalitesinde cihaz belleği (navigator.deviceMemory, GB) bu kadar ya da azsa en büyük doku kenarı
+  memoryCaps: [
+    { gb: 4, cap: 1024 },
+    { gb: 2, cap: 512 },
+  ],
+};
+
 export const RENDER = {
   maxPixelRatio: 2, // tuvalin (eller + silah) en yüksek piksel oranı
   worldPixelRatio: { high: 2, medium: 1.5, low: 1 }, // dünyanın en yüksek piksel oranı (masaüstü)
@@ -2871,6 +2892,7 @@ export const SIGHT_VIEW = {
 
 export const WEAPON_VIEW = {
   icon: { width: 512, height: 256, supersample: 2 }, // simge boyutu; iki kat büyük çizilip küçültülür (kenar yumuşatma)
+  releaseIdleMs: 4000, // maç öncesi panel kapanınca stüdyo bağlamı boş zamanda bırakılır, en geç bu kadar sonra
   yawDeg: 14, // namlu sağa bakarken kameranın hafif önden açısı (perspektif)
   pitchDeg: 7,
   fov: 24, // dar görüş açısı: uzun namlu bozulmadan sığar

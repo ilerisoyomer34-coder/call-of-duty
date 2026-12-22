@@ -510,6 +510,7 @@ export class Menus {
     set('sAmb', S.ambientVolume);
     set('sFov', S.fov);
     set('sQuality', S.quality);
+    set('sTexQ', S.textureQuality || 'auto');
     set('sRes', S.renderScale);
     set('sFpsCap', S.fpsCap);
     chk('sPostFx', S.postFx !== false);
@@ -583,6 +584,9 @@ export class Menus {
     S.ambientVolume = parseFloat($('sAmb').value);
     S.fov = parseInt($('sFov').value, 10);
     S.quality = $('sQuality').value;
+    // Doku kalitesi elle seçilince bağlam kaybının indirdiği kademe sıfırlanır (oyuncunun kararı geçerli)
+    if ($('sTexQ').value !== (S.textureQuality || 'auto')) S.gpuSafe = 0;
+    S.textureQuality = $('sTexQ').value;
     S.renderScale = $('sRes').value;
     S.fpsCap = $('sFpsCap').value;
     S.postFx = $('sPostFx').checked;

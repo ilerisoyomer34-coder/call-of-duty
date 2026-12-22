@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS = {
   crouchMode: 'toggle',
   sprintMode: 'hold',
   quality: 'auto', // 'auto' | 'low' | 'medium' | 'high'
+  textureQuality: 'auto', // doku kalitesi: 'auto' (cihaza ve belleğe göre) | 'ultra' | 'high' (2K) | 'medium' (1K) | 'low' (512); gpuGuard.js
+  gpuSafe: 0, // ekran kartı belleği dolup görüntü kararınca inilen doku kademesi (0–3, kendiliğinden; Ayarlar'da doku kalitesi seçilince sıfırlanır)
   renderScale: 'auto', // dünya çözünürlüğü: 'auto' (kare süresine göre uyarlanır) ya da '1' | '0.85' | '0.7' | '0.5' (eller ve silah hep tam)
   fpsCap: 'auto', // kare hızı sınırı: 'auto' (dokunmatikte 60, masaüstünde sınırsız) | '30' | '60' | '90' | '120' | '0' (sınırsız)
   postFx: true, // görüntü efektleri: ışık parlaması, renk düzeni, vinyet (postfx.js; düşük kalitede kapalı)

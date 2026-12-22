@@ -10,7 +10,7 @@ import { PHASE, RF } from '../../shared/net/protocol.js';
 import { onlineChoices, validLoadout } from '../../shared/sim/loadout.js';
 import { ONLINE } from '../config.js';
 import { weaponName, weaponShortName, weaponType, weaponInfoLine, sortByClass } from '../weaponInfo.js';
-import { weaponIcon, weaponPlaceholder, releaseStudio } from '../weaponIcons.js';
+import { weaponIcon, weaponPlaceholder, releaseStudioIdle } from '../weaponIcons.js';
 import { saveSettings } from '../settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -214,7 +214,7 @@ export class PrepScreen {
     if (byUser) this.dismissed = true;
     $('mhPrep').hidden = true;
     if (this.iconsUsed) {
-      releaseStudio();
+      releaseStudioIdle();
       this.iconsUsed = false;
     }
     if (lock && this.game.state === 'playing') this.game.input.requestLock();
