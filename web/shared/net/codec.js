@@ -590,6 +590,7 @@ function writeEvent(w, e) {
       w.u8(e.now ? 1 : 0);
       // Doğuşta eldeki bombalar (alt dört bit el bombası, üst dört sis)
       w.u8(((e.frags ?? 0) & 15) | (((e.smokes ?? 0) & 15) << 4));
+      w.u8((e.flashes ?? 0) & 15);
       break;
     case NEV.ROUND_STATE:
       w.u8(e.round);
@@ -632,6 +633,16 @@ function writeEvent(w, e) {
       w.u8(e.kind);
       writeVec16(w, e.pos);
       break;
+    case NEV.FLASHED:
+      // Süre 1/20 sn, güç yüzde
+      w.u8(Math.max(0, Math.min(255, Math.round(e.sec * 20))));
+      w.u8(Math.max(0, Math.min(100, Math.round(e.strength * 100))));
+      break;
+    case NEV.RACE:
+      w.u8(e.slot);
+      w.u8(e.tier);
+      w.u8(e.flags || 0);
+      break;
     default:
       throw new Error(`bilinmeyen olay ${e.k}`);
   }
@@ -663,7 +674,7 @@ function readEvent(r) {
       const secondary = r.u8();
       const now = r.u8() === 1;
       const n = r.u8();
-      return { k, primary, secondary, now, frags: n & 15, smokes: n >> 4 };
+      return { k, primary, secondary, now, frags: n & 15, smokes: n >> 4, flashes: r.u8() & 15 };
     }
     case NEV.ROUND_STATE:
       return { k, round: r.u8(), state: r.u8(), attackSide: r.u8(), winner: r.u8(), reason: r.u8() };
@@ -677,6 +688,10 @@ function readEvent(r) {
       return { k, id: r.u16(), kind: r.u8(), slot: r.u8(), pos: readVec16(r), vel: { x: decVel(r.i16()), y: decVel(r.i16()), z: decVel(r.i16()) } };
     case NEV.BLAST:
       return { k, id: r.u16(), kind: r.u8(), pos: readVec16(r) };
+    case NEV.FLASHED:
+      return { k, sec: r.u8() / 20, strength: r.u8() / 100 };
+    case NEV.RACE:
+      return { k, slot: r.u8(), tier: r.u8(), flags: r.u8() };
     default:
       throw SHORT;
   }

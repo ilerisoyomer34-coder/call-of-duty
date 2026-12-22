@@ -1,7 +1,7 @@
 # PROTOCOL — oyun bağlantısının ikili ileti kataloğu
 
 Kod: `web/shared/net/protocol.js` (sabitler), `web/shared/net/codec.js` (kodlama/çözme), testler `web/tests/codec.test.mjs`.
-Sürüm `PROTOCOL_VERSION = 5` (`web/shared/constants.js`; 2: Rekabetçi alanları, 3: Kampanya Co-op'u: karşılamada seviye, `COOP` olayı, 4: maç içi sohbet, telsiz kalıbı ve takım işareti, 5: oyuncunun operatörü `C_HELLO`/`S_ROSTER`). Bayt düzeni değişince sürüm artar.
+Sürüm `PROTOCOL_VERSION = 6` (`web/shared/constants.js`; 2: Rekabetçi alanları, 3: Kampanya Co-op'u: karşılamada seviye, `COOP` olayı, 4: maç içi sohbet, telsiz kalıbı ve takım işareti, 5: oyuncunun operatörü `C_HELLO`/`S_ROSTER`, 6: flaş bombası (`FLASHED`, `LOADOUT`'ta flaş adedi, `BLAST` seri ödülü türü 3), Silah Yarışı (`RACE`)). Bayt düzeni değişince sürüm artar.
 
 ## Bağlantı
 
@@ -55,7 +55,7 @@ Komut:
   - `RELOAD`: şarjör değiştirme bu komutta başladı.
   - `MELEE`: yakın dövüş isabet anı.
   - `STREAK_LO` / `STREAK_HI` (bit 14–15): seri ödülü dizini + 1 (`shared/sim/streaks.js → streakBits`); hedef komutun bakışından ışınla.
-  - `THROW_FRAG` / `THROW_SMOKE`: el bombası / sis bu komutta bırakıldı. Yön komutun `yaw/pitch`'i, çıkış noktası oyuncunun bu komuttan önceki göz hizası. Sunucu doğuştaki adedi (`ONLINE.nades.fragCount/smokeCount`) ve iki atış arasını (`cooldown × tolerance`) denetler.
+  - `THROW_FRAG` / `THROW_SMOKE`: el bombası / sis bu komutta bırakıldı; ikisi birlikte flaş bombası (`shared/sim/grenade.js → nadeFromButtons`). Yön komutun `yaw/pitch`'i, çıkış noktası oyuncunun bu komuttan önceki göz hizası. Sunucu doğuştaki adedi (`ONLINE.nades.fragCount/smokeCount`) ve iki atış arasını (`cooldown × tolerance`) denetler.
   - `NO_SPRINT` / `NO_ADS`: istemcinin silah durumundan gelen kısıtlar.
 - `viewTick`: oyuncunun o an gördüğü sunucu zamanı (tick, kesirli). Gecikme telafisi buna geri sarar; en çok `ONLINE.maxRewindMs`.
 - `shots`: bu komuttaki atışların nişan yönü (en çok 4). Saçılmayı ve isabeti sunucu hesaplar.
@@ -123,12 +123,14 @@ Olaylar:
 | `SPAWN` 5 | `u8 slot · i16 pos×3 · u16 yaw` | herkes |
 | `MELEE` 6 / `RELOAD` 7 | `u8 slot` | diğerleri |
 | `ROUND` 8 | `u8 code (1 maç başladı, 2 bitti) · u8 value` | herkes |
-| `LOADOUT` 9 | `u8 primary (255: ana silah yok) · u8 secondary · u8 now (1 şimdi elde, 0 sonraki doğuşta) · u8 nades (alt 4 bit el bombası, üst 4 sis)` | seçen |
-| `NADE` 10 | `u16 id · u8 kind (0 el bombası, 1 sis) · u8 slot · i16 pos×3 (1/64 m) · i16 vel×3 (1/512 m/s)` | herkes |
-| `BLAST` 11 | `u16 id · u8 kind (0 el bombası, 1 sis, 2 seri ödülü patlaması) · i16 pos×3` | herkes |
+| `LOADOUT` 9 | `u8 primary (255: ana silah yok) · u8 secondary · u8 now (1 şimdi elde, 0 sonraki doğuşta) · u8 nades (alt 4 bit el bombası, üst 4 sis) · u8 flashes` | seçen |
+| `NADE` 10 | `u16 id · u8 kind (0 el bombası, 1 sis, 2 flaş) · u8 slot · i16 pos×3 (1/64 m) · i16 vel×3 (1/512 m/s)` | herkes |
+| `BLAST` 11 | `u16 id · u8 kind (0 el bombası, 1 sis, 2 flaş, 3 seri ödülü patlaması) · i16 pos×3` | herkes |
 | `ROUND_STATE` 12 | `u8 round · u8 state (0 satın alma, 1 raunt, 2 raunt sonu) · u8 attackSide · u8 winner (255 yok) · u8 reason (1 yok etme, 2 süre, 3 bomba patladı, 4 imha)` | herkes (katılana bir kez) |
 | `STREAK` 14 | `u8 slot · u8 kind (data/streaks.json sırası) · u8 state (0 hazır, 1 kullanıldı) · i16 pos×3 (hedef) · u16 yaw` | hazır: sahibi; kullanıldı: herkes |
 | `BOMB` 13 | `u8 state (0 yok, 1 taşınıyor, 2 yerde, 3 kuruldu, 4 imha, 5 patladı) · u8 slot (taşıyan / kuran / imha eden) · u8 site (255 yok) · i16 pos×3` | herkes (katılana bir kez) |
+| `FLASHED` 16 | `u8 sec (1/20 sn) · u8 strength (yüzde)` | kör olan |
+| `RACE` 17 | `u8 slot · u8 tier (armsrace.json → ladder dizini; kazanan merdiven boyu) · u8 flags (1 bıçakla geriledi, 2 kazandı)` | herkes |
 | `COOP` 15 | `u8 stage · u8 state (0 sürüyor, 1 aşama bitti, 2 görev tamam, 3 başarısız) · u8 left (clear: düşman, hold: hedef, defend: sn) · u16 mask (bitmiş hedefler)` | herkes (katılana bir kez) |
 
 - Kampanya Co-op'u: `scoreA/scoreB` biten aşama / aşama sayısı (`S_MATCH_END`'de de); maç sonucu takım (görev tamam) ya da kırmızı (süre doldu).

@@ -7,7 +7,22 @@ const N = ONLINE.nades;
 const _d = { x: 0, y: 0, z: 0 };
 const _hit = {};
 
-export const NADE_KIND = { FRAG: 0, SMOKE: 1 };
+export const NADE_KIND = { FRAG: 0, SMOKE: 1, FLASH: 2 };
+
+// Komuttaki atış isteği: iki bit (BTN.THROW_FRAG / THROW_SMOKE); ikisi birden flaş bombası (komutun düzeni değişmez)
+export function nadeFromButtons(buttons, BTN) {
+  const f = buttons & BTN.THROW_FRAG;
+  const s = buttons & BTN.THROW_SMOKE;
+  if (f && s) return NADE_KIND.FLASH;
+  if (s) return NADE_KIND.SMOKE;
+  if (f) return NADE_KIND.FRAG;
+  return -1;
+}
+
+export function nadeButtons(kind, BTN) {
+  if (kind === NADE_KIND.FLASH) return BTN.THROW_FRAG | BTN.THROW_SMOKE;
+  return kind === NADE_KIND.SMOKE ? BTN.THROW_SMOKE : kind === NADE_KIND.FRAG ? BTN.THROW_FRAG : 0;
+}
 
 // Atış: göz hizasından bakış yönüne, oyuncunun yatay hızının bir kısmı eklenir (tek oyunculu GRENADE ile aynı his)
 // eye: göz noktası, yaw/pitch: komutun bakışı, vel: oyuncunun hızı
@@ -20,7 +35,7 @@ export function createThrow(eye, yaw, pitch, vel, kind) {
     kind,
     pos: { x: eye.x + fx * N.spawnAhead, y: eye.y + fy * N.spawnAhead, z: eye.z + fz * N.spawnAhead },
     vel: { x: fx * N.throwSpeed + vel.x * N.inherit, y: fy * N.throwSpeed + N.upBoost, z: fz * N.throwSpeed + vel.z * N.inherit },
-    fuse: kind === NADE_KIND.SMOKE ? N.smoke.fuse : N.fuse,
+    fuse: kind === NADE_KIND.SMOKE ? N.smoke.fuse : kind === NADE_KIND.FLASH ? N.flash.fuse : N.fuse,
     rest: false,
   };
 }
@@ -77,6 +92,23 @@ function settle(g) {
 export function blastFactor(dist, los) {
   if (dist >= N.radius) return 0;
   return Math.pow(1 - dist / N.radius, N.falloff) * (los ? 1 : N.coverMult);
+}
+
+// Flaş bombası: patlamayı gören göz ne kadar kör olur → { sec, strength } ya da null. Görüş hattı (duvar ve sis)
+// çağıranın; yüzü dönükse az, arkası dönükse çok az (Tactical Strike'taki eğri: önde 1, yanda 0,55, arkada 0,15),
+// yakında tam, uzaklaştıkça azalır. eye: göz, fwd: bakış yönü (birim), pos: patlama
+export function flashAmount(eye, fwd, pos) {
+  const F = N.flash;
+  const dx = pos.x - eye.x;
+  const dy = pos.y - eye.y;
+  const dz = pos.z - eye.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist > F.range) return null;
+  const dot = dist > 1e-3 ? (fwd.x * dx + fwd.y * dy + fwd.z * dz) / dist : 1;
+  const strength = dot > F.front ? 1 : dot > F.side ? F.sideK : F.backK;
+  const near = Math.max(F.minFactor, Math.min(1, 1 - (dist - F.near) / F.falloff));
+  const sec = F.maxSec * strength * near;
+  return sec < F.minSec ? null : { sec, strength };
 }
 
 // Sis bulutunun yoğunluğu (0–1): önce kabarır, sonunda söner

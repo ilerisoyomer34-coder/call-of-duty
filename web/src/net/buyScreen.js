@@ -5,6 +5,7 @@
 // görüntüyle güncellenir. Liste ve fiyatlar shared/sim/competitive.js → BUY_ITEMS (ağdaki dizin aynı).
 import { PHASE } from '../../shared/net/protocol.js';
 import { BUY_ITEMS, COMP_RULES } from '../../shared/sim/competitive.js';
+import NADES from '../data/onlineNades.json' with { type: 'json' };
 import { weaponName, weaponShortName, weaponType, weaponInfoLine, classesOf } from '../weaponInfo.js';
 import { weaponIcon, weaponPlaceholder, releaseStudio } from '../weaponIcons.js';
 
@@ -86,8 +87,8 @@ export class BuyScreen {
       c.append(img, el('b', null, weaponShortName(it.id)));
       c.title = `${weaponName(it.id)} · ${weaponInfoLine(it.id)}`;
     } else {
-      c.append(el('i', `mhBuyNade ${it.kind}`), el('b', null, it.kind === 'frag' ? 'El bombası' : 'Sis bombası'));
-      c.title = it.kind === 'frag' ? 'Patlayıcı el bombası (G)' : 'Sis bombası: görüşü keser (4)';
+      c.append(el('i', `mhBuyNade ${it.kind}`), el('b', null, NADES[it.kind].name));
+      c.title = NADES[it.kind].title;
     }
     const price = el('span', 'pr', fmtMoney(it.price));
     const state = el('small', 'st');
@@ -123,7 +124,7 @@ export class BuyScreen {
   owned(it) {
     const net = this.net;
     if (it.kind === 'weapon') return net.loadout?.[0] === it.id;
-    const n = it.kind === 'frag' ? net.nades?.frag : net.nades?.smoke;
+    const n = net.nades?.[it.kind];
     return (n || 0) >= COMP_RULES.nades[it.kind];
   }
 

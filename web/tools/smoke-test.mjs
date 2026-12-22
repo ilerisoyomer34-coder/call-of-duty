@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Denge ölçümünün beklediği çarpan tablodan (değer değişince test eskimesin)
-import { DIFFICULTY as BAL_DIFF, LEVELS } from '../src/config.js';
+import { DIFFICULTY as BAL_DIFF, LEVELS, WEAPON_ORDER } from '../src/config.js';
 import { COOP_LEVEL_IDS } from '../shared/sim/coop.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -5237,6 +5237,109 @@ if (run('comp')) {
   check(same === roomA && mfit.open && mfit.fits && mfit.btn, `Telefon aynı Rekabetçi maça katıldı (${same}); satın alma menüsü ekrana sığıyor${mfit.open && mfit.fits ? '' : ` ${JSON.stringify(mfit)} iz ${trace}`}`);
   await mctx.close();
   await A.close();
+  srv.kill();
+}
+
+// ---------------- Tactical Strike modları: Kanatçı (2v2, tek bölge), flaş bombası, Silah Yarışı ----------------
+if (run('tactical')) {
+  console.log('Tactical Strike modları: Kanatçı, flaş bombası, Silah Yarışı');
+  const PORT = 8797;
+  // Kısa süreler: ısınma 6 sn, satın alma 15 (yazılımsal GPU'da sayfa yavaş), raunt 40, raunt sonu 3
+  const srv = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', join(root, 'server/index.js')], {
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: ':memory:', QUIET: '1', MATCH_SEARCH_SEC: '1', MATCH_WARMUP: '6', COMP_BUY: '15', COMP_ROUND: '40', COMP_POST: '3' },
+    stdio: 'ignore',
+  });
+  process.on('exit', () => srv.kill());
+  const base = `http://127.0.0.1:${PORT}`;
+  for (let i = 0; i < 50; i++) {
+    const ok = await fetch(`${base}/api/health`).then((r) => r.ok, () => false);
+    if (ok) break;
+    await sleep(100);
+  }
+  const q = `?server=${encodeURIComponent(base)}`;
+  const online = (pg) => pg.waitForFunction(() => window.__game.social.status === 'online', null, { timeout: 30000 });
+  const until = (pg, fn, arg, ms = 60000) => pg.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+  const startMode = async (pg, mode, players) => {
+    await online(pg);
+    await pg.evaluate(() => document.getElementById('btnOnline').click());
+    await until(pg, (m) => !!document.querySelector(`.ppMode[data-mode="${m}"]`), mode);
+    await pg.evaluate((m) => document.querySelector(`.ppMode[data-mode="${m}"]`).click(), mode);
+    await pg.evaluate(() => document.getElementById('btnPartyFind').click());
+    await until(pg, ([m, n]) => window.__game.state === 'playing' && window.__game.net?.welcome.mode === m && window.__game.net.roster.length === n, [mode, players], 180000);
+  };
+
+  // Kanatçı: 2v2, tek bomba bölgesi, 6 raunt; satın almada flaş bombası
+  const A = await openPage('tac-A', 'low', { name: 'Kaan', query: q });
+  await startMode(A, 'wingman', 4);
+  await until(A, () => document.querySelectorAll('.siteTag').length > 0, null, 30000).catch(() => {});
+  const wm = await A.evaluate(() => {
+    const n = window.__game.net;
+    return { sites: n.comp.sites.length, tags: document.querySelectorAll('.siteTag').length, toWin: n.comp.cfg.rounds.toWin, streaks: !document.getElementById('mhStreaks').hidden };
+  });
+  check(wm.sites === 1 && wm.tags === 1 && wm.toWin === 6 && !wm.streaks, `Kanatçı 2v2: ${wm.sites} bölge (${wm.tags} etiket), ilk ${wm.toWin} raunt, seri ödülü yok`);
+  await A.evaluate(() => document.getElementById('btnPrepReady').click());
+  await until(A, () => window.__game.net.phase === 4 && !document.getElementById('mhBuy').hidden, null, 90000).catch(() => {});
+  await A.evaluate(() => document.querySelector('#mhBuyGrid .mhBuyCard[data-item="flash"]')?.click());
+  const bought = await until(A, () => window.__game.net.nades?.flash === 1 && window.__game.kit.slots[1]?.id === 'flash', null, 20000).then(() => true, () => false);
+  await A.screenshot({ path: join(shots, '38-wingman-buy-flash.png') });
+  const kit = await A.evaluate(() => ({ title: document.querySelectorAll('#kit .kslot')[1]?.title, money: window.__game.net.comp.money }));
+  check(bought && kit.title === 'Flaş bombası', `Flaş bombası satın alındı: sarf yuvası 2 "${kit.title}", kalan ${kit.money} $`);
+  // Raunt başlayınca ayağının dibine at: patlamaya bakan göz kör olur (sunucunun NEV.FLASHED olayı), ekran beyazlar
+  await A.evaluate(() => document.getElementById('btnBuyClose').click());
+  await until(A, () => window.__game.net.phase === 1 && window.__game.player.alive, null, 90000).catch(() => {});
+  const thrown = await A.evaluate(() => {
+    const g = window.__game;
+    g.player.pitch = -1;
+    const ok = g.weapons.startThrow('flash', 'item2');
+    if (ok) g.weapons.releaseGrenade();
+    return ok;
+  });
+  const flashed = await until(A, () => !document.getElementById('mhFlash').hidden && Number(document.getElementById('mhFlash').style.opacity) > 0.5, null, 20000).then(() => true, () => false);
+  await A.screenshot({ path: join(shots, '38b-flashed.png') });
+  const left = await A.evaluate(() => ({ n: window.__game.net.nades?.flash, slot: window.__game.kit.slots[1]?.left ?? 0 }));
+  const cleared = await until(A, () => document.getElementById('mhFlash').hidden, null, 30000).then(() => true, () => false);
+  check(thrown && flashed && cleared && left.slot === 0, `Flaş bombası: atıldı, ekran beyazladı, sonra açıldı (yuvada ${left.slot} kaldı)`);
+  await A.close();
+
+  // Silah Yarışı: herkes kendine 8 kişi, teçhizat paneli yok, merdivenin ilk silahı, basamak şeridi
+  const B = await openPage('tac-B', 'low', { name: 'Defne', query: q });
+  await startMode(B, 'armsrace', 8);
+  await sleep(1500);
+  const r0 = await B.evaluate(() => {
+    const g = window.__game;
+    return {
+      strip: !document.getElementById('mhRace').hidden,
+      prep: !document.getElementById('mhPrep').hidden,
+      tier: document.getElementById('mhRaceTier').textContent,
+      gun: g.weapons.current?.id,
+      slots: g.weapons.slots.length,
+      kit: g.kit.slots.filter(Boolean).length,
+      streaks: !document.getElementById('mhStreaks').hidden,
+    };
+  });
+  check(r0.strip && !r0.prep && r0.tier === '1/15' && r0.gun === 'kr4' && r0.slots === 1 && r0.kit === 0 && !r0.streaks,
+    `Silah Yarışı: şerit ${r0.tier}, elde ${r0.gun} (${r0.slots} yuva), teçhizat paneli ${r0.prep ? 'açık' : 'yok'}, bomba yok`);
+  // Basamak atlama (sunucunun RACE + LOADOUT olaylarıyla aynı yol): şerit, bant ve elde yeni silah
+  await until(B, () => window.__game.net.phase === 1 && window.__game.player.alive, null, 60000).catch(() => {});
+  const g95 = WEAPON_ORDER.indexOf('g95');
+  await B.evaluate((wi) => {
+    const n = window.__game.net;
+    n.onEvent({ k: 17, slot: n.slot, tier: 2, flags: 0 });
+    n.onEvent({ k: 9, primary: 255, secondary: wi, now: true, frags: 0, smokes: 0, flashes: 0 });
+    window.__game.matchHud.pinned = true;
+  }, g95);
+  await sleep(600);
+  const r1 = await B.evaluate(() => ({
+    tier: document.getElementById('mhRaceTier').textContent,
+    gun: window.__game.weapons.current?.id,
+    banner: document.getElementById('mhBanner').textContent,
+    head: document.querySelector('#mhBoardBody .mhRow.head')?.textContent || '',
+  }));
+  await B.screenshot({ path: join(shots, '38c-armsrace.png') });
+  await B.evaluate(() => (window.__game.matchHud.pinned = false));
+  check(r1.tier === '3/15' && r1.gun === 'g95' && /3\/15/.test(r1.banner) && /SİLAH YARIŞI/.test(r1.head) && /SİLAH/.test(r1.head),
+    `Silah Yarışı basamağı: ${r1.tier}, elde ${r1.gun}, bant "${r1.banner}", tabloda basamak sütunu`);
+  await B.close();
   srv.kill();
 }
 

@@ -1,0 +1,6 @@
+{
+  "_": "Çevrim içi bombaların görünen adları ve açıklamaları (satın alma menüsü, sarf yuvası). Flaş bombası Tactical Strike'tan (kullanıcı isteği \"hepsini al\"); değerleri config.js → ONLINE.nades.flash",
+  "frag": { "name": "El bombası", "title": "Patlayıcı el bombası (G)" },
+  "smoke": { "name": "Sis bombası", "title": "Sis bombası: görüşü keser (4)" },
+  "flash": { "name": "Flaş bombası", "title": "Flaş bombası: bakanı birkaç saniye kör eder, sen de bakma (5)" }
+}

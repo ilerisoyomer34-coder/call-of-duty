@@ -21,7 +21,7 @@ import { NavGrid } from '../../shared/sim/nav.js';
 import { validLoadout } from '../../shared/sim/loadout.js';
 import { moddedDef, modsFromIndices, modsKey } from '../../shared/sim/mods.js';
 import { validOperator } from '../../shared/sim/operators.js';
-import { createThrow, stepGrenade, blastFactor, smokeBlocksLine, NADE_KIND } from '../../shared/sim/grenade.js';
+import { createThrow, stepGrenade, blastFactor, smokeBlocksLine, flashAmount, nadeFromButtons, NADE_KIND } from '../../shared/sim/grenade.js';
 import { STREAKS, earnedAt, strikePlan, strikeFactor, streakFromBits } from '../../shared/sim/streaks.js';
 import { quantizeNade } from '../../shared/net/codec.js';
 import { traceThrough, multAt, weaponPower } from '../../shared/sim/penetration.js';
@@ -31,6 +31,7 @@ import BOTS from '../../src/data/bots.json' with { type: 'json' };
 import { BotBrain } from './bot.js';
 import { CompRules } from './comp.js';
 import { CoopRules } from './coop.js';
+import { RaceRules } from './race.js';
 
 export const MAX_SLOTS = 16;
 const HIST = ONLINE.historyTicks;
@@ -114,8 +115,9 @@ export class MatchSim {
     const R = this.rules;
     this.comp = R.comp ? new CompRules(this) : null;
     this.coop = R.coop ? new CoopRules(this) : null;
-    // Seri ödülleri: kural kapatmadıkça açık, Rekabetçide yok
-    this.streaksOn = R.streaks !== false && !this.comp;
+    this.race = R.race ? new RaceRules(this) : null;
+    // Seri ödülleri: kural kapatmadıkça açık, Rekabetçide ve Silah Yarışı'nda yok
+    this.streaksOn = R.streaks !== false && !this.comp && !this.race;
     // Rekabetçide ısınma hep var (bitince ilk raunt başlar: CompRules.onPhaseEnd)
     if (R.warmup > 0 || this.comp) this.setPhase(PHASE.WARMUP, Math.max(1, SEC(R.warmup || 0)));
     else this.setPhase(PHASE.LIVE, R.timeLimit ? SEC(R.timeLimit) : Infinity);
@@ -178,7 +180,8 @@ export class MatchSim {
       mods: [modsFromIndices(primary, info.pmods), modsFromIndices(secondary, info.smods)],
       arms: null,
       meleeReadyT: 0,
-      nadeCount: [0, 0], // [frag, sis]: doğuşta dolar
+      nadeCount: [0, 0, 0], // [frag, sis, flaş]: doğuşta dolar
+      flashUntil: 0, // tick: flaş bombasıyla kör (botlar görmez)
       throwReadyT: 0,
       lastShotTick: -100,
       kills: 0,
@@ -197,6 +200,7 @@ export class MatchSim {
     };
     this.comp?.initPlayer(p);
     this.coop?.initPlayer(p);
+    this.race?.initPlayer(p);
     p.arms = this.makeArms(p);
     if (p.bot) {
       if (!this.nav) this.nav = new NavGrid(this.world, 0.35, () => this.rng.next());
@@ -212,6 +216,8 @@ export class MatchSim {
       const mods = this.comp.armsMods(p);
       return { weapons: this.comp.armsIds(p).map((id, i) => createArm(id, mods[i])), slot: 0, readyT: 0 };
     }
+    // Silah Yarışı: basamağın silahı (eklentisiz)
+    if (this.race) return { weapons: this.race.armsIds(p).map((id) => createArm(id)), slot: 0, readyT: 0 };
     return { weapons: p.loadout.map((id, i) => createArm(id, p.mods?.[i])), slot: 0, readyT: 0 };
   }
 
@@ -223,13 +229,20 @@ export class MatchSim {
     p.arms.slot = slot >= 0 ? slot : Math.min(keep, p.arms.weapons.length - 1);
     p.nadeCount[NADE_KIND.FRAG] = p.compNades[0];
     p.nadeCount[NADE_KIND.SMOKE] = p.compNades[1];
+    p.nadeCount[NADE_KIND.FLASH] = p.compNades[2];
     this.emitLoadout(p, true);
   }
 
   emitLoadout(p, now) {
     const ids = this.comp ? this.comp.armsIds(p) : p.loadout;
-    const primary = this.comp ? (p.compPrimary ? weaponIndex(p.compPrimary) : WEAPON_NONE) : weaponIndex(ids[0]);
-    const e = { k: NEV.LOADOUT, primary, secondary: weaponIndex(p.loadout[1]), now, frags: p.nadeCount[0], smokes: p.nadeCount[1] };
+    let primary = this.comp ? (p.compPrimary ? weaponIndex(p.compPrimary) : WEAPON_NONE) : weaponIndex(ids[0]);
+    let secondary = weaponIndex(p.loadout[1]);
+    // Silah Yarışı: tek silah yan yuvada taşınır (ana silah yok: istemci [null, silah] → tek yuva, sunucuyla aynı sıra)
+    if (this.race) {
+      primary = WEAPON_NONE;
+      secondary = weaponIndex(this.race.armsIds(p)[0]);
+    }
+    const e = { k: NEV.LOADOUT, primary, secondary, now, frags: p.nadeCount[0], smokes: p.nadeCount[1], flashes: p.nadeCount[2] };
     if (this.inTick) this.emit(e, p.slot);
     else this.lateEvents.push({ ...e, to: p.slot, except: -1 });
   }
@@ -371,8 +384,10 @@ export class MatchSim {
       for (const p of this.players) {
         if (!p) continue;
         p.kills = p.deaths = p.score = p.headshots = p.streak = p.bestStreak = p.streakReady = p.streaksUsed = 0;
-        if (p.ready) this.spawn(p);
       }
+      // Silah Yarışı: herkes ilk basamağa (doğuştan önce, istemci yeni silahla doğsun)
+      this.race?.onLive();
+      for (const p of this.players) if (p?.ready) this.spawn(p);
       this.emit({ k: NEV.ROUND, code: 1, value: 0 });
       this.coop?.onLive();
     } else if (this.phase === PHASE.LIVE) this.endMatch(2);
@@ -396,7 +411,9 @@ export class MatchSim {
   }
 
   ranking() {
-    return this.players.filter(Boolean).sort((a, b) => b.kills - a.kills || b.score - a.score || a.deaths - b.deaths);
+    // Silah Yarışı'nda önce basamak
+    const tier = this.race ? (a, b) => b.raceTier - a.raceTier : () => 0;
+    return this.players.filter(Boolean).sort((a, b) => tier(a, b) || b.kills - a.kills || b.score - a.score || a.deaths - b.deaths);
   }
 
   processQueue(p) {
@@ -443,7 +460,9 @@ export class MatchSim {
     // Atışlar hareketten önce: istemci atışı önceki tick'in sonundaki konumdan yaptı
     for (let i = 0; i < cmd.shots.length; i++) this.fire(p, cmd, i);
     if (cmd.buttons & BTN.MELEE && !frozen) this.melee(p, cmd);
-    if (cmd.buttons & (BTN.THROW_FRAG | BTN.THROW_SMOKE) && !frozen) this.throwNade(p, cmd, cmd.buttons & BTN.THROW_SMOKE ? NADE_KIND.SMOKE : NADE_KIND.FRAG);
+    // İki bit birlikte flaş bombası (grenade.js → nadeFromButtons)
+    const nk = nadeFromButtons(cmd.buttons, BTN);
+    if (nk >= 0 && !frozen) this.throwNade(p, cmd, nk);
     // Seri ödülü (atışlar gibi hareketten önceki konum ve komutun bakışıyla)
     const si = streakFromBits(cmd.buttons);
     if (si >= 0 && !frozen) this.useStreak(p, cmd, si);
@@ -493,7 +512,8 @@ export class MatchSim {
     const w = a.weapons[a.slot];
     const d = w.d;
     const t = p.cmdT;
-    if (t < a.readyT || this.frozen) return false;
+    // Elde bıçak (Silah Yarışı'nın son aşaması): kesiş BTN.MELEE ile gelir, mermi yok
+    if (t < a.readyT || this.frozen || d.melee) return false;
     this.settleReload(w, t);
     if (w.credit < ONLINE.fireTolerance || w.mag <= 0) return false;
     w.credit -= 1;
@@ -588,7 +608,8 @@ export class MatchSim {
   // Hasar verebilir mi: rakibe her zaman; takım arkadaşına dost ateşi açıkken (botlar arkadaşını vurmaz)
   canHurt(attacker, victim) {
     if (!this.friendly(attacker, victim)) return true;
-    return ONLINE.friendlyFire.enabled && !attacker.bot;
+    // Sıradan modda dost ateşi yok (modes.json → casual.rules.friendlyFire)
+    return ONLINE.friendlyFire.enabled && !attacker.bot && this.rules.friendlyFire !== false;
   }
 
   // Gecikme telafisi: oyuncunun gördüğü sunucu zamanına (tick, kesirli) geri sarılmış poz. rewind null → şimdi
@@ -643,7 +664,10 @@ export class MatchSim {
   melee(p, cmd) {
     const MEL = ONLINE.melee;
     if (p.cmdT < p.meleeReadyT) return;
-    p.meleeReadyT = p.cmdT + MEL.cooldown * ONLINE.fireTolerance;
+    // Elde bıçak (Silah Yarışı): kesiş temposu bıçağın rpm'i (hızlı bıçaktan sık olabilir)
+    const held = p.arms.weapons[p.arms.slot]?.d;
+    const cooldown = held?.melee ? Math.min(MEL.cooldown, 60 / held.rpm) : MEL.cooldown;
+    p.meleeReadyT = p.cmdT + cooldown * ONLINE.fireTolerance;
     p.protectUntil = 0;
     const st = p.state;
     const eye = this._eye;
@@ -733,8 +757,33 @@ export class MatchSim {
       const pos = { x: g.pos.x, y: g.pos.y, z: g.pos.z };
       this.emit({ k: NEV.BLAST, id: g.id, kind: g.kind, pos });
       if (g.kind === NADE_KIND.SMOKE) this.smokes.push({ x: pos.x, y: Math.max(pos.y, 0) + ONLINE.nades.smoke.height, z: pos.z, age: 0 });
+      else if (g.kind === NADE_KIND.FLASH) this.flash(pos);
       else this.blast(g, pos);
     }
+  }
+
+  // Flaş bombası: patlamayı gören (duvar ve sis kesmez) herkes bakışına ve uzaklığına göre kör olur; atan ve takım
+  // arkadaşı da (gerçekteki gibi). Kör olana NEV.FLASHED (ekran beyazlar, kulak çınlar), bot o süre görmez
+  flash(pos) {
+    const o = { x: pos.x, y: pos.y + 0.15, z: pos.z };
+    const eye = this._eye;
+    for (const q of this.players) {
+      if (!q || !q.alive) continue;
+      const st = q.state;
+      eye.x = st.pos.x;
+      eye.y = st.pos.y + eyeHeight(st);
+      eye.z = st.pos.z;
+      if (!this.canSee(o, eye)) continue;
+      const a = flashAmount(eye, dirFromAngles(st.yaw, st.pitch, this._fwd), o);
+      if (!a) continue;
+      q.flashUntil = Math.max(q.flashUntil, this.tick + SEC(a.sec));
+      this.emit({ k: NEV.FLASHED, sec: a.sec, strength: a.strength }, q.slot);
+    }
+  }
+
+  // Bot şu an kör mü (flaş bombası)
+  blinded(p) {
+    return this.tick < p.flashUntil;
   }
 
   // Patlama: yarıçap içindeki herkese uzaklık ve siperle azalan hasar; takım arkadaşına yok, atana azaltılmış
@@ -860,6 +909,7 @@ export class MatchSim {
     this.emit({ k: NEV.KILL, killer: killer ? killer.slot : SLOT_NONE, victim: victim.slot, weapon, flags: (head ? 1 : 0) | (teamKill ? KILL_TEAM : 0) });
     if (this.comp) return this.comp.onKill(victim, killer, weapon);
     if (this.coop) return this.coop.onKill(victim);
+    if (this.race) return this.race.onKill(victim, killer, weapon);
     const lim = this.rules.scoreLimit;
     if (lim && this.phase === PHASE.LIVE) {
       if (this.sided ? Math.max(...this.scores) >= lim : killer && killer.kills >= lim) this.endMatch(1);
@@ -898,14 +948,18 @@ export class MatchSim {
     p.lastDamageTick = -1e9;
     p.meleeReadyT = 0;
     p.throwReadyT = 0;
+    p.flashUntil = 0;
     if (this.comp) {
       // Eldeki silah ve bombalar raunttan rauntta kalır; istemci doğuştan önce öğrenir (LOADOUT, sonra SPAWN)
       p.respawnAt = 0;
       this.equipComp(p, 0);
     } else {
       p.arms = this.makeArms(p);
-      p.nadeCount[NADE_KIND.FRAG] = ONLINE.nades.fragCount;
-      p.nadeCount[NADE_KIND.SMOKE] = ONLINE.nades.smokeCount;
+      // Silah Yarışı'nda bomba yok (yalnız merdivenin silahı)
+      const n = this.race ? 0 : 1;
+      p.nadeCount[NADE_KIND.FRAG] = ONLINE.nades.fragCount * n;
+      p.nadeCount[NADE_KIND.SMOKE] = ONLINE.nades.smokeCount * n;
+      p.nadeCount[NADE_KIND.FLASH] = ONLINE.nades.flash.count * n;
     }
     // Geçmiş yeni konumdan başlar: ölümden önceki pozlara ateş edilemez
     for (const h of p.hist) h.alive = false;

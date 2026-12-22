@@ -299,7 +299,11 @@ export class BotBrain {
     // --- Atış ---
     const a = p.arms;
     const w = a.weapons[a.slot];
-    if (engaged && this.reaction <= 0 && !sim.frozen) {
+    // Elde bıçak (Silah Yarışı'nın son basamağı): menzile girince keser
+    const knife = !!w.d.melee;
+    if (knife && engaged && this.reaction <= 0 && !sim.frozen) {
+      if (dist < ONLINE.melee.range && Math.abs(wrap(wantYaw - this.yaw)) < 0.5) c.buttons |= BTN.MELEE;
+    } else if (engaged && this.reaction <= 0 && !sim.frozen) {
       const off = Math.hypot(wrap(wantYaw - this.yaw), wantPitch - this.pitch);
       const cone = K.cone * clamp(12 / Math.max(dist, 1), 0.6, 2);
       if (w.mag <= 0) {
@@ -353,7 +357,8 @@ export class BotBrain {
       // Yana kayma (bakış yönüne dik), uzaksa yaklaşma, çok yakınsa geri çekilme
       const fx = -Math.sin(this.yaw);
       const fz = -Math.cos(this.yaw);
-      let fwd = dist > BOTS.engageMaxDist ? 1 : dist < BOTS.tooCloseDist ? -0.7 : 0;
+      // Bıçakla hep üstüne yürür
+      let fwd = knife ? 1 : dist > BOTS.engageMaxDist ? 1 : dist < BOTS.tooCloseDist ? -0.7 : 0;
       // Co-op düşmanı evinden uzaklaşmaz (gördüğüne oradan ateş eder)
       if (fwd > 0 && p.home && Math.hypot(st.pos.x - p.home.x, st.pos.z - p.home.z) > ONLINE.coop.leash) fwd = 0;
       if (fwd > 0 && this.followPath(sim, p, { x: tgt.state.pos.x, z: tgt.state.pos.z }, t)) {
@@ -405,7 +410,8 @@ export class BotBrain {
         }
       } else this.stuckT = 0;
     }
-    if (engaged && c.moveY > 0.35) c.moveY = 0.35; // çatışmada koşmaz
+    if (engaged && !knife && c.moveY > 0.35) c.moveY = 0.35; // çatışmada koşmaz (bıçakla koşar)
+    if (engaged && knife && c.moveY > 0.7) c.buttons |= BTN.SPRINT;
     return c;
   }
 
@@ -439,6 +445,12 @@ export class BotBrain {
   perceive(sim, p, t) {
     const K = this.k;
     const st = p.state;
+    // Flaş bombasıyla kör: kimseyi görmez, hedef bırakılır (son bilinen yere de ateş etmez)
+    if (sim.blinded(p)) {
+      this.target = null;
+      this.seenT = -1;
+      return;
+    }
     const eye = { x: st.pos.x, y: st.pos.y + lerp(1.65, 1.02, st.crouchT), z: st.pos.z };
     const head = { x: 0, y: 0, z: 0 };
     let best = null;

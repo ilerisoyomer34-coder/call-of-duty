@@ -431,6 +431,30 @@ export class Audio {
         this.noiseBurst(dest, t + 0.4 + Math.random() * 0.9, 0.05, { type: 'bandpass', freq: rand(1500, 4000), q: 2, gain: 0.2 });
   }
 
+  // Flaş bombası patlaması: keskin, yüksek "pat" (ateş topu gürlemesi yok), kısa yankı
+  flashBang(pos) {
+    if (!this.ctx) return;
+    const sp = this.spatial(pos, 12, 300);
+    const t = this.now + Math.min(0.5, sp.dist / 343);
+    const dest = this.out(sp.pan * 0.6);
+    dest.gain.value = Math.max(0.1, sp.gain) * 1.1;
+    this.noiseBurst(dest, t, 0.12, { type: 'highpass', freq: 1500, gain: 1, attack: 0.002 });
+    this.noiseBurst(dest, t, 0.35, { type: 'bandpass', freq: 2600, freqEnd: 900, q: 0.7, gain: 0.6 });
+    this.tone(dest, t, 0.18, { freq: 140, freqEnd: 60, gain: 0.5 });
+    const tail = this.noiseBurst(dest, t + 0.04, 0.9, { type: 'lowpass', freq: 1200, gain: 0.25, attack: 0.03 });
+    tail.connect(this.verbIn);
+  }
+
+  // Flaş bombasıyla kulak çınlaması: yüksek ince ton, süre boyunca söner (k: flaşın gücü)
+  earRing(sec, k = 1) {
+    if (!this.ctx) return;
+    const t = this.now;
+    const dest = this.out(0);
+    dest.gain.value = 0.22 * k;
+    this.tone(dest, t, sec, { type: 'sine', freq: 3700, freqEnd: 3450, gain: 0.5, attack: 0.03 });
+    this.tone(dest, t, sec * 0.7, { type: 'sine', freq: 5200, freqEnd: 4900, gain: 0.12, attack: 0.05 });
+  }
+
   // Seri ödülü geliyor (çevrim içi): hava saldırısında jet geçişi (yükselip alçalan uğultu), topçuda düşen mermi ıslığı
   incoming(jet, pos = null) {
     if (!this.ctx) return;

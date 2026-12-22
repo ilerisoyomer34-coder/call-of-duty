@@ -98,9 +98,11 @@ test('anlık görüntü: yerel kayıt kayıpsız, uzak oyuncu 1/64 m', () => {
       { k: NEV.SPAWN, slot: 4, pos: { x: 3, y: 0, z: -31 }, yaw: Math.PI },
       { k: NEV.RELOAD, slot: 2 },
       { k: NEV.ROUND, code: 2, value: 5 },
-      { k: NEV.LOADOUT, primary: 3, secondary: 17, now: true, frags: 1, smokes: 2 },
+      { k: NEV.LOADOUT, primary: 3, secondary: 17, now: true, frags: 1, smokes: 2, flashes: 2 },
       { k: NEV.ROUND_STATE, round: 7, state: 2, attackSide: 0, winner: 1, reason: 4 },
       { k: NEV.BOMB, state: 3, slot: 6, site: 1, pos: { x: 20.5, y: 0, z: 13.5 } },
+      { k: NEV.FLASHED, sec: 3.25, strength: 0.55 },
+      { k: NEV.RACE, slot: 5, tier: 14, flags: 2 },
     ],
   };
   const d = decodeServer(encodeSnapshot(w, s));
@@ -119,8 +121,11 @@ test('anlık görüntü: yerel kayıt kayıpsız, uzak oyuncu 1/64 m', () => {
   assert.ok(Math.abs(p.pos.x - -20.123) <= 1 / 128);
   assert.ok(Math.abs(p.vel.z - -1.25) <= 1 / 256);
   assert.equal(p.weapon, 9);
-  assert.equal(d.events.length, 10);
-  assert.deepEqual(d.events[7], { k: NEV.LOADOUT, primary: 3, secondary: 17, now: true, frags: 1, smokes: 2 });
+  assert.equal(d.events.length, 12);
+  assert.deepEqual(d.events[7], { k: NEV.LOADOUT, primary: 3, secondary: 17, now: true, frags: 1, smokes: 2, flashes: 2 });
+  // Flaş süresi 1/20 sn, gücü yüzde; Silah Yarışı basamağı
+  assert.deepEqual(d.events[10], { k: NEV.FLASHED, sec: 3.25, strength: 0.55 });
+  assert.deepEqual(d.events[11], { k: NEV.RACE, slot: 5, tier: 14, flags: 2 });
   assert.deepEqual(d.events[8], { k: NEV.ROUND_STATE, round: 7, state: 2, attackSide: 0, winner: 1, reason: 4 });
   assert.deepEqual(d.events[9], { k: NEV.BOMB, state: 3, slot: 6, site: 1, pos: { x: 20.5, y: 0, z: 13.5 } });
   // Rekabetçi yerel alanları: para, eylem ve ilerlemesi (1/255)

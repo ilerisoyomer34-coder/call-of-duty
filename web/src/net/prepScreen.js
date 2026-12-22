@@ -62,6 +62,12 @@ export class PrepScreen {
     $('mhPrepSub').textContent = comp ? 'Rekabetçi: tabancanı seç; ana silahı her raunt başında parayla alırsın' : 'Maç başlayınca seçtiğin silahlarla doğarsın';
     $('mhPrep').hidden = true;
     $('mhPrepChip').hidden = true;
+    // Silah Yarışı: silahı merdiven verir, seçilecek bir şey yok; panel açılmaz, hemen hazır
+    if (net.race) {
+      this.dismissed = true;
+      this.ready = true;
+      this.send();
+    }
   }
 
   stop() {
@@ -241,6 +247,10 @@ export class PrepScreen {
       return;
     }
     if (!this.open && !this.dismissed) this.show();
+    if (net.race) {
+      $('mhPrepChip').hidden = true;
+      return;
+    }
     const left = net.timeLeft;
     const t = fmt(Math.ceil(left));
     $('mhPrepTime').textContent = t;

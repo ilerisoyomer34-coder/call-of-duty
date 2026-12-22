@@ -592,6 +592,27 @@ export class Effects {
     this.smoke.spawn(pos.x, pos.y, pos.z, dir.x * 0.5, 0.2, dir.z * 0.5, 0.5, 0.1, 0.4, this.color(0xaaaaaa), 0.2, -0.2, 2);
   }
 
+  // Flaş bombasının patlaması: kısa, çok parlak beyaz ışık ve kıvılcım, az duman (ateş topu yok)
+  flashPop(pos) {
+    const x = pos.x;
+    const y = pos.y + 0.2;
+    const z = pos.z;
+    this.flashLight(_flashPos.set(x, y, z), 0xf4f8ff, 90, 16, 0.12);
+    for (let i = 0; i < 30; i++) {
+      const c = this._c.setRGB(1, 1, rand(0.85, 1));
+      this.add.spawn(x, y, z, rand(-12, 12), rand(2, 12), rand(-12, 12), rand(0.15, 0.45), 0.06, 0.02, c, 1, 10, 0.6);
+    }
+    for (let i = 0; i < 5; i++) {
+      const c = this._c.setRGB(1, 1, 1);
+      this.add.spawn(x, y, z, 0, 0, 0, rand(0.06, 0.12), 0.6, 2.4, c, 1, 0, 0);
+    }
+    for (let i = 0; i < 8; i++) {
+      const g = rand(0.55, 0.75);
+      const c = this._c.setRGB(g, g, g);
+      this.smoke.spawn(x + rand(-0.3, 0.3), y + rand(0, 0.4), z + rand(-0.3, 0.3), rand(-1, 1), rand(0.4, 1.4), rand(-1, 1), rand(1.5, 3), 0.5, rand(1.6, 2.6), c, 0.45, -0.1, 0.8, rand(-0.4, 0.4), 0.06);
+    }
+  }
+
   explosion(pos, scale = 1) {
     const x = pos.x;
     const y = pos.y + 0.3;
@@ -794,6 +815,7 @@ export class Effects {
   }
 }
 const NEGZ = new THREE.Vector3(0, 0, -1);
+const _flashPos = new THREE.Vector3();
 const _bh = { point: new THREE.Vector3(), normal: new THREE.Vector3(), dist: 0 };
 const _bv = new THREE.Vector3();
 const _bw = new THREE.Vector3();

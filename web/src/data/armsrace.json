@@ -1,0 +1,5 @@
+{
+  "_": "Silah Yarışı (Tactical Strike'tan; kullanıcı isteği \"hepsini al\"): herkes kendine (FFA), her öldürmede merdivenin bir sonraki silahına geçer; son basamak bıçak, bıçakla öldüren maçı kazanır. meleeSteal: bıçakla öldürülen bir basamak geriler (ilk basamakta kalır). Merdivendeki silahların hepsi çevrim içinde kullanılabilir olmalı (bıçak hariç: o yalnız burada). Ağ dizini: basamak sırası (NEV.RACE)",
+  "ladder": ["kr4", "ak47", "g95", "bren2", "stm556", "mp7", "smg", "m4super90", "ithaca37", "kt9", "uar10", "awm", "d50", "pistol", "knife"],
+  "meleeSteal": true
+}

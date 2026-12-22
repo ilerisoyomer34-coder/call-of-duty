@@ -27,7 +27,7 @@ async function load(entry, stubs) {
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
 }
 const { Ally } = await load('../src/ally.js', { 'soldier.js': 'export function createSoldier() { throw new Error("testte yok"); }' });
-const { applyRadialDamage } = await load('../src/grenades.js', { 'models.js': 'export const buildGrenade = () => null, buildSmokeGrenade = () => null, buildRocket = () => null;' });
+const { applyRadialDamage } = await load('../src/grenades.js', { 'models.js': 'export const buildGrenade = () => null, buildSmokeGrenade = () => null, buildFlashGrenade = () => null, buildRocket = () => null;' });
 
 test('bölge: isabetin askerin ayağından yüksekliği (oyuncuyla aynı kural), çömelmiş askerde boy kısalır', () => {
   const a = { pos: { y: 2 }, state: { height: 1.8 } };

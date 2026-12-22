@@ -12,7 +12,7 @@
 import { NEV, PHASE, SIDE, SLOT_NONE, WEAPON_NONE, WEAPON_MELEE, WEAPON_FRAG } from '../../shared/net/protocol.js';
 import { TICK_DT } from '../../shared/constants.js';
 import { modsFromIndices } from '../../shared/sim/mods.js';
-import { COMP_RULES as C, ROUND_STATE, ROUND_REASON, BOMB, ACT, BUY_ITEMS, actionFor, actionTime, killReward, roundReward, clampMoney, bombDamage, siteAt } from '../../shared/sim/competitive.js';
+import { COMP_RULES as C, compConfig, compSites, ROUND_STATE, ROUND_REASON, BOMB, ACT, BUY_ITEMS, actionFor, actionTime, killReward, roundReward, clampMoney, bombDamage, siteAt } from '../../shared/sim/competitive.js';
 
 const SEC = (s) => Math.round(s / TICK_DT);
 
@@ -20,9 +20,12 @@ export class CompRules {
   constructor(sim) {
     this.sim = sim;
     const o = sim.rules.compOverrides || {};
+    // Bomba modunun türü (modes.json → rules.comp: true Rekabetçi, 'casual' Sıradan, 'wingman' Kanatçı): raunt
+    // sayıları, başlangıç parası ve bölge sayısı competitive.json → variants'tan
+    this.cfg = compConfig(sim.rules.comp);
     // Testler süreleri kısaltabilir (rooms.js → COMP_BUY / COMP_ROUND / COMP_BOMB)
-    this.R = { ...C.rounds, ...(o.rounds || {}) };
-    this.B = { ...C.bomb, ...(o.bomb || {}) };
+    this.R = { ...this.cfg.rounds, ...(o.rounds || {}) };
+    this.B = { ...this.cfg.bomb, ...(o.bomb || {}) };
     this.round = 0;
     this.attackSide = SIDE.RED;
     this.state = ROUND_STATE.BUY;
@@ -32,7 +35,8 @@ export class CompRules {
     this.targetSite = 0; // saldıran botların bu rauntta gittiği bölge
     this.bomb = { state: BOMB.NONE, carrier: null, x: 0, y: 0, z: 0, site: -1, plantTick: 0 };
     this.pendingEnd = false;
-    this.sites = sim.arena.sites || [];
+    // Kanatçı'da tek bölge (istemci de aynı kesimi çizer: compSites)
+    this.sites = compSites(sim.arena.sites, this.cfg);
   }
 
   get live() {
@@ -41,10 +45,10 @@ export class CompRules {
 
   // Oyuncuya rekabetçi alanları (addPlayer)
   initPlayer(p) {
-    p.money = C.money.start;
+    p.money = this.cfg.money.start;
     p.compPrimary = null; // satın alınan ana silah (yoksa yalnız tabanca)
     p.compMods = null;
-    p.compNades = [0, 0];
+    p.compNades = [0, 0, 0]; // [frag, sis, flaş]
     p.useT = 0;
     p.useKind = ACT.NONE;
   }
@@ -101,22 +105,21 @@ export class CompRules {
     for (const p of sim.players) {
       if (!p) continue;
       if (p.alive) {
-        p.compNades[0] = p.nadeCount[0];
-        p.compNades[1] = p.nadeCount[1];
+        for (let k = 0; k < 3; k++) p.compNades[k] = p.nadeCount[k];
       } else {
         p.compPrimary = null;
         p.compMods = null;
-        p.compNades[0] = p.compNades[1] = 0;
+        p.compNades.fill(0);
       }
     }
     if (this.round === 1 || half) {
       this.lossStreak[0] = this.lossStreak[1] = 0;
       for (const p of sim.players) {
         if (!p) continue;
-        p.money = C.money.start;
+        p.money = this.cfg.money.start;
         p.compPrimary = null;
         p.compMods = null;
-        p.compNades[0] = p.compNades[1] = 0;
+        p.compNades.fill(0);
       }
     }
     this.state = ROUND_STATE.BUY;
@@ -335,7 +338,7 @@ export class CompRules {
       p.compPrimary = it.id;
       p.compMods = modsFromIndices(it.id, mods);
     } else {
-      const k = it.kind === 'frag' ? 0 : 1;
+      const k = it.kind === 'frag' ? 0 : it.kind === 'smoke' ? 1 : 2;
       if (p.compNades[k] >= C.nades[it.kind]) return false;
       p.compNades[k]++;
     }

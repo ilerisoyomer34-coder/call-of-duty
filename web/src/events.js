@@ -50,6 +50,8 @@ export const EV = Object.freeze({
   NET_ROUND_STATE: 'NET_ROUND_STATE', // Rekabetçi: { round, state (satın alma/raunt/sonu), attackSide, winner, reason }
   NET_BOMB: 'NET_BOMB', // Rekabetçi: { state, slot, site, pos } bombanın durumu değişti
   NET_STREAK: 'NET_STREAK', // seri ödülü: { slot, kind, state (0 hazır, 1 kullanıldı), pos, yaw }
+  NET_FLASHED: 'NET_FLASHED', // flaş bombasıyla kör oldun: { sec, strength }
+  NET_RACE: 'NET_RACE', // Silah Yarışı: { slot, tier, flags (RACE_FLAG) }
   NET_COOP: 'NET_COOP', // Kampanya Co-op'u: { stage, state (shared/sim/coop.js → COOP_STATE), left, mask }
   NET_MATCH_END: 'NET_MATCH_END', // { winner, reason, scoreA, scoreB }
   NET_CHAT: 'NET_CHAT', // maç içi sohbet satırı: { slot, flags (CHAT_FLAG), text?, radio? (kalıp dizini) }

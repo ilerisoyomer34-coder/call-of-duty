@@ -283,7 +283,12 @@ Kural: `shared/` altında DOM, THREE, `Date.now`, `performance.now` ve `Math.ran
 | Co-op: Yapay Zekâya Karşı | Takım mavi tarafta (en çok 4), karşıda 6 bot; 50 öldürme ya da 8 dk |
 | Deneme odası | Botsuz, süresiz |
 | Rekabetçi | 5v5, bomba kur / imha et; 7 raunt alan kazanır (en çok 12, 6'dan sonra roller değişir); raunt içinde doğuş yok; para ve satın alma |
+| Sıradan | Rekabetçinin rahatı: 5v5, 5 raunt alan kazanır (en çok 8), 1.000 $ ile başlanır, dost ateşi yok (`competitive.json → variants.casual`) |
+| Kanatçı | 2v2, tek bomba bölgesi, 6 raunt alan kazanır (en çok 10), kısa rauntlar (`variants.wingman`) |
+| Silah Yarışı | 8 kişi herkes kendine; her öldürmede merdivenin sonraki silahı, son silah bıçak, bıçakla öldüren kazanır; bıçakla öldürülen bir silah geri düşer; 10 dk (`armsrace.json`, `server/game/race.js`) |
 | Kampanya Co-op | 1–4 insan + Alfa botları; seçilen görevin aşamaları sırayla; 20 dk |
+
+**Flaş bombası** (Tactical Strike'tan): komutta `THROW_FRAG | THROW_SMOKE` birlikte. Sunucu bombayı el bombası gibi yürütür; patlayınca gözü patlamayı gören (duvar ve sis kesmez ise) herkese bakış yönü ve uzaklığa göre körlük süresi verir (`grenade.js → flashAmount`), kör olana `NEV.FLASHED`; bot o süre kimseyi görmez. Atan ve takım arkadaşı da kör olabilir. Hasar yok.
 
 Arenalar (`data/arenas.json`):
 - Depo: elle kurulmuş (`src/maps/depo.js`; nokta simetrik, doğuşlar birbirini görmez).

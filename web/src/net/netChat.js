@@ -95,7 +95,7 @@ export class NetChat {
     this.active = true;
     this.clear();
     // Rekabetçide bomba kalıpları
-    const comp = net.welcome?.mode === 'competitive';
+    const comp = !!net.comp;
     if (comp !== this.comp) {
       this.comp = comp;
       this.wheel.setSlices(this.radioSpec(comp).slices);

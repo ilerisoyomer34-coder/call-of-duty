@@ -1159,6 +1159,21 @@ export function buildSmokeGrenade() {
   return g;
 }
 
+// Flaş bombası (çevrim içi): sis bombasıyla aynı silindir, gövde koyu, delikli açık bantlarla ayırt edilir
+export function buildFlashGrenade() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 12), mat(0x3a3d40, 0.5, 0.5)));
+  const bandMat = mat(0xcfd4d8, 0.4, 0.3);
+  for (const y of [-0.025, 0.025]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0315, 0.0315, 0.012, 12), bandMat);
+    band.position.y = y;
+    g.add(band);
+  }
+  B(g, 0.022, 0.03, 0.022, mat(0x6d7072, 0.4, 0.8), 0, 0.065, 0);
+  B(g, 0.012, 0.06, 0.02, mat(0x6d7072, 0.4, 0.8), 0.02, 0.045, 0);
+  return g;
+}
+
 export function buildC4() {
   const g = new THREE.Group();
   B(g, 0.22, 0.08, 0.14, mat(0xcfc6a8, 0.9, 0), 0, 0.04, 0);

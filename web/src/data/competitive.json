@@ -23,7 +23,13 @@
       "lmg": 3800
     },
     "frag": 300,
-    "smoke": 300
+    "smoke": 300,
+    "flash": 200
   },
-  "nades": { "frag": 1, "smoke": 1 }
+  "nades": { "frag": 1, "smoke": 1, "flash": 2 },
+  "variants": {
+    "_": "Bomba modunun türleri (Tactical Strike'tan; kullanıcı isteği \"hepsini al\"): modes.json → rules.comp bu anahtarı verir; değerler yukarıdakilerin üstüne yazılır (shared/sim/competitive.js → compConfig). casual Sıradan: daha kısa maç, bol başlangıç parası (dost ateşi modes.json'da kapalı). wingman Kanatçı: 2v2, tek bomba bölgesi (sites: 1), kısa raunt.",
+    "casual": { "rounds": { "toWin": 5, "max": 8, "half": 4, "buySec": 10, "roundSec": 110, "postSec": 4 }, "money": { "start": 1000 } },
+    "wingman": { "rounds": { "toWin": 6, "max": 10, "half": 5, "buySec": 12, "roundSec": 85, "postSec": 4 }, "sites": 1 }
+  }
 }

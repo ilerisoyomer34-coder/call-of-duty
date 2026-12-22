@@ -9,6 +9,10 @@
 import { CONSUMABLES } from './loadout.js';
 import { ONLINE } from './config.js';
 import { EV } from './events.js';
+import NADES from './data/onlineNades.json' with { type: 'json' };
+
+// Flaş bombası mağazada yok (yalnız çevrim içi): yuvanın adı veriden
+const FLASH_DEF = NADES.flash;
 
 export const KIT_ACTIONS = ['useItem1', 'useItem2'];
 
@@ -33,12 +37,12 @@ export class KitSystem {
     this.emit();
   }
 
-  // Çevrim içi maç: yuvada her doğuşta sis bombası (ONLINE.nades.smokeCount; Rekabetçide satın alınan adet n);
+  // Çevrim içi maç: yuvalarda her doğuşta sis ve flaş bombası (ONLINE.nades; Rekabetçide satın alınan adetler);
   // envanterden düşmez, sunucu sayar
-  resetOnline(n = ONLINE.nades.smokeCount) {
+  resetOnline(n = ONLINE.nades.smokeCount, flash = ONLINE.nades.flash.count) {
     this.active = true;
     this.online = true;
-    this.slots = [n > 0 ? { id: 'smoke', def: CONSUMABLES.get('smoke'), left: n } : null, null];
+    this.slots = [n > 0 ? { id: 'smoke', def: CONSUMABLES.get('smoke'), left: n } : null, flash > 0 ? { id: 'flash', def: FLASH_DEF, left: flash } : null];
     this.using = null;
     this.adrenalineUsed = 0;
     this.game.player.usingItem = false;
@@ -122,6 +126,9 @@ export class KitSystem {
         return;
       case 'smoke':
         g.weapons.startThrow('smoke', KIT_ACTIONS[i]);
+        return;
+      case 'flash':
+        g.weapons.startThrow('flash', KIT_ACTIONS[i]);
         return;
       case 'frag':
         g.weapons.startThrow('frag', KIT_ACTIONS[i]);

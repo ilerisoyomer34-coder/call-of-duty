@@ -1444,6 +1444,7 @@ body.touch .mhPrepCard { width: 96px; }
 .mhBuyCard.poor .pr { color: var(--red); }
 .mhBuyNade { display: block; height: 40px; background: center / 34px no-repeat; }
 .mhBuyNade.frag { background-image: radial-gradient(circle at 50% 58%, #56603d 0 13px, transparent 14px), linear-gradient(#8a8f80, #8a8f80); background-size: 100% 100%, 6px 9px; background-position: center, 50% 6px; }
+.mhBuyNade.flash { background-image: radial-gradient(circle at 50% 58%, #3a3d40 0 11px, transparent 12px), radial-gradient(circle at 50% 58%, #f3f6ff 0 16px, transparent 17px), linear-gradient(#cfd4d8, #cfd4d8); background-size: 100% 100%, 100% 100%, 6px 9px; background-position: center, center, 50% 6px; }
 .mhBuyNade.smoke { background-image: radial-gradient(circle at 50% 58%, #8e9396 0 12px, transparent 13px), linear-gradient(#c9a23a, #c9a23a); background-size: 100% 100%, 6px 9px; background-position: center, 50% 6px; }
 body.touch .mhBuyBox { padding: 8px 10px; gap: 5px; }
 body.touch .mhBuyBox .mhPrepHead h2 { font-size: 18px; }
@@ -1464,6 +1465,18 @@ body.coop .mhInfo { display: none; }
 .siteTag small { font: 600 11px/1 var(--f-num); color: var(--sand); }
 .siteTag.planted b { color: #ff5a3c; border-color: #ff5a3c; }
 .siteTag[hidden] { display: none; }
+/* Silah Yarışı (src/net/raceHud.js): basamak şeridi skor çubuğunun altında */
+.mhRace { display: flex; flex-direction: column; gap: 3px; min-width: 220px; max-width: 92vw; padding: 5px 10px; background: rgba(13,16,19,.7); border-left: 3px solid #e8b04a; }
+.mhRace[hidden] { display: none; }
+.mhRaceRow { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.mhRaceRow b { font: 800 13px/1 var(--f-num); color: #e8b04a; }
+.mhRaceRow span { font: 700 12px/1 var(--f-ui); letter-spacing: .08em; color: var(--sand); }
+.mhRaceRow small, .mhRaceLead { font: 600 11px/1.2 var(--f-ui); color: var(--sand-dim); }
+.mhRaceTrack { display: block; height: 3px; background: rgba(255,255,255,.12); }
+.mhRaceTrack b { display: block; height: 100%; width: 0; background: #e8b04a; transition: width .3s; }
+body.race .mhInfo { display: none; }
+/* Flaş bombası: ekranın tamamı beyaz (HUD'un da üstünde, dokunuşu kesmez) */
+.mhFlash { position: fixed; inset: 0; background: #fbfcff; pointer-events: none; z-index: 40; opacity: 0; }
 .mhStreaks { display: flex; gap: 4px; }
 .mhStreak { pointer-events: auto; display: flex; align-items: center; gap: 5px; padding: 3px 8px; background: rgba(13,16,19,.62); border: 1px solid var(--line); color: var(--sand-dim); font: 600 11px/1 var(--f-ui); letter-spacing: .08em; cursor: pointer; }
 .mhStreak b { color: var(--sand-dim); font-weight: 700; }
@@ -1849,10 +1862,18 @@ body.touch #squad { display: none; }
       </div>
       <!-- Kampanya Co-op'u (src/net/coopHud.js): aşama ve hedef -->
       <div class="mhCoop" id="mhCoop" hidden><b id="mhCoopStage"></b><span id="mhCoopText"></span></div>
+      <!-- Silah Yarışı (src/net/raceHud.js): basamak, eldeki ve sıradaki silah, lider -->
+      <div class="mhRace" id="mhRace" hidden>
+        <div class="mhRaceRow"><b id="mhRaceTier">1/15</b><span id="mhRaceGun"></span><small id="mhRaceNext"></small></div>
+        <i class="mhRaceTrack"><b id="mhRaceBar"></b></i>
+        <small class="mhRaceLead" id="mhRaceLead"></small>
+      </div>
       <!-- Seri ödülleri (src/net/streakHud.js): ilerleme ve hazır olanı kullan (7/8/9 ya da dokun) -->
       <div class="mhStreaks" id="mhStreaks" hidden></div>
     </div>
     <div class="mhBanner" id="mhBanner" hidden></div>
+    <!-- Flaş bombasıyla körlük (src/net/flashFx.js): bembeyaz, sonra açılır -->
+    <div class="mhFlash" id="mhFlash" hidden></div>
     <div class="mhFeed" id="mhFeed" aria-live="polite"></div>
     <div class="mhDeath" id="mhDeath" hidden><b id="mhKiller"></b><span id="mhRespawn"></span></div>
     <!-- Rekabetçi (src/net/compHud.js): kurma/imha çubuğu; izleme şeridi; satın alma (rol/para/bomba üst şeritte) -->

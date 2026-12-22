@@ -22,7 +22,8 @@ export class CompWorld {
   start(net) {
     this.stop();
     this.net = net;
-    const sites = ARENAS[net.welcome.map]?.sites || [];
+    // Kanatçı'da tek bölge (gameClient comp.sites sunucuyla aynı kesim)
+    const sites = net.comp?.sites || ARENAS[net.welcome.map]?.sites || [];
     this.sites = sites;
     const V = COMP_VIEW;
     const g = new THREE.Group();
@@ -87,7 +88,7 @@ export class CompWorld {
     }
     // Kurulu bomba: kalan süre azaldıkça bip sıklaşır (sayaç sunucunun raunt süresi: kurulunca bombanın süresi)
     const left = this.net.phase === PHASE.LIVE ? this.net.timeLeft : 0;
-    const k = Math.max(0, Math.min(1, left / COMP_RULES.bomb.timerSec));
+    const k = Math.max(0, Math.min(1, left / (this.net.comp?.cfg || COMP_RULES).bomb.timerSec));
     const period = COMP_VIEW.beepFast + (COMP_VIEW.beepSlow - COMP_VIEW.beepFast) * k;
     this.blinkT += dt;
     if (this.blinkT >= period) {

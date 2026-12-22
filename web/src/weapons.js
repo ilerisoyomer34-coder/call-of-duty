@@ -72,7 +72,7 @@ export class PlayerWeapons {
     // Teçhizattan gelen (satın alınmış) el bombaları toplamın içindedir ve en son atılır: önce görevin verdiği
     // bombalar harcanır, satın alınanlar yalnız gerekince envanterden düşer (kit.js)
     this.kitFrags = 0;
-    this.throwKind = 'frag'; // 'frag' | 'smoke'
+    this.throwKind = 'frag'; // 'frag' | 'smoke' | 'flash' (flaş yalnız çevrim içinde)
     this.cookAction = 'grenade'; // pimi çekilen bombayı tutan tuş (el bombası ya da sarf yuvası)
     this.cookT = 0;
     this.nadeLatched = false; // dokunmatikte kısa dokunuşla hazırda tutulan bomba (AT ya da BOMBA ile atılır)
@@ -1150,7 +1150,7 @@ export class PlayerWeapons {
     } else if (g.net) {
       // Çevrim içi: atış komutla sunucuya gider (komutun bakışı yön), bomba sunucunun olayıyla görünür (NEV.NADE)
       g.net.onThrow(this.throwKind);
-      if (this.throwKind === 'smoke') g.events.emit(EV.ITEM_USED, { id: 'smoke' });
+      if (this.throwKind === 'smoke' || this.throwKind === 'flash') g.events.emit(EV.ITEM_USED, { id: this.throwKind });
       else {
         this.grenades--;
         g.events.emit('grenades', this.grenades);

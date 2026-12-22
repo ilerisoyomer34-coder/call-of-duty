@@ -1132,7 +1132,8 @@ export class Game {
     // Eklentiler sunucuya gönderilenle aynı (sunucu aynı kuralla doğrular: shared/sim/mods.js)
     for (const id of ids) {
       weapons[id] = null;
-      mods[id] = this.gunsmith.modsFor(id);
+      // Silah Yarışı'nda eklenti yok (sunucu merdivenin silahını eklentisiz kurar)
+      mods[id] = this.net?.race ? null : this.gunsmith.modsFor(id);
     }
     return { weapons, slots: ids, grenades: this.net?.nades ? this.net.nades.frag : ONLINE.nades.fragCount, current: ids[0], mods };
   }
@@ -1179,7 +1180,7 @@ export class Game {
       this.buildScene('online');
       this.mission.build();
       this.physics.setMap(this.world);
-      this.kit.resetOnline(net.nades?.smoke);
+      this.kit.resetOnline(net.nades?.smoke, net.nades?.flash);
       this.weapons.reset(this.onlineLoadout());
       this.hud.bakeMinimap();
       this.player.applyCamera(this.camera, 0);

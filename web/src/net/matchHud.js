@@ -11,6 +11,9 @@ import { weaponShortName } from '../weaponInfo.js';
 import { PrepScreen } from './prepScreen.js';
 import { CompHud } from './compHud.js';
 import { StreakHud } from './streakHud.js';
+import { RaceHud } from './raceHud.js';
+import { RACE_LAST } from '../../shared/sim/armsrace.js';
+import { FlashFx } from './flashFx.js';
 import { CoopHud } from './coopHud.js';
 import { NetChat } from './netChat.js';
 import { COMP_RULES, BOMB } from '../../shared/sim/competitive.js';
@@ -43,6 +46,8 @@ export class MatchHud {
     this.comp = new CompHud(game, this);
     this.streaks = new StreakHud(game, this);
     this.coop = new CoopHud(game, this);
+    this.race = new RaceHud(game, this);
+    this.flash = new FlashFx(game);
     // Maç içi iletişim (M8): sohbet, telsiz çarkı, takım işaretleri, susturma
     this.chat = new NetChat(game, this);
     $('mhBar').addEventListener('click', () => {
@@ -88,6 +93,8 @@ export class MatchHud {
     this.comp.start(net);
     this.streaks.start(net);
     this.coop.start(net);
+    this.race.start(net);
+    this.flash.clear();
     this.chat.start(net);
     // Maç başındaki çevrim içi istatistik: sonda kazanılan XP ve terfi bunun farkıyla (sunucu maç sonunda yazar)
     this.statsBefore = null;
@@ -106,6 +113,8 @@ export class MatchHud {
     this.comp.stop();
     this.streaks.stop();
     this.coop.stop();
+    this.race.stop();
+    this.flash.clear();
     this.chat.stop();
     this.active = false;
     this.net = null;
@@ -178,7 +187,7 @@ export class MatchHud {
     const limit = net.welcome.scoreLimit;
     const C = net.comp;
     // Rekabetçide scoreLimit kazanmak için gereken raunt (sunucunun kuralı)
-    const toWin = limit || COMP_RULES.rounds.toWin;
+    const toWin = limit || (C?.cfg || COMP_RULES).rounds.toWin;
     $('mhLimit').textContent = K ? 'KAMPANYA' : C ? (C.round ? `RAUNT ${C.round} · İLK ${toWin}` : `İLK ${toWin} RAUNT`) : limit ? `${limit} öldürme` : '';
     const left = net.timeLeft;
     // Rekabetçide her evrenin süresi (raunt, satın alma, raunt sonu; bomba kurulunca bombanın)
@@ -187,6 +196,8 @@ export class MatchHud {
     $('mhTime').classList.toggle('bomb', !!C && C.bomb.state === BOMB.PLANTED);
     this.comp.update(dt, input);
     this.coop.update();
+    this.race.update();
+    this.flash.update(dt);
     this.streaks.update(net.state === 'playing' && !this.overlayOpen ? input : { pressed: () => false });
     this.prep.update();
     // Teçhizat paneli açıkken geri sayım panelin kendi sayacında
@@ -212,18 +223,27 @@ export class MatchHud {
 
   sortedRoster() {
     const net = this.net;
-    return [...net.roster].sort((a, b) => (net.remotes.sided ? a.side - b.side : 0) || b.kills - a.kills || b.score - a.score || a.deaths - b.deaths);
+    // Silah Yarışı'nda önce basamak (sunucunun sıralamasıyla aynı)
+    const tier = net.race ? (a, b) => this.race.tierOf(b.slot) - this.race.tierOf(a.slot) : () => 0;
+    return [...net.roster].sort((a, b) => (net.remotes.sided ? a.side - b.side : 0) || tier(a, b) || b.kills - a.kills || b.score - a.score || a.deaths - b.deaths);
   }
 
   renderBoard(body) {
     const net = this.net;
     const rows = this.sortedRoster();
-    const sig = rows.map((p) => `${p.slot}:${p.kills}:${p.deaths}:${p.score}:${Math.round(p.ping / 10)}:${this.chat.isMuted(p.id) ? 1 : 0}`).join('|');
+    const race = !!net.race;
+    const sig = rows.map((p) => `${p.slot}:${p.kills}:${p.deaths}:${p.score}:${race ? this.race.tierOf(p.slot) : ''}:${Math.round(p.ping / 10)}:${this.chat.isMuted(p.id) ? 1 : 0}`).join('|');
     if (sig === this.boardSig && body.children.length) return;
     this.boardSig = sig;
     body.textContent = '';
     const myParty = net.roster.find((p) => p.slot === net.slot)?.party;
     let side = -1;
+    // Silah Yarışı: puan yerine basamak sütunu
+    if (race) {
+      const h = el('div', 'mhRow head');
+      h.append(el('span', 'nm', 'SİLAH YARIŞI'), el('span', '', 'ÖLD.'), el('span', '', 'ÖLÜM'), el('span', '', 'SİLAH'), el('span', '', 'PİNG'));
+      body.append(h);
+    }
     for (const p of rows) {
       if (net.remotes.sided && p.side !== side) {
         side = p.side;
@@ -247,7 +267,8 @@ export class MatchHud {
           this.renderBoard(body);
         });
       }
-      r.append(nm, el('span', '', String(p.kills)), el('span', '', String(p.deaths)), el('span', '', String(p.score)), el('span', '', p.flags & RF.BOT ? '—' : String(p.ping)));
+      const third = race ? `${Math.min(this.race.tierOf(p.slot), RACE_LAST) + 1}` : String(p.score);
+      r.append(nm, el('span', '', String(p.kills)), el('span', '', String(p.deaths)), el('span', '', third), el('span', '', p.flags & RF.BOT ? '—' : String(p.ping)));
       body.append(r);
     }
   }
@@ -283,12 +304,16 @@ export class MatchHud {
     $('mhEndSub').textContent = net.coop
       ? `${this.coop.levelName(net.coop.level)} · ${r.scoreA}/${r.scoreB} aşama · ${r.winner === SIDE.BLUE ? 'takım tahliye edildi' : 'süre doldu'}`
       : net.comp
-      ? `Mavi ${r.scoreA} – ${r.scoreB} Kırmızı · ${r.winner === SIDE.NONE ? 'raunt sınırı (berabere)' : `ilk ${net.welcome.scoreLimit || COMP_RULES.rounds.toWin} raunt`}`
+      ? `Mavi ${r.scoreA} – ${r.scoreB} Kırmızı · ${r.winner === SIDE.NONE ? 'raunt sınırı (berabere)' : `ilk ${net.welcome.scoreLimit || (net.comp?.cfg || COMP_RULES).rounds.toWin} raunt`}`
       : net.remotes.sided
         ? `Mavi ${r.scoreA} – ${r.scoreB} Kırmızı · ${r.reason === 1 ? 'skor sınırı' : 'süre doldu'}`
-        : r.reason === 1
-          ? 'Öldürme sınırına ulaşıldı'
-          : 'Süre doldu';
+        : net.race
+          ? r.reason === 1
+            ? 'Son silahla (bıçak) öldürdü'
+            : 'Süre doldu: en ileri silahtaki kazanır'
+          : r.reason === 1
+            ? 'Öldürme sınırına ulaşıldı'
+            : 'Süre doldu';
     this.boardSig = '';
     this.renderBoard($('mhEndBody'));
     this.showXp();

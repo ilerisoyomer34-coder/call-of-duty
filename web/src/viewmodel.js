@@ -786,7 +786,7 @@ export class Viewmodel {
     const cooking = W.state === 'cooking';
     const throwing = W.state === 'throwing';
     // Eldeki bomba: el bombası ya da sis (sarf yuvasından)
-    const nade = W.throwKind === 'smoke' ? this.smokeNade : this.grenade;
+    const nade = W.throwKind !== 'frag' ? this.smokeNade : this.grenade;
     (nade === this.grenade ? this.smokeNade : this.grenade).visible = false;
     nade.visible = cooking || (throwing && W.stateT < 0.12);
     if (cooking || throwing) {
@@ -822,7 +822,7 @@ export class Viewmodel {
     const elbowR = rightHand.clone().add(_v.set(...HAND_VIEW.elbowRight));
     const elbowL = leftHand.clone().add(_v.set(...(handgun ? HAND_VIEW.elbowPistol : HAND_VIEW.elbowLeft)));
     if (cooking || throwing) {
-      leftHand.copy((W.throwKind === 'smoke' ? this.smokeNade : this.grenade).position).add(_v.set(0.01, -0.04, 0.05));
+      leftHand.copy((W.throwKind !== 'frag' ? this.smokeNade : this.grenade).position).add(_v.set(0.01, -0.04, 0.05));
       elbowL.set(-0.3, -0.35, leftHand.z + 0.3);
     }
     if (knifeOn) {

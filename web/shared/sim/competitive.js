@@ -3,10 +3,41 @@
 // dizinleri ağda taşınır, kurma/imha koşulu istemcide hareketi durdurur (tahmin sunucunun gördüğü komutla aynı
 // kalsın). Saf modül: DOM, THREE, rastgelelik yok. Değerler src/data/competitive.json.
 import COMP from '../../src/data/competitive.json' with { type: 'json' };
+import MODES from '../../src/data/modes.json' with { type: 'json' };
 import META from '../../src/data/weapons.json' with { type: 'json' };
 import { onlineChoices } from './loadout.js';
 
 export const COMP_RULES = COMP;
+
+// Bomba modunun türü: modes.json → rules.comp (true → '' Rekabetçi; 'casual' Sıradan, 'wingman' Kanatçı); bomba
+// modu değilse null. İstemci mod kimliğinden (karşılamadaki mod) aynı türü bulur
+export function compVariantOf(mode) {
+  const r = MODES.modes.find((m) => m.id === mode)?.rules;
+  if (!r?.comp) return null;
+  return typeof r.comp === 'string' ? r.comp : '';
+}
+export const isCompMode = (mode) => compVariantOf(mode) !== null;
+
+// Türün kuralları: Rekabetçi'nin değerleri, üstüne variants[tür] (raunt, para, bomba; sites bölge sayısı)
+const _cfg = new Map();
+export function compConfig(variant) {
+  const key = typeof variant === 'string' ? variant : '';
+  let c = _cfg.get(key);
+  if (!c) {
+    const V = (key && COMP.variants?.[key]) || {};
+    c = {
+      rounds: { ...COMP.rounds, ...(V.rounds || {}) },
+      bomb: { ...COMP.bomb, ...(V.bomb || {}) },
+      money: { ...COMP.money, ...(V.money || {}) },
+      siteCount: V.sites || Infinity,
+    };
+    _cfg.set(key, c);
+  }
+  return c;
+}
+
+// Arenanın bomba bölgelerinden bu türde kullanılanlar (Kanatçı'da yalnız ilki)
+export const compSites = (sites, cfg) => (sites || []).slice(0, cfg.siteCount);
 
 // Raunt durumu (NEV.ROUND_STATE) ve bitiş nedeni
 export const ROUND_STATE = { BUY: 0, LIVE: 1, POST: 2 };
@@ -32,6 +63,7 @@ export const BUY_ITEMS = [
     .sort((a, b) => a.price - b.price || (a.id < b.id ? -1 : 1)),
   { kind: 'frag', id: 'frag', price: COMP.prices.frag },
   { kind: 'smoke', id: 'smoke', price: COMP.prices.smoke },
+  { kind: 'flash', id: 'flash', price: COMP.prices.flash },
 ];
 export const buyIndex = (id) => BUY_ITEMS.findIndex((it) => it.id === id);
 

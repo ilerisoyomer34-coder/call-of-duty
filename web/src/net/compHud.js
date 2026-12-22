@@ -77,7 +77,7 @@ export class CompHud {
     if (!this.net) return;
     const mh = this.mh;
     if (c.state === ROUND_STATE.BUY) {
-      const half = c.round === COMP_RULES.rounds.half + 1;
+      const half = c.round === (c.cfg || COMP_RULES).rounds.half + 1;
       mh.banner(half ? `İKİNCİ YARI · ROLLER DEĞİŞTİ · RAUNT ${c.round}` : `RAUNT ${c.round} · SATIN ALMA`, COMP_VIEW.bannerSec);
     } else if (c.state === ROUND_STATE.LIVE) {
       mh.banner(this.attacking ? 'SALDIR · BOMBAYI KUR' : 'SAVUN · BÖLGELERİ TUT', 1.6);

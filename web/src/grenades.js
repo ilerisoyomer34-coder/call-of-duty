@@ -1,7 +1,7 @@
 // El bombaları ve patlamalar: sekme fiziği, fitil, alan hasarı (görüş hattı kontrollü), sarsıntı.
 import * as THREE from 'three';
 import { GRENADE, ALLY } from './config.js';
-import { buildGrenade, buildSmokeGrenade, buildRocket } from './models.js';
+import { buildGrenade, buildSmokeGrenade, buildFlashGrenade, buildRocket } from './models.js';
 import { clamp, rand, rayCylinder } from './util.js';
 import { ARMOR_DATA } from './armor.js';
 import { CONSUMABLES } from './loadout.js';
@@ -29,8 +29,7 @@ export class GrenadeSystem {
 
   // Çevrim içi bomba: yörünge paylaşılan adımla (sunucuyla aynı dünya, aynı başlangıç); patlamayı sunucu söyler
   netSpawn(e) {
-    const smoke = e.kind === NADE_KIND.SMOKE;
-    const mesh = smoke ? buildSmokeGrenade() : buildGrenade();
+    const mesh = e.kind === NADE_KIND.SMOKE ? buildSmokeGrenade() : e.kind === NADE_KIND.FLASH ? buildFlashGrenade() : buildGrenade();
     mesh.position.set(e.pos.x, e.pos.y, e.pos.z);
     mesh.traverse((o) => o.isMesh && (o.castShadow = true));
     this.game.scene.add(mesh);
@@ -46,7 +45,11 @@ export class GrenadeSystem {
     }
     _v.set(e.pos.x, e.pos.y, e.pos.z);
     if (e.kind === NADE_KIND.SMOKE) this.popSmoke(_v);
-    else if (e.kind === BLAST_STRIKE) this.game.blastFx(_v.clone().setY(_v.y + 0.2), ONLINE.strikeFx.radius, ONLINE.strikeFx.scale);
+    else if (e.kind === NADE_KIND.FLASH) {
+      // Flaş: hasarsız; körlüğü sunucu yalnız görene bildirir (NEV.FLASHED → flashFx)
+      this.game.effects.flashPop(_v);
+      this.game.audio.flashBang(_v);
+    } else if (e.kind === BLAST_STRIKE) this.game.blastFx(_v.clone().setY(_v.y + 0.2), ONLINE.strikeFx.radius, ONLINE.strikeFx.scale);
     else this.game.blastFx(_v.clone().setY(_v.y + 0.1), ONLINE.nades.radius);
   }
 

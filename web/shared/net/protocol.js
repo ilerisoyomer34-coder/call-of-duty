@@ -71,10 +71,15 @@ export const NEV = {
   BOMB: 13, // Rekabetçi: bombanın durumu (taşınıyor, yerde, kuruldu, imha, patladı), kim, bölge, konum
   STREAK: 14, // seri ödülü: hazır (yalnız sahibine) ya da kullanıldı (herkese: tür, hedef, bakış yönü)
   COOP: 15, // Kampanya Co-op'u: aşama, durumu (sürüyor/bitti/görev tamam/başarısız), kalan, bitmiş hedefler
+  FLASHED: 16, // yalnız kör olana: flaş bombası (süre, güç)
+  RACE: 17, // Silah Yarışı: oyuncunun aşaması değişti (herkese: yuva, aşama; kazanan bayrağı)
 };
 
-// BLAST olayının türü: el bombası / sis (shared/sim/grenade.js → NADE_KIND) ve seri ödülü patlaması
-export const BLAST_STRIKE = 2;
+// RACE olayının bayrakları: bıçakla bir basamak geriledi / son basamakta öldürdü (maçı aldı)
+export const RACE_FLAG = { DEMOTED: 1, WIN: 2 };
+
+// BLAST olayının türü: el bombası / sis / flaş (shared/sim/grenade.js → NADE_KIND) ve seri ödülü patlaması
+export const BLAST_STRIKE = 3;
 
 // İsabet türü (SHOT olayı)
 export const HIT_KIND = { NONE: 0, WORLD: 1, FLESH: 2 };

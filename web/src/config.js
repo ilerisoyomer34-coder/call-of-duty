@@ -217,6 +217,10 @@ export const ONLINE = {
     lockSec: 0.45, // sn: atıştan sonra ateş yok (istemcide atış animasyonu)
     tolerance: 0.7, // süre denetimlerinde pay (ağ titreşimi)
     smoke: { fuse: 1.6, duration: 15, grow: 1.8, fade: 3, radius: 5.5, height: 1.6 }, // değerler sarf sis bombasıyla aynı
+    // Flaş bombası (Tactical Strike'tan; kullanıcı isteği "hepsini al"): doğuşta count tane (sarf yuvası 5). Patlamayı
+    // gören (duvar ve sis kesmez ise) en çok maxSec kör olur: bakış yönüne göre güç (front/side eşikleri, sideK/backK),
+    // near metreye dek tam, sonra falloff metrede minFactor'a iner; minSec altı yok sayılır. Botlar kör iken görmez
+    flash: { count: 1, fuse: 1.6, range: 45, maxSec: 4.8, near: 4, falloff: 40, minFactor: 0.15, front: 0.6, side: -0.2, sideK: 0.55, backK: 0.15, minSec: 0.25 },
   },
 };
 
@@ -2796,6 +2800,13 @@ export const RADAR = {
 // bomba bölgesi halkası (renk, saydamlık, kalınlık, yerden yükseklik), bölge etiketinin yüksekliği, kurulu bombanın
 // bip aralığı (sn: tam süreden sona doğru beepSlow → beepFast) ve sesi, radarda yanıp sönme; ölünce izlenen takım
 // arkadaşının göz yüksekliği (ayakta/çömelik), izleme başlamadan önce ölüm kamerası süresi, bakışın yumuşaması
+// Silah Yarışı arayüzü (src/net/raceHud.js): basamak bandı süreleri (sn)
+export const RACE_VIEW = { bannerSec: 2.2, stepSec: 1.2 };
+
+// Flaş bombasıyla körlük (src/net/flashFx.js): sürenin holdFrac'ı tam beyaz, sonra (1 − k)^fadePow ile açılır;
+// muffle: en güçlü flaşta seslerin boğukluğu (audio.setMuffle 0–1)
+export const FLASH_VIEW = { holdFrac: 0.35, fadePow: 1.6, muffle: 0.8 };
+
 export const COMP_VIEW = {
   siteColor: 0xffc04a,
   ringOpacity: 0.55,

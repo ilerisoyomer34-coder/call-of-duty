@@ -203,7 +203,8 @@ export class Room {
         // Rekabetçide kazanmak için gereken raunt (test kısaltmasıyla değişebilir: istemci tablodan değil buradan okur)
         scoreLimit: sim.comp ? sim.comp.R.toWin : sim.coop ? sim.coop.L.stages.length : sim.rules.scoreLimit || 0,
         primary: p.loadout[0],
-        secondary: p.loadout[1],
+        // Silah Yarışı: elde merdivenin silahı (istemci [null, silah] tek yuva kurar; seçtiği tabanca değil)
+        secondary: sim.race ? sim.race.armsIds(p)[0] : p.loadout[1],
         level: sim.coop ? sim.coop.levelId : '',
       })
     );
